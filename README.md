@@ -8,6 +8,22 @@
 <a href="../../releases/latest"><b>⬇ Descargar GlucoPC.exe (Windows)</b></a>
 </p>
 
+<p align="center"><img src="docs/demo.gif" width="640" alt="El overlay de GlucoPC: el número de glucosa se anima cuando la glucosa está alta"></p>
+
+---
+
+## 👋 Una herramienta nueva: ¡pruébala y cuéntanos!
+
+GlucoPC es una **herramienta nueva** y gratuita, hecha con cariño para quienes pasamos muchas horas delante del ordenador (trabajando, estudiando o jugando) y queremos ver la glucosa **sin coger el móvil**.
+
+Nos encantaría que la probaras. Todas las opiniones son bienvenidas, y no hace falta saber programar para ayudar:
+
+- 💬 **Ideas, dudas o simplemente contarnos qué tal**: en [Discussions](../../discussions).
+- 🐞 **Si algo falla**: abre un [Issue](../../issues/new/choose) diciendo tu versión de Windows, tu fuente de datos (LibreLinkUp, Dexcom, Nightscout…) y qué ha pasado. **Nunca pongas tu contraseña ni datos personales.**
+- 🌍 **Traducciones**: si ves un texto raro en tu idioma, dínoslo o mejóralo tú.
+
+¡Gracias por probarla! 💙
+
 ---
 
 ## 🙏 Gracias a GlucoDataHandler
@@ -85,3 +101,5 @@ build.bat
 
 **GlucoPC** shows your glucose (LibreLinkUp, Dexcom Share, Medtrum, Nightscout) as an always-on-top overlay on Windows, with alarms, charts, themes, 12 languages and configurable animations when glucose goes too low or too high.
 It is a **PC version inspired by [GlucoDataHandler](https://github.com/pachi81/GlucoDataHandler)** by **@pachi81, the original creator** — thank you! It was **built with Claude** (Anthropic). It works and is finished, but it can be improved: anyone can use it, fork it and build on it. **Not a medical device.**
+
+**It's a brand-new tool and we'd love your feedback!** Share ideas in [Discussions](../../discussions) or report problems in [Issues](../../issues/new/choose) (never include passwords or personal data). Thank you for trying it! 💙

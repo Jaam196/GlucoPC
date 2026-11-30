@@ -3,3 +3,6 @@
 *.zip
 release/
 *.pdb
+
+# borradores de mensajes (no se publican)
+promocion/

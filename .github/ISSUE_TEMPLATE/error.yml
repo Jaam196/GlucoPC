@@ -1,0 +1,49 @@
+name: "🐞 Algo no funciona / Something is wrong"
+description: "Cuéntanos qué ha fallado para poder arreglarlo. / Tell us what went wrong so we can fix it."
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por tomarte el tiempo de avisarnos! 💙 / Thanks for taking the time to let us know! 💙
+
+        ⚠️ **No escribas tu contraseña, tu correo ni datos de salud personales.** / **Never include your password, email or personal health data.**
+  - type: textarea
+    id: que
+    attributes:
+      label: "¿Qué ha pasado? / What happened?"
+      description: "Y qué esperabas que pasara. / And what you expected to happen."
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: "¿Cómo se puede repetir? / How can we reproduce it?"
+      placeholder: "1. Abro... 2. Pulso... 3. Veo..."
+  - type: input
+    id: version
+    attributes:
+      label: "Versión de GlucoPC / GlucoPC version"
+      description: "Está en General → Acerca de. / See General → About."
+      placeholder: "2.2"
+  - type: dropdown
+    id: fuente
+    attributes:
+      label: "Fuente de datos / Data source"
+      options:
+        - LibreLinkUp
+        - Dexcom Share
+        - Medtrum EasyFollow
+        - Nightscout / Juggluco / xDrip+
+        - Demo
+        - "Otra / Other"
+  - type: input
+    id: windows
+    attributes:
+      label: "Windows"
+      placeholder: "Windows 11 / Windows 10"
+  - type: textarea
+    id: extra
+    attributes:
+      label: "Capturas o más detalles (opcional) / Screenshots or details (optional)"
+      description: "Revisa que no se vean datos personales. / Make sure no personal data is visible."
