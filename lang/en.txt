@@ -352,7 +352,7 @@
 376|Data and log folder
 377|Open folder
 378|Delete all glucose history stored on this PC?
-379|GlucoPC 2.3 — Windows version inspired by GlucoDataHandler (pachi81).
+379|GlucoPC 2.4 — Windows version inspired by GlucoDataHandler (pachi81).
 380|Not a medical device: do not make treatment decisions based only on this data.
 381|GlucoPC settings
 382|Settings imported. GlucoPC will restart.
@@ -409,3 +409,25 @@
 433|Mecha (cut corners and neon)
 434|ALERT: LOW GLUCOSE
 435|ALERT: HIGH GLUCOSE
+436|People
+437|Person
+438|Name
+439|Off
+440|Follow the glucose of several people at once (family, children, partner...).
+441|Several people
+442|Follow several people
+443|Off: GlucoPC only shows the person in "Data source".
+444|Turn it on to add as many people as you want. Each one has their own account or server, history and alarms.
+445|Name of the main person
+446|The one in "Data source". Optional.
+447|Show everyone in the overlay
+448|One line per person under the main value.
+449|Person {0}
+450|Alarms for this person
+451|Uses the same levels and alerts as the Alarms page.
+452|Use the main person's account
+453|Remove person
+454|Remove {0}? Their settings and history on this PC will be deleted.
+455|"Use the main person's account" helps if you follow several people with the same account: then press "Search" and choose the patient.
+456|Add person
+457|You can add as many people as you want. Passwords are stored encrypted with your Windows user.

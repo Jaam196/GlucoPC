@@ -325,6 +325,8 @@ namespace GlucoPC
         List<GlucoseValue> vals = new List<GlucoseValue>();
         bool dirty;
         public volatile Reading Current;
+        /// <summary>History file (one per person).</summary>
+        public string FileName = "history.csv";
 
         public long LastTime { get { lock (lck) return vals.Count > 0 ? vals[vals.Count - 1].Time : 0; } }
 
@@ -406,7 +408,7 @@ namespace GlucoPC
         {
             try
             {
-                string f = Paths.Get("history.csv");
+                string f = Paths.Get(FileName);
                 if (!File.Exists(f)) return;
                 var list = new List<GlucoseValue>();
                 foreach (var line in File.ReadAllLines(f))
@@ -449,7 +451,7 @@ namespace GlucoPC
                     text = sb.ToString();
                     dirty = false;
                 }
-                string f = Paths.Get("history.csv");
+                string f = Paths.Get(FileName);
                 File.WriteAllText(f + ".tmp", text);
                 if (File.Exists(f)) File.Delete(f);
                 File.Move(f + ".tmp", f);

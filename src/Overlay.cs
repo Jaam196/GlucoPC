@@ -558,8 +558,38 @@ namespace GlucoPC
             return e;
         }
 
+        string lastKey;
+        DateTime lastFull;
+
+        /// <summary>Periodic refresh: redraws only when something visible changed (value, "x min" text, clock,
+        /// alarm state...), plus a safety redraw every 30 s. Direct Render() calls always redraw.</summary>
+        public void RenderIfChanged()
+        {
+            if (!IsHandleCreated || !Visible) return;
+            if (fxTimer.Enabled) return; // the animation timer is already redrawing
+            long now = Gl.Now();
+            var sb = new System.Text.StringBuilder();
+            Action<Reading> add = r =>
+            {
+                if (r == null) { sb.Append("-|"); return; }
+                sb.Append(r.Mgdl).Append(',').Append(r.Time).Append(',').Append(r.Delta).Append(',')
+                  .Append(Gl.Ago(r.Time, now)).Append(',').Append(now - r.Time >= S.ObsoleteMin * 60000L).Append('|');
+            };
+            add(main.Engine.Store.Current);
+            foreach (var pr in main.People) add(pr.Engine.Store.Current);
+            if (S.OvShowClock) sb.Append(Gl.T(DateTime.Now, S.OvClockSeconds));
+            if (S.OvStyle == "mecha") sb.Append((int)(DateTime.Now.TimeOfDay.TotalSeconds * 2) % 4);
+            sb.Append(Flash).Append(AlarmFx).Append(adjust).Append(flashOn && Flash);
+            string key = sb.ToString();
+            if (key == lastKey && (DateTime.Now - lastFull).TotalSeconds < 30) return;
+            Render();
+            lastKey = key;
+        }
+
         public void Render()
         {
+            lastFull = DateTime.Now;
+            lastKey = null;
             if (!IsHandleCreated || !Visible) return;
             try
             {
@@ -648,6 +678,29 @@ namespace GlucoPC
             var rows = new List<List<El>> { row1 };
             if (row2.Count > 0) rows.Add(row2);
             if (row3.Count > 0) { if (S.OvClockFirst && S.OvVertical) rows.Insert(0, row3); else rows.Add(row3); }
+
+            // several people: the main name in front, then one line per person
+            var others = S.MultiEnabled && S.MultiOverlay ? main.People.ToArray() : new PersonRunner[0];
+            if (others.Length > 0)
+            {
+                if (S.MainName != "") row1.Insert(0, Txt(S.MainName, small, txt, S.OvFontText, S.OvBoldText));
+                float pv = big * 0.72f;
+                foreach (var pr in others)
+                {
+                    var pc = pr.Engine.Store.Current;
+                    bool pold = pc == null || now - pc.Time >= S.ObsoleteMin * 60000L;
+                    Color pcol = pc == null || pold ? obs : (S.OvColored ? Draw.ValueColor(S, pc.Mgdl) : txt);
+                    var row = new List<El> { Txt(pr.Name, small, txt, S.OvFontText, S.OvBoldText) };
+                    var pvEl = Txt(pc == null ? "---" : Gl.Fmt(pc.Mgdl, mmol), pv, pcol, S.OvFont, S.OvBold);
+                    pvEl.Strike = pc != null && pold;
+                    row.Add(pvEl);
+                    if (S.OvShowArrow && pc != null && now - pc.Time < 5 * 60000 && !float.IsNaN(pc.Rate))
+                        row.Add(new El { IsArrow = true, Rate = pc.Rate, Color = pcol, W = pv * 0.8f, H = pv * 0.8f, Ref = new RectangleF(0, 0, pv * 0.8f, pv * 0.8f) });
+                    if (pc != null && S.OvShowDelta) row.Add(Txt(Gl.FmtDelta(pc.Delta, mmol), small, txt, S.OvFontText, S.OvBoldText));
+                    if (pc != null && S.OvShowTime) row.Add(Txt(S.RelativeTime ? Gl.Ago(pc.Time, now) : Gl.T(pc.Time), small, txt, S.OvFontText, S.OvBoldText));
+                    rows.Add(row);
+                }
+            }
 
             float contentW = 0, contentH = 0;
             var rowH = new List<float>();

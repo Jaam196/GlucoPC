@@ -199,7 +199,10 @@ namespace GlucoPC
             return list.ToArray();
         }
 
-        Control PatientPicker(string key, Func<string> get, Action<string> set)
+        Control PatientPicker(string key, Func<string> get, Action<string> set) { return PatientPicker(key, get, set, null, null); }
+
+        /// <summary>settingsFor/changed: used for another person (their own credentials, nothing of the main source touched).</summary>
+        Control PatientPicker(string key, Func<string> get, Action<string> set, Func<AppSettings> settingsFor, Action changed)
         {
             var c = new DarkCombo { Width = Theme.S(220) };
             c.Items.Add(new UiItem("", I18n.T("Automático (el primero)")));
@@ -208,7 +211,7 @@ namespace GlucoPC
             c.SelectedIndexChanged += delegate
             {
                 var it = c.SelectedItem as UiItem;
-                if (it != null && it.Key != get()) { set(it.Key); SrcChanged(true); }
+                if (it != null && it.Key != get()) { set(it.Key); if (changed != null) changed(); else SrcChanged(true); }
             };
             FlatBtn b = null;
             b = new FlatBtn(I18n.T("Buscar"), false, "", delegate
@@ -216,10 +219,11 @@ namespace GlucoPC
                 b.Enabled = false; b.Invalidate();
                 ThreadPool.QueueUserWorkItem(_ =>
                 {
-                    GlucoPC.Source src = S.Source == key ? m.Engine.GetSource() : GlucoPC.Source.Create(key);
+                    var ss = settingsFor != null ? settingsFor() : S;
+                    GlucoPC.Source src = settingsFor == null && S.Source == key ? m.Engine.GetSource() : GlucoPC.Source.Create(key);
                     Dictionary<string, string> res = null;
                     string err = "";
-                    try { res = src.GetPatients(S); err = src.LastError; } catch (Exception ex) { err = ex.Message; }
+                    try { res = src.GetPatients(ss); err = src.LastError; } catch (Exception ex) { err = ex.Message; }
                     try
                     {
                         m.BeginInvoke(new Action(() =>
@@ -241,6 +245,124 @@ namespace GlucoPC
             b.Margin = new Padding(Theme.S(8), 0, 0, 0);
             c.Margin = new Padding(0, Theme.S(4), 0, 0);
             return Flow(c, b);
+        }
+
+        // ------------------------------------------------------------------ several people
+        bool peopleDirty;
+
+        /// <summary>Leaving the People page with unapplied changes: connect them (like "Save and connect").</summary>
+        public void ApplyPeopleIfDirty() { if (peopleDirty) { peopleDirty = false; S.Save(); m.RebuildPeople(); } }
+
+        void ApplyPeople()
+        {
+            peopleDirty = false;
+            S.Save();
+            m.RebuildPeople();
+            m.RebuildPages(true);
+        }
+
+        public Page People()
+        {
+            var p = new Page(I18n.T("Personas"), I18n.T("Sigue la glucosa de varias personas a la vez (familia, hijos, pareja...)."));
+            var g = p.Section(I18n.T("Varias personas"));
+            g.Row(I18n.T("Seguir a varias personas"), S.MultiEnabled ? null : I18n.T("Desactivado: GlucoPC solo muestra a la persona de \"Fuente de datos\"."),
+                T(S.MultiEnabled, v => { S.MultiEnabled = v; ApplyPeople(); }));
+            if (!S.MultiEnabled)
+            {
+                g.Note(I18n.T("Actívalo para añadir tantas personas como quieras. Cada una tiene su propia cuenta o servidor, su historial y sus alarmas."));
+                return p;
+            }
+            g.Row(I18n.T("Nombre de la persona principal"), I18n.T("La de \"Fuente de datos\". Opcional."), Inp(S.MainName, false, v => { S.MainName = v.Trim(); S.Save(); m.SettingsChanged(false); }));
+            g.Row(I18n.T("Mostrar a todas en el overlay"), I18n.T("Una línea por persona debajo del valor principal."), T(S.MultiOverlay, v => { S.MultiOverlay = v; Changed(); }));
+
+            int n = 0;
+            foreach (var person in S.People.ToList())
+            {
+                var pc = person;
+                n++;
+                string title = string.IsNullOrEmpty(pc.Name) ? I18n.T("Persona {0}", n) : pc.Name;
+                var c = p.Section(title);
+                Action dirty = () => { peopleDirty = true; S.Save(); };
+                c.Row(I18n.T("Nombre"), null, Inp(pc.Name, false, v => { pc.Name = v.Trim(); dirty(); }));
+                c.Row(I18n.T("Activada"), null, T(pc.Enabled, v => { pc.Enabled = v; dirty(); }));
+                c.Row(I18n.T("Alarmas para esta persona"), I18n.T("Usa los mismos niveles y avisos de la página Alarmas."), T(pc.UseAlarms, v => { pc.UseAlarms = v; dirty(); }));
+
+                var srcItems = new[] {
+                    new UiItem("", I18n.T("Ninguna")),
+                    new UiItem("libre", I18n.T("LibreLinkUp (FreeStyle Libre)")),
+                    new UiItem("dexcom", I18n.T("Dexcom Share")),
+                    new UiItem("medtrum", I18n.T("Medtrum EasyFollow")),
+                    new UiItem("nightscout", I18n.T("Nightscout / Juggluco / xDrip+")),
+                    new UiItem("demo", I18n.T("Demostración (valores de prueba)")) };
+                // rows of each source live in their own card so they can be shown/hidden together
+                var fields = new Dictionary<string, Card>();
+                Action show = () => { foreach (var kv in fields) kv.Value.Visible = kv.Key == (pc.Source ?? ""); p.Fit(); };
+                c.Row(I18n.T("Fuente"), null, Cmb(srcItems, pc.Source, v => { pc.Source = v; pc.LibreStateEnc = ""; dirty(); show(); }));
+
+                Func<AppSettings> temp = () => { var t = new AppSettings(); pc.ApplyTo(t); t.SaveHook = () => pc.ReadBack(t); return t; };
+
+                var lg = p.Section(null);
+                lg.Row(I18n.T("Email"), null, Inp(pc.LibreUser, false, v => { pc.LibreUser = v.Trim(); pc.LibreStateEnc = ""; dirty(); }));
+                lg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(pc.LibrePassEnc), true, v => { pc.LibrePassEnc = Crypto.Protect(v); pc.LibreStateEnc = ""; dirty(); }));
+                lg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("io", I18n.T("Global (libreview.io)")), new UiItem("ru", I18n.T("Rusia (libreview.ru)")) }, pc.LibreTld, v => { pc.LibreTld = v; pc.LibreStateEnc = ""; dirty(); }));
+                lg.Row(I18n.T("Paciente"), I18n.T("Si sigues a varias personas, elige a quién mostrar."), PatientPicker("libre", () => pc.LibrePatientId, v => pc.LibrePatientId = v, temp, dirty));
+                fields["libre"] = lg;
+
+                var dg = p.Section(null);
+                dg.Row(I18n.T("Usuario"), I18n.T("Si es un teléfono, incluye el prefijo del país."), Inp(pc.DexUser, false, v => { pc.DexUser = v.Trim(); dirty(); }));
+                dg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(pc.DexPassEnc), true, v => { pc.DexPassEnc = Crypto.Protect(v); dirty(); }));
+                dg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("eu", I18n.T("Fuera de EE. UU.")), new UiItem("us", I18n.T("EE. UU.")), new UiItem("jp", I18n.T("Japón")) }, pc.DexServer, v => { pc.DexServer = v; dirty(); }));
+                fields["dexcom"] = dg;
+
+                var mg = p.Section(null);
+                mg.Row(I18n.T("Usuario"), null, Inp(pc.MedUser, false, v => { pc.MedUser = v.Trim(); dirty(); }));
+                mg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(pc.MedPassEnc), true, v => { pc.MedPassEnc = Crypto.Protect(v); dirty(); }));
+                mg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("eu", I18n.T("Europa (medtrum.eu)")), new UiItem("com", I18n.T("Global (medtrum.com)")) }, pc.MedTld, v => { pc.MedTld = v; dirty(); }));
+                mg.Row(I18n.T("Paciente"), null, PatientPicker("medtrum", () => pc.MedPatientId, v => pc.MedPatientId = v, temp, dirty));
+                fields["medtrum"] = mg;
+
+                var ng = p.Section(null);
+                ng.Row("URL", I18n.T("Ej.: https://misitio.herokuapp.com o http://192.168.1.50:17580 (Juggluco / xDrip+)."), Inp(pc.NsUrl, false, v => { pc.NsUrl = v.Trim(); dirty(); }));
+                ng.Row(I18n.T("API secret"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(pc.NsSecretEnc), true, v => { pc.NsSecretEnc = Crypto.Protect(v); dirty(); }));
+                ng.Row(I18n.T("Token de acceso"), I18n.T("Opcional."), Inp(pc.NsToken, true, v => { pc.NsToken = v.Trim(); dirty(); }));
+                ng.Row(I18n.T("Leer IOB y COB"), null, T(pc.NsIobCob, v => { pc.NsIobCob = v; dirty(); }));
+                ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Necesario para algunos servidores locales."), T(pc.NsTrustAll, v => { pc.NsTrustAll = v; dirty(); }));
+                fields["nightscout"] = ng;
+
+                // status and actions
+                var run = m.People.FirstOrDefault(x => x.P == pc);
+                var stl = new Label { AutoSize = true, MaximumSize = new Size(Theme.S(520), 0), Font = Theme.Base, BackColor = Color.Transparent, Anchor = AnchorStyles.Right };
+                var cur = run == null ? null : run.Engine.Store.Current;
+                if (run == null) { stl.Text = pc.Enabled && !string.IsNullOrEmpty(pc.Source) ? I18n.T("Cambios sin aplicar: pulsa \"Guardar y conectar\".") : I18n.T("Desactivada"); stl.ForeColor = Theme.Dim; }
+                else if (run.Engine.LastError != "" && cur == null) { stl.Text = run.Engine.LastError; stl.ForeColor = Theme.Danger; }
+                else if (cur != null) { stl.Text = I18n.T("Conectado · {0} hace {1} ({2})", Gl.Fmt(cur.Mgdl, S.UseMmol) + " " + Gl.Unit(S.UseMmol), Gl.Ago(cur.Time, Gl.Now()), cur.Source); stl.ForeColor = Theme.Ok; }
+                else { stl.Text = I18n.T("Conectando..."); stl.ForeColor = Theme.Dim; }
+                var act = p.Section(null);
+                act.Row(I18n.T("Estado"), null, stl);
+                act.Full(Flow(
+                    new FlatBtn(I18n.T("Usar la cuenta de la persona principal"), false, "", delegate { pc.CopyFrom(S); pc.LibrePatientId = ""; pc.MedPatientId = ""; peopleDirty = true; S.Save(); m.RebuildPages(); }),
+                    new FlatBtn(I18n.T("Quitar persona"), false, "", delegate
+                    {
+                        if (MessageBox.Show(m, I18n.T("¿Quitar a {0}? Se borra su configuración y su historial en este PC.", title), "GlucoPC", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                        S.People.Remove(pc);
+                        try { var f = Paths.Get(pc.HistoryFile); if (System.IO.File.Exists(f)) System.IO.File.Delete(f); } catch { }
+                        ApplyPeople();
+                    })));
+                act.Note(I18n.T("\"Usar la cuenta de la persona principal\" sirve si sigues a varias personas con la misma cuenta: después pulsa \"Buscar\" y elige el paciente."));
+                show();
+            }
+
+            var add = p.Section(null);
+            add.Full(Flow(
+                new FlatBtn(I18n.T("Añadir persona"), true, "", delegate
+                {
+                    S.People.Add(new PersonConfig { Name = I18n.T("Persona {0}", S.People.Count + 1) });
+                    S.Save();
+                    m.RebuildPages();
+                }),
+                new FlatBtn(I18n.T("Guardar y conectar"), false, "", delegate { ApplyPeople(); })));
+            add.Note(I18n.T("Puedes añadir tantas personas como quieras. Las contraseñas se guardan cifradas con tu usuario de Windows."));
+            return p;
         }
 
         // ------------------------------------------------------------------ display
@@ -615,7 +737,7 @@ namespace GlucoPC
             }) { Anchor = AnchorStyles.Right });
 
             var a = p.Section(I18n.T("Acerca de"));
-            a.Note(I18n.T("GlucoPC 2.3 — versión para Windows inspirada en GlucoDataHandler (pachi81).") + "\n" + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
+            a.Note(I18n.T("GlucoPC 2.4 — versión para Windows inspirada en GlucoDataHandler (pachi81).") + "\n" + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
             return p;
         }
 

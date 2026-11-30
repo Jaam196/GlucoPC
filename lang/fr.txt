@@ -350,7 +350,7 @@
 376|Dossier des données et journaux
 377|Ouvrir le dossier
 378|Supprimer tout l'historique de glycémie enregistré sur ce PC ?
-379|GlucoPC 2.3 — version Windows inspirée de GlucoDataHandler (pachi81).
+379|GlucoPC 2.4 — version Windows inspirée de GlucoDataHandler (pachi81).
 380|Ce n'est pas un dispositif médical : ne prenez pas de décisions de traitement uniquement avec ces données.
 381|Paramètres GlucoPC
 382|Paramètres importés. GlucoPC va redémarrer.
@@ -407,3 +407,25 @@
 433|Mecha (coins coupés et néon)
 434|ALERTE : GLYCÉMIE BASSE
 435|ALERTE : GLYCÉMIE HAUTE
+436|Personnes
+437|Personne
+438|Nom
+439|Désactivée
+440|Suivez la glycémie de plusieurs personnes à la fois (famille, enfants, conjoint...).
+441|Plusieurs personnes
+442|Suivre plusieurs personnes
+443|Désactivé : GlucoPC n'affiche que la personne de « Source de données ».
+444|Activez-le pour ajouter autant de personnes que vous voulez. Chacune a son propre compte ou serveur, son historique et ses alarmes.
+445|Nom de la personne principale
+446|Celle de « Source de données ». Facultatif.
+447|Afficher tout le monde dans l'overlay
+448|Une ligne par personne sous la valeur principale.
+449|Personne {0}
+450|Alarmes pour cette personne
+451|Utilise les mêmes niveaux et alertes que la page Alarmes.
+452|Utiliser le compte de la personne principale
+453|Retirer la personne
+454|Retirer {0} ? Ses réglages et son historique sur ce PC seront supprimés.
+455|« Utiliser le compte de la personne principale » sert si vous suivez plusieurs personnes avec le même compte : appuyez ensuite sur « Rechercher » et choisissez le patient.
+456|Ajouter une personne
+457|Vous pouvez ajouter autant de personnes que vous voulez. Les mots de passe sont chiffrés avec votre utilisateur Windows.

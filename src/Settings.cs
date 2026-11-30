@@ -20,6 +20,82 @@ namespace GlucoPC
         public AlarmConfig() { Type = ""; SoundFile = ""; SoundSec = 30; Popup = true; RepeatMin = 15; Mode = "both"; }
     }
 
+    /// <summary>Another person to follow: name plus their own data source and credentials.
+    /// Source fields have the same names as in AppSettings, so they are copied by name.</summary>
+    public class PersonConfig
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public bool Enabled { get; set; }
+        /// <summary>Use the alarms for this person too.</summary>
+        public bool UseAlarms { get; set; }
+
+        public string Source { get; set; }
+        public string LibreUser { get; set; }
+        public string LibrePassEnc { get; set; }
+        public string LibreTld { get; set; }
+        public string LibrePatientId { get; set; }
+        public bool LibreAutoAcceptTou { get; set; }
+        public string LibreVersion { get; set; }
+        public string LibreStateEnc { get; set; }
+        public string DexUser { get; set; }
+        public string DexPassEnc { get; set; }
+        public string DexServer { get; set; }
+        public string MedUser { get; set; }
+        public string MedPassEnc { get; set; }
+        public string MedTld { get; set; }
+        public string MedPatientId { get; set; }
+        public string NsUrl { get; set; }
+        public string NsSecretEnc { get; set; }
+        public string NsToken { get; set; }
+        public bool NsIobCob { get; set; }
+        public bool NsTrustAll { get; set; }
+
+        public PersonConfig()
+        {
+            Id = NewId(); Name = ""; Enabled = true; UseAlarms = true; Source = "";
+            LibreUser = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreAutoAcceptTou = true; LibreVersion = "4.17.0"; LibreStateEnc = "";
+            DexUser = ""; DexPassEnc = ""; DexServer = "eu";
+            MedUser = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = "";
+            NsUrl = ""; NsSecretEnc = ""; NsToken = ""; NsIobCob = true; NsTrustAll = true;
+        }
+
+        public static string NewId() { return Guid.NewGuid().ToString("N").Substring(0, 10); }
+
+        public string HistoryFile { get { return "history_" + Id + ".csv"; } }
+
+        static System.Reflection.PropertyInfo[][] map;
+        /// <summary>Pairs (PersonConfig property, AppSettings property) of the source fields.</summary>
+        static System.Reflection.PropertyInfo[][] Map
+        {
+            get
+            {
+                if (map == null)
+                {
+                    var own = new[] { "Id", "Name", "Enabled", "UseAlarms" };
+                    map = typeof(PersonConfig).GetProperties()
+                        .Where(p => !own.Contains(p.Name))
+                        .Select(p => new[] { p, typeof(AppSettings).GetProperty(p.Name) })
+                        .Where(x => x[1] != null && x[1].PropertyType == x[0].PropertyType)
+                        .ToArray();
+                }
+                return map;
+            }
+        }
+
+        /// <summary>Names of the AppSettings properties that belong to the data source.</summary>
+        public static HashSet<string> SourceFields { get { return new HashSet<string>(Map.Select(x => x[1].Name)); } }
+
+        /// <summary>Writes this person's source into a settings object.</summary>
+        public void ApplyTo(AppSettings s) { foreach (var x in Map) x[1].SetValue(s, x[0].GetValue(this, null), null); }
+
+        /// <summary>Reads back what a source may change by itself (session, app version).</summary>
+        public void ReadBack(AppSettings s) { LibreStateEnc = s.LibreStateEnc; LibreVersion = s.LibreVersion; }
+
+        /// <summary>Copies the source settings of the main person (same account, another patient).</summary>
+        public void CopyFrom(AppSettings s) { foreach (var x in Map) x[0].SetValue(this, x[1].GetValue(s, null), null); LibreStateEnc = ""; }
+    }
+
     static class AlarmTypes
     {
         public const string VeryLow = "very_low", Low = "low", High = "high", VeryHigh = "very_high",
@@ -186,6 +262,15 @@ namespace GlucoPC
         public bool UiValueAnim { get; set; }
         public string OvBgImage { get; set; }
 
+        // ---- several people (off by default) ----
+        /// <summary>Follow several people at the same time.</summary>
+        public bool MultiEnabled { get; set; }
+        /// <summary>Name shown for the main person (the one in "Data source") when several people are followed.</summary>
+        public string MainName { get; set; }
+        /// <summary>Show the other people in the overlay.</summary>
+        public bool MultiOverlay { get; set; }
+        public List<PersonConfig> People { get; set; }
+
         // ---- general ----
         public bool StartWithWindows { get; set; }
         public bool StartMinimized { get; set; }
@@ -223,12 +308,17 @@ namespace GlucoPC
             Theme.LoadPreset(this, 0); UiCardAlpha = 100; UiFont = "Segoe UI"; UiFontScale = 100; UiBgImage = ""; UiBgDim = 55; UiBgMode = "cover";
             UiAnimations = true; UiAnimSpeed = 100; UiValueAnim = true; OvBgImage = "";
             StartWithWindows = true; StartMinimized = false; TrayValueIcon = true; Hotkeys = true;
+            MultiEnabled = false; MainName = ""; MultiOverlay = true; People = new List<PersonConfig>();
             EnsureDefaults();
         }
 
         public void EnsureDefaults()
         {
             if (Alarms == null) Alarms = new List<AlarmConfig>();
+            if (People == null) People = new List<PersonConfig>();
+            People.RemoveAll(p => p == null);
+            foreach (var p in People) if (string.IsNullOrEmpty(p.Id)) p.Id = PersonConfig.NewId();
+            if (MainName == null) MainName = "";
             Alarms.RemoveAll(a => a == null || !AlarmTypes.All.Contains(a.Type));
             foreach (var t in AlarmTypes.All)
                 if (!Alarms.Any(a => a.Type == t)) Alarms.Add(AlarmTypes.Default(t));
@@ -269,9 +359,15 @@ namespace GlucoPC
             return new AppSettings();
         }
 
+        /// <summary>Settings copy of another person: Save() stores into the main settings instead of the file.</summary>
+        [System.Web.Script.Serialization.ScriptIgnore]
+        public Action SaveHook { get; set; }
+
         readonly object saveLock = new object();
         public void Save()
         {
+            var hook = SaveHook;
+            if (hook != null) { hook(); return; }
             try
             {
                 lock (saveLock)

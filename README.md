@@ -47,6 +47,7 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
   - puedes animar **solo el número de glucosa** o todo el overlay.
 - **Tipo de aviso por alarma**: cada alarma (muy baja, baja, alta, muy alta…) puede ser *Sonido y animación*, *Solo sonido* o *Solo animación (sin sonido)*. La animación dura mientras siga la alarma.
 - **Modo notificación (sin sonido)**: ajuste general que cambia **todas** las alarmas a solo animación. Se activa en *Alarmas* o desde el icono de la bandeja, y cada alarma avisa de que está activo.
+- **Varias personas a la vez** (opcional, desactivado por defecto): añade tantas personas como quieras (familia, hijos, pareja...), cada una con su propia cuenta o servidor, su historial y sus alarmas. Se ven en el panel, en el overlay (una línea por persona) y en el icono de la bandeja.
 - **Fuentes de datos**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (también el servidor web de Juggluco / xDrip+) y modo demostración.
 - **Alarmas**: muy baja, baja, alta, muy alta, sin datos, subida y bajada rápida; sonido propio (wav/mp3), repetición, periodo inactivo y posponer.
 - **Panel** con valor grande, gráfico (3 h – 7 días) y estadísticas (tiempo en rango, media, GMI, CV).
@@ -66,6 +67,10 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 | Apariencia | Ajustes del overlay |
 |---|---|
 | ![Apariencia](docs/apariencia.png) | ![Overlay](docs/overlay.png) |
+
+**Varias personas**
+
+![Varias personas](docs/personas.png)
 
 **Tema Neón Mecha**
 

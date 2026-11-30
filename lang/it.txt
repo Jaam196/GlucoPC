@@ -350,7 +350,7 @@
 376|Cartella dati e registri
 377|Apri cartella
 378|Cancellare tutta la cronologia della glicemia salvata su questo PC?
-379|GlucoPC 2.3 — versione per Windows ispirata a GlucoDataHandler (pachi81).
+379|GlucoPC 2.4 — versione per Windows ispirata a GlucoDataHandler (pachi81).
 380|Non è un dispositivo medico: non prendere decisioni terapeutiche basandoti solo su questi dati.
 381|Impostazioni di GlucoPC
 382|Impostazioni importate. GlucoPC si riavvierà.
@@ -407,3 +407,25 @@
 433|Mecha (angoli tagliati e neon)
 434|ALLARME: GLICEMIA BASSA
 435|ALLARME: GLICEMIA ALTA
+436|Persone
+437|Persona
+438|Nome
+439|Disattivata
+440|Segui la glicemia di più persone insieme (famiglia, figli, partner...).
+441|Più persone
+442|Segui più persone
+443|Disattivato: GlucoPC mostra solo la persona di "Fonte dati".
+444|Attivalo per aggiungere tutte le persone che vuoi. Ognuna ha il suo account o server, la sua cronologia e i suoi allarmi.
+445|Nome della persona principale
+446|Quella di "Fonte dati". Facoltativo.
+447|Mostra tutti nell'overlay
+448|Una riga per persona sotto il valore principale.
+449|Persona {0}
+450|Allarmi per questa persona
+451|Usa gli stessi livelli e avvisi della pagina Allarmi.
+452|Usa l'account della persona principale
+453|Rimuovi persona
+454|Rimuovere {0}? Le impostazioni e la cronologia su questo PC verranno eliminate.
+455|"Usa l'account della persona principale" serve se segui più persone con lo stesso account: poi premi "Cerca" e scegli il paziente.
+456|Aggiungi persona
+457|Puoi aggiungere tutte le persone che vuoi. Le password sono salvate cifrate con il tuo utente Windows.

@@ -41,7 +41,7 @@ namespace GlucoPC
         readonly Panel side, content;
         readonly DBPanel sideStatus;
         readonly List<NavButton> navs = new List<NavButton>();
-        readonly Control[] pages = new Control[7];
+        readonly Control[] pages = new Control[8];
         int current = -1;
         readonly Pages pg;
 
@@ -90,13 +90,16 @@ namespace GlucoPC
                 using (var f = Theme.Semi(15f))
                     TextRenderer.DrawText(e.Graphics, "GlucoPC", f, new Point(Theme.S(62), Theme.S(22)), Theme.Fg);
             };
+            // icon, text, page index (the "People" page is number 7 but shown after "Data source")
             string[][] nav = {
-                new[] { "\uE80F", I18n.T("Panel") }, new[] { "\uE753", I18n.T("Fuente de datos") }, new[] { "\uE7F4", I18n.T("Pantalla") },
-                new[] { "\uE81E", I18n.T("Overlay") }, new[] { "\uE790", I18n.T("Apariencia") }, new[] { "\uEA8F", I18n.T("Alarmas") }, new[] { "\uE713", I18n.T("General") } };
+                new[] { "\uE80F", I18n.T("Panel"), "0" }, new[] { "\uE753", I18n.T("Fuente de datos"), "1" }, new[] { "\uE716", I18n.T("Personas"), "7" },
+                new[] { "\uE7F4", I18n.T("Pantalla"), "2" }, new[] { "\uE81E", I18n.T("Overlay"), "3" }, new[] { "\uE790", I18n.T("Apariencia"), "4" },
+                new[] { "\uEA8F", I18n.T("Alarmas"), "5" }, new[] { "\uE713", I18n.T("General"), "6" } };
             for (int i = nav.Length - 1; i >= 0; i--)
             {
                 var b = new NavButton(nav[i][0], nav[i][1]);
-                int idx = i;
+                int idx = int.Parse(nav[i][2]);
+                b.Tag = idx;
                 b.Click += delegate { Navigate(idx); };
                 navs.Insert(0, b);
                 side.Controls.Add(b);
@@ -167,6 +170,7 @@ namespace GlucoPC
             if (S.OvEnabled) { overlay.Show(); overlay.Render(); }
             tick.Start();
             UpdateMechaTimer();
+            RebuildPeople();
             Engine.Start();
             UpdateAll();
             var pa = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("/pagina:"));
@@ -213,7 +217,7 @@ namespace GlucoPC
         {
             exiting = true;
             tick.Stop();
-            try { pg.ApplySource(); Engine.Stop(); if (!Program.Restart) S.Save(); AlarmSound.Stop(); } catch { }
+            try { pg.ApplySource(); Engine.Stop(); foreach (var pr in people) pr.Engine.Stop(); if (!Program.Restart) S.Save(); AlarmSound.Stop(); } catch { }
             tray.Visible = false;
             tray.Dispose();
             UnregisterHotkeys();
@@ -227,6 +231,7 @@ namespace GlucoPC
         {
             if (i == current) return;
             if (current == 1) pg.ApplySource();
+            if (current == 7) pg.ApplyPeopleIfDirty();
             if (pages[i] == null || pages[i].IsDisposed) pages[i] = BuildPage(i);
             if (curTr != null) { content.Controls.Remove(curTr); curTr.Dispose(); curTr = null; }
             bool animate = Anim.Enabled && current >= 0 && Visible && content.Width > 0 && content.Height > 0;
@@ -241,7 +246,7 @@ namespace GlucoPC
             content.Controls.Add(pages[i]);
             content.ResumeLayout(true);
             current = i;
-            for (int k = 0; k < navs.Count; k++) navs[k].Selected = k == i;
+            for (int k = 0; k < navs.Count; k++) navs[k].Selected = (int)navs[k].Tag == i;
             var p = pages[i] as Page;
             if (p != null) p.Fit();
             if (i == 0) StartDashAnimations();
@@ -277,6 +282,7 @@ namespace GlucoPC
                 case 4: return pg.Appearance();
                 case 5: return pg.Alarms();
                 case 6: return pg.General();
+                case 7: return pg.People();
             }
             return Dashboard();
         }
@@ -381,6 +387,7 @@ namespace GlucoPC
         public void Snooze(int minutes)
         {
             Alarms.SnoozeUntil = Gl.Now() + minutes * 60000L;
+            foreach (var pr in people) pr.Alarms.SnoozeUntil = Alarms.SnoozeUntil;
             if (alarmForm != null && !alarmForm.IsDisposed) alarmForm.Close();
             if (visualAlarm != null) { visualAlarm = null; AlarmDone(); }
             tray.ShowBalloonTip(3000, "GlucoPC", I18n.T("Alarmas pospuestas {0} min.", minutes), ToolTipIcon.Info);
@@ -428,10 +435,40 @@ namespace GlucoPC
             }
             else if (overlay.Visible) overlay.Hide();
             Engine.Recalc();
+            SyncPeople();
+            foreach (var pr in people) pr.Engine.Recalc();
             if (sourceChanged) Engine.PollNow(true);
             lastTrayKey = "";
             UpdateAll();
         }
+
+        // ------------------------------------------------------------------ several people
+        readonly List<PersonRunner> people = new List<PersonRunner>();
+        /// <summary>Other followed people currently running (empty when the option is off).</summary>
+        public List<PersonRunner> People { get { return people; } }
+
+        /// <summary>Starts/stops the engines of the other people to match the settings.</summary>
+        public void RebuildPeople()
+        {
+            foreach (var pr in people) { try { pr.Engine.Stop(); } catch { } }
+            people.Clear();
+            if (S.MultiEnabled)
+                foreach (var p in S.People.Where(x => x.Enabled && !string.IsNullOrEmpty(x.Source)))
+                {
+                    var pr = new PersonRunner(S, p);
+                    pr.Alarms.SnoozeUntil = Alarms.SnoozeUntil;
+                    pr.Engine.Updated += () => SafeInvoke(UpdateAll);
+                    pr.Engine.NewValue += r => SafeInvoke(() => { if (pr.P.UseAlarms && people.Contains(pr)) { pr.Sync(S); pr.Alarms.Check(r); CheckVisualEnd(); } UpdateAll(); });
+                    pr.Alarms.Fired += (t, r) => OnAlarm(t, r, pr);
+                    people.Add(pr);
+                    pr.Engine.Start();
+                }
+            lastTrayKey = "";
+            UpdateAll();
+        }
+
+        /// <summary>Copies changed display/alarm settings to the other people.</summary>
+        void SyncPeople() { foreach (var pr in people) pr.Sync(S); }
 
         public void SourceReset(bool clearData)
         {
@@ -445,14 +482,20 @@ namespace GlucoPC
         {
             tickCount++;
             overlay.ToggleFlash();
-            if (tickCount % 2 == 0) { overlay.Render(); pg.UpdateSourceStatus(); }
+            if (tickCount % 2 == 0) { overlay.RenderIfChanged(); pg.UpdateSourceStatus(); }
             if (tickCount % 10 == 0) { overlay.KeepOnTop(); InvalidateDash(); UpdateTray(); }
-            if (tickCount % 60 == 0) { Alarms.Check(Engine.Store.Current); CheckVisualEnd(); }
+            if (tickCount % 60 == 0)
+            {
+                Alarms.Check(Engine.Store.Current);
+                foreach (var pr in people.ToArray()) if (pr.P.UseAlarms) { pr.Sync(S); pr.Alarms.Check(pr.Engine.Store.Current); }
+                CheckVisualEnd();
+            }
         }
 
         void InvalidateDash()
         {
             if (hero != null) hero.Invalidate();
+            if (peopleCard != null && !peopleCard.IsDisposed) peopleCard.Invalidate();
             sideStatus.Invalidate();
         }
 
@@ -500,6 +543,17 @@ namespace GlucoPC
             string txt = r == null ? I18n.T("GlucoPC: sin datos") :
                 "GlucoPC " + Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.ArrowChar(r.Rate) + " " + Gl.FmtDelta(r.Delta, S.UseMmol) + " (" + Gl.Ago(r.Time, now) + ")";
             if (Engine.LastError != "" && r == null) txt = "GlucoPC: " + Engine.LastError;
+            if (people.Count > 0)
+            {
+                // short form for everyone: the tooltip only holds 63 characters
+                var sb = new System.Text.StringBuilder(r == null ? "GlucoPC: --" : (S.MainName != "" ? S.MainName : "GlucoPC") + " " + Gl.Fmt(r.Mgdl, S.UseMmol) + Gl.ArrowChar(r.Rate));
+                foreach (var pr in people)
+                {
+                    var c = pr.Engine.Store.Current;
+                    sb.Append(" · ").Append(pr.Name).Append(' ').Append(c == null ? "--" : Gl.Fmt(c.Mgdl, S.UseMmol) + Gl.ArrowChar(c.Rate));
+                }
+                txt = sb.ToString();
+            }
             if (txt.Length > 63) txt = txt.Substring(0, 63);
             tray.Text = txt;
             bool old = r != null && now - r.Time >= S.ObsoleteMin * 60000L;
@@ -525,6 +579,15 @@ namespace GlucoPC
             hero.Paint += PaintHero;
             p.Controls.Add(hero);
 
+            peopleCard = null;
+            int np = S.MultiEnabled ? S.People.Count(x => x.Enabled && !string.IsNullOrEmpty(x.Source)) : 0;
+            if (np > 0)
+            {
+                peopleCard = new DBPanel { Height = Theme.S(62) + np * Theme.S(52), BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(20)) };
+                peopleCard.Paint += PaintPeople;
+                p.Controls.Add(peopleCard);
+            }
+
             chartCard = new DBPanel { Height = Theme.S(400), BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(20)) };
             int ri = Array.IndexOf(RangeHours, S.ChartHours);
             var seg = new Segmented(new[] { "3 h", "6 h", "12 h", "24 h", I18n.T("3 días"), I18n.T("7 días") }, ri < 0 ? 1 : ri);
@@ -543,6 +606,46 @@ namespace GlucoPC
             p.Controls.Add(statsCard);
             p.Fit();
             return p;
+        }
+
+        DBPanel peopleCard;
+
+        /// <summary>Dashboard card with the other followed people: value, trend, delta, age and a small chart.</summary>
+        void PaintPeople(object sender, PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            CardBg(g, peopleCard);
+            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+            Txt(g, Theme.Mecha ? I18n.T("Personas").ToUpperInvariant() : I18n.T("Personas"), Theme.Section, Theme.Fg, Theme.S(22), Theme.S(18));
+            long now = Gl.Now();
+            float y = Theme.S(56), rowH = Theme.S(52), w = peopleCard.Width;
+            using (var fVal = Theme.Semi(17f))
+            using (var div = new Pen(Theme.Border))
+                foreach (var pr in people.ToArray())
+                {
+                    var r = pr.Engine.Store.Current;
+                    bool old = r == null || now - r.Time >= S.ObsoleteMin * 60000L;
+                    Color vc = r == null || old ? Draw.C(S.ColorObsolete) : Draw.ValueColor(S, r.Mgdl);
+                    g.DrawLine(div, Theme.S(22), y, w - Theme.S(22), y);
+                    float cy = y + rowH / 2;
+                    Txt(g, pr.Name, Theme.Bold, Theme.Fg, Theme.S(24), cy - Theme.Bold.Height / 2f);
+                    float vx = Math.Max(Theme.S(190), w * 0.24f);
+                    string v = r == null ? "---" : Gl.Fmt(r.Mgdl, S.UseMmol);
+                    Txt(g, v, fVal, vc, vx, cy - fVal.Height / 2f);
+                    float vw = TextRenderer.MeasureText(v, fVal).Width;
+                    if (r != null && !old && now - r.Time < 5 * 60000)
+                        Draw.Arrow(g, new RectangleF(vx + vw + Theme.S(2), cy - Theme.S(11), Theme.S(22), Theme.S(22)), r.Rate, vc, false);
+                    string sub = pr.Engine.LastError != "" && r == null ? pr.Engine.LastError
+                        : r == null ? I18n.T("Conectando...") : Gl.FmtDelta(r.Delta, S.UseMmol) + "   ·   " + I18n.T("hace {0}", Gl.Ago(r.Time, now));
+                    TextRenderer.DrawText(g, sub, Theme.Base, new Rectangle((int)(vx + vw + Theme.S(36)), (int)(cy - Theme.Base.Height / 2f), (int)(w * 0.36f), Theme.Base.Height + 2),
+                        pr.Engine.LastError != "" && r == null ? Theme.Danger : Theme.Dim, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+                    // mini chart of the last 3 hours
+                    float cw = Math.Min(Theme.S(240), w * 0.26f), cx = w - cw - Theme.S(26);
+                    var vals = pr.Engine.Store.Range(now - 3 * 3600000L, now);
+                    if (vals.Count > 1 && cx > vx + vw + Theme.S(200))
+                        Draw.Chart(g, new RectangleF(cx, y + Theme.S(8), cw, rowH - Theme.S(16)), vals, now - 3 * 3600000L, now, S, false, null, Color.Empty, Color.Empty);
+                    y += rowH;
+                }
         }
 
         static void CardBg(Graphics g, Control c)
@@ -619,6 +722,7 @@ namespace GlucoPC
             string val = r == null ? "---" : Gl.Fmt(float.IsNaN(shownMg) ? r.Mgdl : Math.Max(Gl.Min, (int)Math.Round(shownMg)), S.UseMmol);
 
             float x = Theme.S(30), y = Theme.S(26);
+            if (people.Count > 0 && S.MainName != "") Txt(g, S.MainName, Theme.Bold, Theme.Accent, x + Theme.S(4), Theme.S(12));
             using (var f = new Font(Theme.Semi(10f).FontFamily, Theme.S(76), Theme.UiFont == "Segoe UI" ? FontStyle.Regular : FontStyle.Bold, GraphicsUnit.Pixel))
             using (var b = new SolidBrush(vc))
             {
@@ -788,16 +892,21 @@ namespace GlucoPC
         }
 
         // ------------------------------------------------------------------ alarms
-        void OnAlarm(string type, Reading r)
+        void OnAlarm(string type, Reading r) { OnAlarm(type, r, null); }
+
+        /// <summary>who = another followed person, or null for the main person.</summary>
+        void OnAlarm(string type, Reading r, PersonRunner who)
         {
             var cfg = S.Alarm(type);
             // general notification mode overrides every alarm; otherwise each alarm has its own mode
             string mode = S.AlarmSilent ? "visual" : (string.IsNullOrEmpty(cfg.Mode) ? "both" : cfg.Mode);
-            Log.I("Aviso " + type + ": " + mode);
+            string name = who != null ? who.Name : (S.MultiEnabled && people.Count > 0 && S.MainName != "" ? S.MainName : null);
+            Log.I("Aviso " + type + (who != null ? " [" + who.Name + "]" : "") + ": " + mode);
             // end the previous alarm first (closing it resets the overlay state)
             if (alarmForm != null && !alarmForm.IsDisposed) { alarmForm.Close(); alarmForm.Dispose(); }
             AlarmDone();
             visualAlarm = null;
+            visualMgr = who != null ? who.Alarms : Alarms;
             if (mode != "sound")
             {
                 overlay.Flash = S.OvFlash || mode == "visual";
@@ -811,19 +920,21 @@ namespace GlucoPC
                 return;
             }
             AlarmSound.Play(cfg);
-            tray.ShowBalloonTip(5000, I18n.T("Alarma: {0}", AlarmTypes.Name(type)), Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.Unit(S.UseMmol) + " " + Gl.ArrowChar(r.Rate), ToolTipIcon.Warning);
-            alarmForm = new AlarmForm(this, type, r, cfg);
+            tray.ShowBalloonTip(5000, (name != null ? name + " · " : "") + I18n.T("Alarma: {0}", AlarmTypes.Name(type)), Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.Unit(S.UseMmol) + " " + Gl.ArrowChar(r.Rate), ToolTipIcon.Warning);
+            alarmForm = new AlarmForm(this, type, r, cfg, name);
             alarmForm.FormClosed += delegate { AlarmDone(); };
             if (cfg.Popup) alarmForm.Show();
             else alarmForm.StartSilent(AlarmDone);
         }
 
         string visualAlarm;
+        AlarmManager visualMgr;
 
         /// <summary>Stops an animation-only alarm once its condition is over.</summary>
         void CheckVisualEnd()
         {
-            if (visualAlarm != null && !Alarms.Active.Contains(visualAlarm)) { visualAlarm = null; AlarmDone(); }
+            var mgr = visualMgr ?? Alarms;
+            if (visualAlarm != null && !mgr.Active.Contains(visualAlarm)) { visualAlarm = null; AlarmDone(); }
         }
 
         void AlarmDone()
@@ -846,7 +957,9 @@ namespace GlucoPC
     {
         readonly System.Windows.Forms.Timer stopTimer;
 
-        public AlarmForm(MainForm m, string type, Reading r, AlarmConfig cfg)
+        public AlarmForm(MainForm m, string type, Reading r, AlarmConfig cfg) : this(m, type, r, cfg, null) { }
+
+        public AlarmForm(MainForm m, string type, Reading r, AlarmConfig cfg, string who)
         {
             Text = "GlucoPC - " + I18n.T("Alarma");
             Icon = Draw.AppIcon;
@@ -862,6 +975,8 @@ namespace GlucoPC
             Anim.FadeIn(this);
             var lay = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
             lay.Controls.Add(new Label { Text = "", Font = Theme.Icon(26f), ForeColor = Theme.Danger, AutoSize = true });
+            if (!string.IsNullOrEmpty(who))
+                lay.Controls.Add(new Label { Text = who, Font = Theme.Semi(13f), ForeColor = Theme.Accent, AutoSize = true, Margin = new Padding(3, Theme.S(6), 3, 0) });
             lay.Controls.Add(new Label { Text = I18n.T("Alarma: {0}", AlarmTypes.Name(type)), Font = Theme.Semi(18f), AutoSize = true, Margin = new Padding(3, Theme.S(6), 3, 0) });
             string v = Gl.Fmt(r.Mgdl, m.S.UseMmol) + " " + Gl.Unit(m.S.UseMmol) + "  " + Gl.ArrowChar(r.Rate) + "   " + Gl.FmtDelta(r.Delta, m.S.UseMmol);
             if (type == AlarmTypes.Obsolete) v = I18n.T("Sin datos nuevos desde las {0} ({1})", Gl.T(r.Time), Gl.Ago(r.Time, Gl.Now()));

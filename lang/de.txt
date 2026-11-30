@@ -350,7 +350,7 @@
 376|Daten- und Protokollordner
 377|Ordner öffnen
 378|Den gesamten auf diesem PC gespeicherten Glukoseverlauf löschen?
-379|GlucoPC 2.3 — Windows-Version, inspiriert von GlucoDataHandler (pachi81).
+379|GlucoPC 2.4 — Windows-Version, inspiriert von GlucoDataHandler (pachi81).
 380|Kein Medizinprodukt: triff keine Behandlungsentscheidungen nur auf Grundlage dieser Daten.
 381|GlucoPC-Einstellungen
 382|Einstellungen importiert. GlucoPC startet neu.
@@ -407,3 +407,25 @@
 433|Mecha (abgeschnittene Ecken und Neon)
 434|ALARM: GLUKOSE NIEDRIG
 435|ALARM: GLUKOSE HOCH
+436|Personen
+437|Person
+438|Name
+439|Aus
+440|Verfolge die Glukose mehrerer Personen gleichzeitig (Familie, Kinder, Partner...).
+441|Mehrere Personen
+442|Mehrere Personen verfolgen
+443|Aus: GlucoPC zeigt nur die Person aus „Datenquelle“.
+444|Schalte es ein, um beliebig viele Personen hinzuzufügen. Jede hat ihr eigenes Konto oder ihren Server, ihren Verlauf und ihre Alarme.
+445|Name der Hauptperson
+446|Die aus „Datenquelle“. Optional.
+447|Alle im Overlay anzeigen
+448|Eine Zeile pro Person unter dem Hauptwert.
+449|Person {0}
+450|Alarme für diese Person
+451|Verwendet dieselben Grenzen und Hinweise wie die Seite Alarme.
+452|Konto der Hauptperson verwenden
+453|Person entfernen
+454|{0} entfernen? Einstellungen und Verlauf auf diesem PC werden gelöscht.
+455|„Konto der Hauptperson verwenden“ hilft, wenn du mehreren Personen mit demselben Konto folgst: Drücke dann „Suchen“ und wähle den Patienten.
+456|Person hinzufügen
+457|Du kannst beliebig viele Personen hinzufügen. Passwörter werden mit deinem Windows-Benutzer verschlüsselt gespeichert.

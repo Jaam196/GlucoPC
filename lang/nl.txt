@@ -350,7 +350,7 @@
 376|Map voor gegevens en logboeken
 377|Map openen
 378|Alle op deze pc opgeslagen glucosegeschiedenis wissen?
-379|GlucoPC 2.3 — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
+379|GlucoPC 2.4 — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
 380|Geen medisch hulpmiddel: neem geen behandelbeslissingen alleen op basis van deze gegevens.
 381|GlucoPC-instellingen
 382|Instellingen geïmporteerd. GlucoPC wordt opnieuw gestart.
@@ -407,3 +407,25 @@
 433|Mecha (afgeschuinde hoeken en neon)
 434|ALARM: GLUCOSE LAAG
 435|ALARM: GLUCOSE HOOG
+436|Personen
+437|Persoon
+438|Naam
+439|Uit
+440|Volg de glucose van meerdere personen tegelijk (familie, kinderen, partner...).
+441|Meerdere personen
+442|Meerdere personen volgen
+443|Uit: GlucoPC toont alleen de persoon uit "Gegevensbron".
+444|Zet het aan om zoveel personen toe te voegen als je wilt. Iedereen heeft een eigen account of server, geschiedenis en alarmen.
+445|Naam van de hoofdpersoon
+446|Die uit "Gegevensbron". Optioneel.
+447|Iedereen in de overlay tonen
+448|Eén regel per persoon onder de hoofdwaarde.
+449|Persoon {0}
+450|Alarmen voor deze persoon
+451|Gebruikt dezelfde grenzen en meldingen als de pagina Alarmen.
+452|Account van de hoofdpersoon gebruiken
+453|Persoon verwijderen
+454|{0} verwijderen? Instellingen en geschiedenis op deze pc worden gewist.
+455|"Account van de hoofdpersoon gebruiken" helpt als je meerdere personen met hetzelfde account volgt: druk daarna op "Zoeken" en kies de patiënt.
+456|Persoon toevoegen
+457|Je kunt zoveel personen toevoegen als je wilt. Wachtwoorden worden versleuteld opgeslagen met je Windows-gebruiker.

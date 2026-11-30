@@ -27,11 +27,21 @@ namespace GlucoPC
         volatile bool run = true;
         volatile bool resetReq;
 
-        public Engine(AppSettings s) { S = s; Store.Load(); }
+        /// <summary>Person name for the log ("" = main person).</summary>
+        public string Tag = "";
+
+        public Engine(AppSettings s) : this(s, "history.csv", "") { }
+        public Engine(AppSettings s, string historyFile, string tag)
+        {
+            S = s;
+            Tag = tag ?? "";
+            Store.FileName = historyFile;
+            Store.Load();
+        }
 
         public void Start()
         {
-            th = new Thread(Loop) { IsBackground = true, Name = "GlucoPC-poll" };
+            th = new Thread(Loop) { IsBackground = true, Name = "GlucoPC-poll" + (Tag == "" ? "" : "-" + Tag) };
             th.Start();
         }
 
@@ -105,7 +115,7 @@ namespace GlucoPC
                 {
                     Store.Current = r;
                     Store.Save();
-                    Log.I("Nuevo valor " + r.Mgdl + " mg/dL de " + r.Source);
+                    Log.I((Tag == "" ? "" : "[" + Tag + "] ") + "Nuevo valor " + r.Mgdl + " mg/dL de " + r.Source);
                     var h = NewValue;
                     if (h != null) h(r);
                 }
@@ -118,7 +128,7 @@ namespace GlucoPC
             else
             {
                 LastError = string.IsNullOrEmpty(so.LastError) ? I18n.T("Sin datos nuevos.") : so.LastError;
-                Log.I("Fuente " + so.Name + ": " + LastError);
+                Log.I((Tag == "" ? "" : "[" + Tag + "] ") + "Fuente " + so.Name + ": " + LastError);
             }
             FireUpdated();
         }
@@ -138,6 +148,41 @@ namespace GlucoPC
         {
             var c = Store.Current;
             if (c != null) c.Delta = Store.Delta(c.Time, c.Mgdl, S.FiveMinDelta);
+        }
+    }
+
+    /// <summary>Another followed person: own settings copy (display/alarm settings from the main ones,
+    /// source from the person), own engine, history and alarm state.</summary>
+    class PersonRunner
+    {
+        public readonly PersonConfig P;
+        public readonly AppSettings Ps = new AppSettings();
+        public readonly Engine Engine;
+        public readonly AlarmManager Alarms;
+        static HashSet<string> srcFields;
+
+        public PersonRunner(AppSettings main, PersonConfig p)
+        {
+            P = p;
+            Sync(main);
+            Ps.SaveHook = () => { p.ReadBack(Ps); main.Save(); };
+            Engine = new Engine(Ps, p.HistoryFile, string.IsNullOrEmpty(p.Name) ? p.Id : p.Name);
+            Alarms = new AlarmManager(Ps);
+        }
+
+        public string Name { get { return string.IsNullOrEmpty(P.Name) ? I18n.T("Persona") : P.Name; } }
+
+        /// <summary>Copies display, alarm and timing settings from the main settings, then the person's source.</summary>
+        public void Sync(AppSettings main)
+        {
+            if (srcFields == null) srcFields = PersonConfig.SourceFields;
+            foreach (var pr in typeof(AppSettings).GetProperties())
+            {
+                if (!pr.CanWrite || !pr.CanRead || pr.GetIndexParameters().Length > 0) continue;
+                if (srcFields.Contains(pr.Name) || pr.Name == "SaveHook" || pr.Name == "People") continue;
+                pr.SetValue(Ps, pr.GetValue(main, null), null);
+            }
+            P.ApplyTo(Ps);
         }
     }
 

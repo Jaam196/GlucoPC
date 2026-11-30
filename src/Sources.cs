@@ -836,14 +836,17 @@ namespace GlucoPC
         public override Reading Fetch(AppSettings s, DataStore st)
         {
             LastError = "";
+            // each extra person gets a different (but stable) curve
+            long shift = st.FileName == "history.csv" ? 0 : (Math.Abs(st.FileName.GetHashCode()) % 300) * 60000L;
+            Func<long, int> V = t => Val(t + shift);
             long now = Gl.Now() / 60000 * 60000;
             long from = HistoryFrom(st, 24) / 60000 * 60000 + 60000;
             var list = new List<GlucoseValue>();
-            for (long t = from; t < now; t += 60000) list.Add(new GlucoseValue(t, Val(t)));
+            for (long t = from; t < now; t += 60000) list.Add(new GlucoseValue(t, V(t)));
             st.Add(list);
             return new Reading
             {
-                Source = Name, Time = now, Mgdl = Val(now), Rate = (Val(now) - Val(now - 300000)) / 5f,
+                Source = Name, Time = now, Mgdl = V(now), Rate = (V(now) - V(now - 300000)) / 5f,
                 Iob = 1.35f, Cob = 18f, Patient = "Demo", Serial = "DEMO-0001", SensorStart = now - 6L * 24 * 3600000
             };
         }

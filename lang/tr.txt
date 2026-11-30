@@ -350,7 +350,7 @@
 376|Veri ve günlük klasörü
 377|Klasörü aç
 378|Bu bilgisayarda kayıtlı tüm glukoz geçmişi silinsin mi?
-379|GlucoPC 2.3 — GlucoDataHandler'dan (pachi81) esinlenen Windows sürümü.
+379|GlucoPC 2.4 — GlucoDataHandler'dan (pachi81) esinlenen Windows sürümü.
 380|Tıbbi cihaz değildir: tedavi kararlarını yalnızca bu verilere dayanarak vermeyin.
 381|GlucoPC ayarları
 382|Ayarlar içe aktarıldı. GlucoPC yeniden başlatılacak.
@@ -407,3 +407,25 @@
 433|Mecha (kesik köşeler ve neon)
 434|UYARI: DÜŞÜK GLİKOZ
 435|UYARI: YÜKSEK GLİKOZ
+436|Kişiler
+437|Kişi
+438|Ad
+439|Kapalı
+440|Birden fazla kişinin glikozunu aynı anda takip et (aile, çocuklar, eş...).
+441|Birden fazla kişi
+442|Birden fazla kişiyi takip et
+443|Kapalı: GlucoPC yalnızca "Veri kaynağı"ndaki kişiyi gösterir.
+444|İstediğin kadar kişi eklemek için aç. Her birinin kendi hesabı veya sunucusu, geçmişi ve alarmları olur.
+445|Ana kişinin adı
+446|"Veri kaynağı"ndaki kişi. İsteğe bağlı.
+447|Herkesi katmanda göster
+448|Ana değerin altında kişi başına bir satır.
+449|Kişi {0}
+450|Bu kişi için alarmlar
+451|Alarmlar sayfasıyla aynı seviyeleri ve uyarıları kullanır.
+452|Ana kişinin hesabını kullan
+453|Kişiyi kaldır
+454|{0} kaldırılsın mı? Bu bilgisayardaki ayarları ve geçmişi silinecek.
+455|"Ana kişinin hesabını kullan", aynı hesapla birden fazla kişiyi takip ediyorsan işe yarar: sonra "Ara"ya bas ve hastayı seç.
+456|Kişi ekle
+457|İstediğin kadar kişi ekleyebilirsin. Parolalar Windows kullanıcınla şifrelenerek saklanır.

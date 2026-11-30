@@ -364,7 +364,7 @@
 376|Carpeta de datos y registros
 377|Abrir carpeta
 378|¿Borrar todo el historial de glucosa guardado en este PC?
-379|GlucoPC 2.3 — versión para Windows inspirada en GlucoDataHandler (pachi81).
+379|GlucoPC 2.4 — versión para Windows inspirada en GlucoDataHandler (pachi81).
 380|No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos.
 381|Configuración GlucoPC
 382|Configuración importada. GlucoPC se reiniciará.
@@ -421,3 +421,25 @@
 433|Mecha (esquinas cortadas y neón)
 434|ALERTA: GLUCOSA BAJA
 435|ALERTA: GLUCOSA ALTA
+436|Personas
+437|Persona
+438|Nombre
+439|Desactivada
+440|Sigue la glucosa de varias personas a la vez (familia, hijos, pareja...).
+441|Varias personas
+442|Seguir a varias personas
+443|Desactivado: GlucoPC solo muestra a la persona de "Fuente de datos".
+444|Actívalo para añadir tantas personas como quieras. Cada una tiene su propia cuenta o servidor, su historial y sus alarmas.
+445|Nombre de la persona principal
+446|La de "Fuente de datos". Opcional.
+447|Mostrar a todas en el overlay
+448|Una línea por persona debajo del valor principal.
+449|Persona {0}
+450|Alarmas para esta persona
+451|Usa los mismos niveles y avisos de la página Alarmas.
+452|Usar la cuenta de la persona principal
+453|Quitar persona
+454|¿Quitar a {0}? Se borra su configuración y su historial en este PC.
+455|"Usar la cuenta de la persona principal" sirve si sigues a varias personas con la misma cuenta: después pulsa "Buscar" y elige el paciente.
+456|Añadir persona
+457|Puedes añadir tantas personas como quieras. Las contraseñas se guardan cifradas con tu usuario de Windows.
