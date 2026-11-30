@@ -147,6 +147,8 @@ namespace GlucoPC
         readonly AppSettings S;
         readonly Dictionary<string, long> last = new Dictionary<string, long>();
         public long SnoozeUntil;
+        /// <summary>Alarm conditions that were true at the last check.</summary>
+        public List<string> Active = new List<string>();
         public event Action<string, Reading> Fired;
 
         public AlarmManager(AppSettings s) { S = s; }
@@ -184,6 +186,7 @@ namespace GlucoPC
                     if (d5 >= ri.Threshold && mg >= ri.Border) conds.Add(AlarmTypes.Rising);
                 }
             }
+            Active = conds;
             foreach (var k in last.Keys.ToList())
                 if (!conds.Contains(k)) last.Remove(k);
 

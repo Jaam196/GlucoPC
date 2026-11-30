@@ -352,7 +352,7 @@
 376|Data and log folder
 377|Open folder
 378|Delete all glucose history stored on this PC?
-379|GlucoPC 2.1 — Windows version inspired by GlucoDataHandler (pachi81).
+379|GlucoPC 2.2 — Windows version inspired by GlucoDataHandler (pachi81).
 380|Not a medical device: do not make treatment decisions based only on this data.
 381|GlucoPC settings
 382|Settings imported. GlucoPC will restart.
@@ -384,3 +384,10 @@
 408|What animates
 409|Only the glucose number
 410|The whole overlay
+411|General setting: switches ALL alarms to animation only (the overlay flashes and the number moves). No sound or popups.
+412|General notification mode is on: all alarms are only visual, without sound. Each alarm's alert type is ignored until you turn it off.
+413|Sound and animation
+414|Sound only
+415|Animation only (no sound)
+416|Alert type
+417|Now: animation only (general notification mode).

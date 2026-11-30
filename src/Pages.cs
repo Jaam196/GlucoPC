@@ -505,17 +505,21 @@ namespace GlucoPC
             var p = new Page(I18n.T("Alarmas"), I18n.T("Avisos con sonido, ventana emergente y parpadeo del overlay."));
             var g = p.Section(I18n.T("General"));
             g.Row(I18n.T("Alarmas activadas"), null, T(S.AlarmsEnabled, v => { S.AlarmsEnabled = v; S.Save(); }));
-            g.Row(I18n.T("Modo notificación (sin sonido)"), I18n.T("Las alarmas solo se ven: el overlay parpadea y el número se anima. Sin sonido ni ventanas."), T(S.AlarmSilent, v => { S.AlarmSilent = v; S.Save(); }));
+            g.Row(I18n.T("Modo notificación (sin sonido)"), I18n.T("Ajuste general: cambia TODAS las alarmas a solo animación (el overlay parpadea y el número se mueve). Sin sonido ni ventanas."), T(S.AlarmSilent, v => { S.AlarmSilent = v; S.Save(); m.RebuildPages(); }));
             g.Row(I18n.T("Periodo inactivo"), I18n.T("Sin alarmas durante este horario."), T(S.InactiveEnabled, v => { S.InactiveEnabled = v; S.Save(); }));
             g.Row(I18n.T("Desde"), null, TimePick(S.InactiveStart, v => { S.InactiveStart = v; S.Save(); }));
             g.Row(I18n.T("Hasta"), null, TimePick(S.InactiveEnd, v => { S.InactiveEnd = v; S.Save(); }));
             g.Row(I18n.T("La alarma \"Muy baja\" suena siempre"), I18n.T("Ignora el periodo inactivo y posponer."), T(S.ForceVeryLow, v => { S.ForceVeryLow = v; S.Save(); }));
+            if (S.AlarmSilent) g.Note("⚠ " + I18n.T("El modo notificación general está activado: todas las alarmas solo se ven, sin sonido. El tipo de aviso de cada alarma no se aplica hasta que lo desactives."));
+            var modes = new[] { new UiItem("both", I18n.T("Sonido y animación")), new UiItem("sound", I18n.T("Solo sonido")), new UiItem("visual", I18n.T("Solo animación (sin sonido)")) };
 
             foreach (var type in new[] { AlarmTypes.VeryLow, AlarmTypes.Low, AlarmTypes.High, AlarmTypes.VeryHigh, AlarmTypes.Obsolete, AlarmTypes.Falling, AlarmTypes.Rising })
             {
                 var a = S.Alarm(type);
                 var c = p.Section(AlarmTypes.Name(type));
                 c.Row(I18n.T("Activada"), null, T(a.Enabled, v => { a.Enabled = v; S.Save(); }));
+                c.Row(I18n.T("Tipo de aviso"), S.AlarmSilent ? I18n.T("Ahora: solo animación (por el modo notificación general).") : null,
+                    Cmb(modes, string.IsNullOrEmpty(a.Mode) ? "both" : a.Mode, v => { a.Mode = v; S.Save(); }));
                 switch (type)
                 {
                     case AlarmTypes.VeryLow:
@@ -605,7 +609,7 @@ namespace GlucoPC
             }) { Anchor = AnchorStyles.Right });
 
             var a = p.Section(I18n.T("Acerca de"));
-            a.Note(I18n.T("GlucoPC 2.1 — versión para Windows inspirada en GlucoDataHandler (pachi81).") + "\n" + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
+            a.Note(I18n.T("GlucoPC 2.2 — versión para Windows inspirada en GlucoDataHandler (pachi81).") + "\n" + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
             return p;
         }
 

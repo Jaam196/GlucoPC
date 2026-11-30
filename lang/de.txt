@@ -350,7 +350,7 @@
 376|Daten- und Protokollordner
 377|Ordner öffnen
 378|Den gesamten auf diesem PC gespeicherten Glukoseverlauf löschen?
-379|GlucoPC 2.1 — Windows-Version, inspiriert von GlucoDataHandler (pachi81).
+379|GlucoPC 2.2 — Windows-Version, inspiriert von GlucoDataHandler (pachi81).
 380|Kein Medizinprodukt: triff keine Behandlungsentscheidungen nur auf Grundlage dieser Daten.
 381|GlucoPC-Einstellungen
 382|Einstellungen importiert. GlucoPC startet neu.
@@ -382,3 +382,10 @@
 408|Was animiert wird
 409|Nur der Glukosewert
 410|Das ganze Overlay
+411|Allgemeine Einstellung: schaltet ALLE Alarme auf nur Animation (das Overlay blinkt und die Zahl bewegt sich). Kein Ton, keine Fenster.
+412|Der allgemeine Benachrichtigungsmodus ist aktiv: Alle Alarme sind nur sichtbar, ohne Ton. Die Alarmart der einzelnen Alarme gilt erst wieder, wenn du ihn ausschaltest.
+413|Ton und Animation
+414|Nur Ton
+415|Nur Animation (ohne Ton)
+416|Alarmart
+417|Jetzt: nur Animation (allgemeiner Benachrichtigungsmodus).

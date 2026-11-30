@@ -350,7 +350,7 @@
 376|Dossier des données et journaux
 377|Ouvrir le dossier
 378|Supprimer tout l'historique de glycémie enregistré sur ce PC ?
-379|GlucoPC 2.1 — version Windows inspirée de GlucoDataHandler (pachi81).
+379|GlucoPC 2.2 — version Windows inspirée de GlucoDataHandler (pachi81).
 380|Ce n'est pas un dispositif médical : ne prenez pas de décisions de traitement uniquement avec ces données.
 381|Paramètres GlucoPC
 382|Paramètres importés. GlucoPC va redémarrer.
@@ -382,3 +382,10 @@
 408|Ce qui s'anime
 409|Seulement le chiffre de glycémie
 410|Tout l'overlay
+411|Réglage général : passe TOUTES les alarmes en animation seule (l'overlay clignote et le nombre bouge). Sans son ni fenêtres.
+412|Le mode notification général est activé : toutes les alarmes sont seulement visuelles, sans son. Le type d'alerte de chaque alarme est ignoré tant qu'il est actif.
+413|Son et animation
+414|Son seulement
+415|Animation seulement (sans son)
+416|Type d'alerte
+417|Actuellement : animation seule (mode notification général).

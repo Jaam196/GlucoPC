@@ -14,6 +14,8 @@ namespace GlucoPC
         readonly MainForm main;
         AppSettings S { get { return main.S; } }
         public bool Flash;
+        /// <summary>An alarm is active: animate the number even if no level animation matches.</summary>
+        public bool AlarmFx;
         bool flashOn;
         bool adjust;
         /// <summary>Adjust mode: highlighted border, always draggable, never click-through.</summary>
@@ -137,8 +139,9 @@ namespace GlucoPC
             }
             if (which == "low") { a1 = S.OvFxLow1; a2 = S.OvFxLow2; col = Draw.C(S.OvFxLowColor); }
             else if (which == "high") { a1 = S.OvFxHigh1; a2 = S.OvFxHigh2; col = Draw.C(S.OvFxHighColor); }
-            else return false;
-            return (a1 ?? "none") != "none" || (a2 ?? "none") != "none";
+            bool any = (a1 ?? "none") != "none" || (a2 ?? "none") != "none";
+            if (!any && AlarmFx) { a1 = "heart"; a2 = "glow"; col = Draw.C(S.ColorAlarm); any = true; }
+            return any;
         }
 
         /// <summary>Current animation state; offsets are in units of <paramref name="M"/>.</summary>
@@ -323,7 +326,7 @@ namespace GlucoPC
                 foreach (int mn in new[] { 30, 60, 90, 120, 240 }) { int mm = mn; sn.DropDownItems.Add(mn + I18n.T(" min"), null, delegate { main.Snooze(mm); }); }
                 sn.DropDownItems.Add(I18n.T("Reanudar alarmas"), null, delegate { main.Alarms.SnoozeUntil = 0; });
                 m.Items.Add(sn);
-                silentItem = new ToolStripMenuItem(I18n.T("Modo notificación (sin sonido)"), null, delegate { S.AlarmSilent = !S.AlarmSilent; S.Save(); });
+                silentItem = new ToolStripMenuItem(I18n.T("Modo notificación (sin sonido)"), null, delegate { S.AlarmSilent = !S.AlarmSilent; S.Save(); main.RebuildPages(); });
                 m.Items.Add(silentItem);
                 m.Items.Add(I18n.T("Actualizar ahora"), null, delegate { main.Engine.PollNow(false); });
             }

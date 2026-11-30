@@ -15,7 +15,9 @@ namespace GlucoPC
         public string SoundFile { get; set; }
         public int SoundSec { get; set; }
         public bool Popup { get; set; }
-        public AlarmConfig() { Type = ""; SoundFile = ""; SoundSec = 30; Popup = true; RepeatMin = 15; }
+        /// <summary>"both" = sound + animation, "sound" = sound only, "visual" = animation only.</summary>
+        public string Mode { get; set; }
+        public AlarmConfig() { Type = ""; SoundFile = ""; SoundSec = 30; Popup = true; RepeatMin = 15; Mode = "both"; }
     }
 
     static class AlarmTypes

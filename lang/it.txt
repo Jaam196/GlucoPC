@@ -350,7 +350,7 @@
 376|Cartella dati e registri
 377|Apri cartella
 378|Cancellare tutta la cronologia della glicemia salvata su questo PC?
-379|GlucoPC 2.1 — versione per Windows ispirata a GlucoDataHandler (pachi81).
+379|GlucoPC 2.2 — versione per Windows ispirata a GlucoDataHandler (pachi81).
 380|Non è un dispositivo medico: non prendere decisioni terapeutiche basandoti solo su questi dati.
 381|Impostazioni di GlucoPC
 382|Impostazioni importate. GlucoPC si riavvierà.
@@ -382,3 +382,10 @@
 408|Cosa si anima
 409|Solo il numero della glicemia
 410|Tutto l'overlay
+411|Impostazione generale: passa TUTTI gli allarmi a sola animazione (l'overlay lampeggia e il numero si muove). Niente suono né finestre.
+412|La modalità notifica generale è attiva: tutti gli allarmi sono solo visivi, senza suono. Il tipo di avviso di ogni allarme non si applica finché non la disattivi.
+413|Suono e animazione
+414|Solo suono
+415|Solo animazione (senza suono)
+416|Tipo di avviso
+417|Ora: solo animazione (modalità notifica generale).

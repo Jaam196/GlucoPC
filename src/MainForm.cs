@@ -113,7 +113,7 @@ namespace GlucoPC
             if (S.StartWithWindows) Autostart.Set(true);
 
             Engine.Updated += () => SafeInvoke(UpdateAll);
-            Engine.NewValue += r => SafeInvoke(() => { Alarms.Check(r); UpdateAll(); });
+            Engine.NewValue += r => SafeInvoke(() => { Alarms.Check(r); CheckVisualEnd(); UpdateAll(); });
             Alarms.Fired += OnAlarm;
 
             tick = new System.Windows.Forms.Timer { Interval = 500 };
@@ -348,6 +348,7 @@ namespace GlucoPC
         {
             Alarms.SnoozeUntil = Gl.Now() + minutes * 60000L;
             if (alarmForm != null && !alarmForm.IsDisposed) alarmForm.Close();
+            if (visualAlarm != null) { visualAlarm = null; AlarmDone(); }
             tray.ShowBalloonTip(3000, "GlucoPC", I18n.T("Alarmas pospuestas {0} min.", minutes), ToolTipIcon.Info);
             UpdateAll();
         }
@@ -411,7 +412,7 @@ namespace GlucoPC
             overlay.ToggleFlash();
             if (tickCount % 2 == 0) { overlay.Render(); pg.UpdateSourceStatus(); }
             if (tickCount % 10 == 0) { overlay.KeepOnTop(); InvalidateDash(); UpdateTray(); }
-            if (tickCount % 60 == 0) Alarms.Check(Engine.Store.Current);
+            if (tickCount % 60 == 0) { Alarms.Check(Engine.Store.Current); CheckVisualEnd(); }
         }
 
         void InvalidateDash()
@@ -683,30 +684,46 @@ namespace GlucoPC
         void OnAlarm(string type, Reading r)
         {
             var cfg = S.Alarm(type);
-            // notification mode: only visual (very low still sounds if "always very low" is on)
-            bool silent = S.AlarmSilent && !(type == AlarmTypes.VeryLow && S.ForceVeryLow);
-            if (S.OvFlash) overlay.Flash = true;
-            if (silent)
+            // general notification mode overrides every alarm; otherwise each alarm has its own mode
+            string mode = S.AlarmSilent ? "visual" : (string.IsNullOrEmpty(cfg.Mode) ? "both" : cfg.Mode);
+            Log.I("Aviso " + type + ": " + mode);
+            // end the previous alarm first (closing it resets the overlay state)
+            if (alarmForm != null && !alarmForm.IsDisposed) { alarmForm.Close(); alarmForm.Dispose(); }
+            AlarmDone();
+            visualAlarm = null;
+            if (mode != "sound")
             {
-                if (alarmForm != null && !alarmForm.IsDisposed) alarmForm.Close();
-                alarmForm = new AlarmForm(this, type, r, cfg);
-                alarmForm.StartSilent(AlarmDone);
+                overlay.Flash = S.OvFlash || mode == "visual";
+                overlay.AlarmFx = true;
+            }
+            if (mode == "visual")
+            {
+                // animation only: keeps going while the alarm condition lasts
+                visualAlarm = type;
                 overlay.Render();
                 return;
             }
             AlarmSound.Play(cfg);
             tray.ShowBalloonTip(5000, I18n.T("Alarma: {0}", AlarmTypes.Name(type)), Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.Unit(S.UseMmol) + " " + Gl.ArrowChar(r.Rate), ToolTipIcon.Warning);
-            if (alarmForm != null && !alarmForm.IsDisposed) alarmForm.Close();
             alarmForm = new AlarmForm(this, type, r, cfg);
             alarmForm.FormClosed += delegate { AlarmDone(); };
             if (cfg.Popup) alarmForm.Show();
             else alarmForm.StartSilent(AlarmDone);
         }
 
+        string visualAlarm;
+
+        /// <summary>Stops an animation-only alarm once its condition is over.</summary>
+        void CheckVisualEnd()
+        {
+            if (visualAlarm != null && !Alarms.Active.Contains(visualAlarm)) { visualAlarm = null; AlarmDone(); }
+        }
+
         void AlarmDone()
         {
             AlarmSound.Stop();
             overlay.Flash = false;
+            overlay.AlarmFx = false;
             overlay.Render();
         }
 
@@ -759,7 +776,13 @@ namespace GlucoPC
 
         public void StartSilent(Action done)
         {
-            stopTimer.Tick += delegate { done(); Dispose(); };
+            stopTimer.Tick += delegate { if (IsDisposed) return; done(); Dispose(); };
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (stopTimer != null) stopTimer.Stop();
+            base.Dispose(disposing);
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)

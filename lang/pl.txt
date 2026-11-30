@@ -350,7 +350,7 @@
 376|Folder danych i dzienników
 377|Otwórz folder
 378|Usunąć całą historię glukozy zapisaną na tym komputerze?
-379|GlucoPC 2.1 — wersja dla Windows inspirowana GlucoDataHandler (pachi81).
+379|GlucoPC 2.2 — wersja dla Windows inspirowana GlucoDataHandler (pachi81).
 380|To nie jest wyrób medyczny: nie podejmuj decyzji o leczeniu wyłącznie na podstawie tych danych.
 381|Ustawienia GlucoPC
 382|Ustawienia zaimportowane. GlucoPC uruchomi się ponownie.
@@ -382,3 +382,10 @@
 408|Co się animuje
 409|Tylko wartość glukozy
 410|Cała nakładka
+411|Ustawienie ogólne: przełącza WSZYSTKIE alarmy na samą animację (nakładka miga, a liczba się porusza). Bez dźwięku i okien.
+412|Ogólny tryb powiadomień jest włączony: wszystkie alarmy są tylko wizualne, bez dźwięku. Typ powiadomienia każdego alarmu nie działa, dopóki go nie wyłączysz.
+413|Dźwięk i animacja
+414|Tylko dźwięk
+415|Tylko animacja (bez dźwięku)
+416|Typ powiadomienia
+417|Teraz: tylko animacja (ogólny tryb powiadomień).

@@ -350,7 +350,7 @@
 376|Map voor gegevens en logboeken
 377|Map openen
 378|Alle op deze pc opgeslagen glucosegeschiedenis wissen?
-379|GlucoPC 2.1 — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
+379|GlucoPC 2.2 — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
 380|Geen medisch hulpmiddel: neem geen behandelbeslissingen alleen op basis van deze gegevens.
 381|GlucoPC-instellingen
 382|Instellingen geïmporteerd. GlucoPC wordt opnieuw gestart.
@@ -382,3 +382,10 @@
 408|Wat beweegt
 409|Alleen het glucosegetal
 410|De hele overlay
+411|Algemene instelling: zet ALLE alarmen op alleen animatie (de overlay knippert en het getal beweegt). Geen geluid of vensters.
+412|De algemene meldingsmodus staat aan: alle alarmen zijn alleen zichtbaar, zonder geluid. Het meldingstype per alarm geldt pas weer als je hem uitzet.
+413|Geluid en animatie
+414|Alleen geluid
+415|Alleen animatie (zonder geluid)
+416|Meldingstype
+417|Nu: alleen animatie (algemene meldingsmodus).

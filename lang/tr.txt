@@ -350,7 +350,7 @@
 376|Veri ve günlük klasörü
 377|Klasörü aç
 378|Bu bilgisayarda kayıtlı tüm glukoz geçmişi silinsin mi?
-379|GlucoPC 2.1 — GlucoDataHandler'dan (pachi81) esinlenen Windows sürümü.
+379|GlucoPC 2.2 — GlucoDataHandler'dan (pachi81) esinlenen Windows sürümü.
 380|Tıbbi cihaz değildir: tedavi kararlarını yalnızca bu verilere dayanarak vermeyin.
 381|GlucoPC ayarları
 382|Ayarlar içe aktarıldı. GlucoPC yeniden başlatılacak.
@@ -382,3 +382,10 @@
 408|Ne hareket eder
 409|Yalnızca glikoz değeri
 410|Tüm katman
+411|Genel ayar: TÜM alarmları yalnızca animasyona geçirir (katman yanıp söner ve sayı hareket eder). Ses veya pencere yok.
+412|Genel bildirim modu açık: tüm alarmlar yalnızca görseldir, ses yok. Kapatana kadar her alarmın uyarı türü uygulanmaz.
+413|Ses ve animasyon
+414|Yalnızca ses
+415|Yalnızca animasyon (sessiz)
+416|Uyarı türü
+417|Şu an: yalnızca animasyon (genel bildirim modu).
