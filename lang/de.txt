@@ -1,0 +1,379 @@
+5|Wähle in den Einstellungen eine Datenquelle.
+6|Keine neuen Daten.
+8|Übersicht
+9|Datenquelle
+10|Anzeige
+11|Overlay
+12|Darstellung
+13|Alarme
+14|Allgemein
+15|Anpassungsmodus
+16|3 Tage
+17|7 Tage
+20|vor {0}
+21|Zeit des Werts
+22|Quelle
+23|Sensor
+24|{0} Tage {1} h
+26|Status
+27|Verbunden · letzte Abfrage {0}
+28|Verbinde...
+29|Pausiert bis {0}
+30|Verlauf
+31|Keine Daten in diesem Zeitraum
+32|Statistik
+33|Nicht genug Daten
+34|Sehr niedrig
+35|Niedrig
+36|Im Zielbereich
+37|Hoch
+38|Sehr hoch
+39|Mittelwert
+40|Geschätzter HbA1c
+41|Variabilität (CV)
+42|Standardabw.
+43|Messwerte
+44|letzte 24 h
+45|letzte 7 Tage
+46|Keine Verbindung
+47|Warte auf Daten
+48|Keine neuen Daten seit {0} ({1})
+49|Stopp
+50|30 Min. pausieren
+51|Anpassungsmodus (Schnelleinstellungen)...
+52|Alle Einstellungen...
+53|Overlay anzeigen (Strg+Alt+G)
+54|Gesamtdeckkraft
+55|Hintergrund-Deckkraft
+56|Größe
+57|Uhr anzeigen (Strg+Alt+R)
+58|Mini-Diagramm anzeigen
+59|Vertikales Layout
+60|Position sperren (Strg+Alt+L)
+61|Klicks durchlassen (Strg+Alt+T)
+62|Einheit mmol/L
+63|Alarme pausieren
+64|Alarme fortsetzen
+65|Jetzt aktualisieren
+66|Mit dem PC starten
+67|Beenden
+69|Nicht übernommene Änderungen: klicke auf \"Speichern und verbinden\".
+70|Verbunden · {0} vor {1} ({2})
+71|Noch keine Daten
+72|Verbindung
+73|Keine
+78|Demo (Testwerte)
+79|Der Cloud-Dienst oder Server, von dem die Daten gelesen werden.
+80|Abfrageintervall
+81|Wie oft neue Daten angefordert werden.
+82|Verzögerung nach neuem Wert
+83|Wartezeit, bevor der nächste Wert angefordert wird (wie in GlucoDataHandler).
+84|LibreLinkUp-Konto
+85|E-Mail
+86|Passwort
+87|Klicke auf das Auge, um die Eingabe zu sehen.
+88|Server
+90|Russland (libreview.ru)
+91|Nutzungsbedingungen automatisch akzeptieren
+92|Akzeptiert neue LibreLinkUp-Nutzungsbedingungen, ohne die App zu öffnen.
+93|Patient
+94|Wenn du mehreren Personen folgst, wähle, wen du anzeigen willst.
+95|Verwende ein LibreLinkUp-Konto (Follower). Wenn der Sensor dir gehört, lade ein LibreLinkUp-Konto über die Libre-App ein (Teilen / Verbundene Apps).
+96|Dexcom-Share-Konto
+97|Benutzername
+98|Bei einer Telefonnummer die Ländervorwahl angeben.
+99|Außerhalb der USA
+100|USA
+101|Japan
+102|Dexcom-Konto des Patienten mit aktiviertem Share und mindestens einem Follower. Funktioniert nicht mit einem Follower-Konto.
+103|Medtrum-EasyFollow-Konto
+104|Europa (medtrum.eu)
+106|Nightscout-Server
+107|Z. B.: https://meineseite.herokuapp.com oder http://192.168.1.50:17580 (Juggluco / xDrip+).
+108|API-Secret
+109|Zugriffstoken
+110|Optional.
+111|IOB und COB lesen
+112|Ungültige Zertifikate akzeptieren
+113|Für manche lokalen Server nötig.
+114|Erzeugt Testwerte, um das Overlay einzustellen und Alarme zu testen, ohne ein Konto zu verbinden.
+115|Speichern und verbinden
+116|Lokale Android-Quellen (Juggluco, xDrip+, AAPS oder Benachrichtigungen lesen) gibt es am PC nicht: nutze die Cloud des Herstellers, Nightscout
+117|oder den Webserver von Juggluco / xDrip+ im selben WLAN.
+118|Automatisch (der erste)
+119|Gespeicherter Patient
+120|Suchen
+121|Einheiten, Zielbereich und Farben (Fenster, Overlay und Taskleistensymbol).
+122|Werte
+123|Einheit
+124|Zeitformat
+125|Für die ganze App, das Overlay und die Uhr.
+126|24 Stunden (14:30)
+127|12 Stunden (2:30 p.m.)
+128|Auch die andere Einheit anzeigen
+129|In der Übersicht.
+130|5-Minuten-Delta
+131|Wenn aus, wird das Delta pro Minute angezeigt.
+132|Relative Zeit
+133|\"3 min\" statt der Uhrzeit des Werts.
+134|Wert veraltet nach
+135|Danach wird der Wert grau und durchgestrichen angezeigt.
+136|Zielbereich
+137|Minimum
+138|Maximum
+139|Die Alarmfarbe wird unter der Schwelle des Alarms \"Niedrig\" und über der von \"Hoch\" verwendet.
+140|Farben
+141|Außerhalb des Bereichs
+142|Alarm
+143|Veralteter Wert
+154|Die schwebende Anzeige über allem, wie ein FPS-Zähler.
+155|Sichtbarkeit und Aussehen
+156|Overlay anzeigen
+157|Tastenkürzel: Strg+Alt+G.
+158|Schnellfenster mit Vorschau; das Overlay lässt sich verschieben.
+159|Anpassungsmodus öffnen
+160|Layout
+161|Horizontal (eine Zeile, FPS-Stil)
+162|Vertikal (mehrere Zeilen)
+163|Transparenz des gesamten Overlays.
+164|0 % = nur die Zahlen, ohne Box.
+165|Abgerundete Ecken
+167|Hintergrundfarbe
+168|Textfarbe
+169|Wert nach Bereich einfärben
+170|Grün, Gelb oder Rot je nach deinen Grenzen.
+171|Dunkler Umriss
+172|Besser lesbar über Spielen und Videos.
+173|Schriftarten
+174|Zahlen (Glukosewert)
+175|Zahlen fett
+176|Buchstaben und Daten (Delta, Zeit, IOB...)
+177|Buchstaben fett
+178|Uhr
+179|Uhr fett
+180|Was angezeigt wird
+181|Trendpfeil
+182|Delta
+183|Zeit seit dem letzten Wert
+184|Andere Einheit
+185|Wenn die Quelle es liefert.
+186|Mini-Diagramm
+187|Stunden im Mini-Diagramm
+188|Uhr anzeigen
+189|Tastenkürzel: Strg+Alt+R.
+190|24-Stunden-Format
+191|Sekunden anzeigen
+192|Uhr vor dem Wert
+193|Verhalten
+194|Bei Alarm blinken
+195|Position sperren
+196|Tastenkürzel: Strg+Alt+L.
+197|Klicks durchlassen
+198|Die Maus geht durch das Overlay. Tastenkürzel: Strg+Alt+T.
+199|Position
+200|Zurück in die obere linke Ecke
+201|Ziehe das Overlay mit der Maus. Über dem Overlay: Mausrad = Deckkraft, Umschalt+Rad = Hintergrund, Strg+Rad = Größe, Rechtsklick = Menü.
+202|Es erscheint über Spielen im Modus \"randloses Fenster\"; im exklusiven Vollbild lässt Windows kein Zeichnen darüber zu.
+203|Füllen
+204|Einpassen
+205|Strecken
+206|Zentrieren
+207|Kacheln
+208|Bilder (*.jpg;*.jpeg;*.png;*.bmp;*.gif)|*.jpg;*.jpeg;*.png;*.bmp;*.gif|Alle|*.*
+209|Designs, Farben, Schriften, Hintergründe und Animationen der App.
+210|Design
+211|Wähle ein Design und ändere dann, was du willst.
+212|Akzentfarbe
+213|Schaltflächen, Schalter und Auswahl.
+214|Hintergrund
+215|Seitenleiste
+216|Karten
+217|Ränder
+218|Felder und Schaltflächen
+219|Text
+220|Sekundärtext
+221|Deckkraft der Karten
+222|Verringere sie, um dein Hintergrundbild durch die Karten zu sehen (Glaseffekt).
+223|App-Schriftart
+224|Schriftart
+225|Für die ganze App (die Overlay-Zahlen wählst du unter Overlay).
+226|Textgröße
+227|Lass den Regler los, um anzuwenden.
+228|App-Hintergrund
+229|Kein Bild
+230|Entfernen
+231|Bildanpassung
+232|Bild abdunkeln
+233|Damit der Text darauf lesbar bleibt.
+234|Overlay-Hintergrund
+235|Bild im Overlay
+236|Seine Transparenz folgt der \"Hintergrund-Deckkraft\" des Overlays.
+237|Animationen
+238|Übergänge zwischen Bereichen, Schalter, Schaltflächen und Diagramme.
+239|Geschwindigkeit
+240|Langsam
+241|Normal
+242|Schnell
+243|Glukosewert animieren
+244|Die Zahl zählt bis zum neuen Wert hoch oder runter.
+245|Testen
+246|Animation ansehen
+247|Zurücksetzen
+248|Hinweise mit Ton, Popup-Fenster und blinkendem Overlay.
+249|Alarme aktiviert
+250|Ruhezeit
+251|Keine Alarme in dieser Zeit.
+252|Von
+253|Bis
+254|Der Alarm \"Sehr niedrig\" ertönt immer
+255|Ignoriert Ruhezeit und Pausieren.
+256|Aktiviert
+257|Wenn die Glukose kleiner oder gleich ist als
+258|Wenn die Glukose größer oder gleich ist als
+259|Keine neuen Daten seit
+260|Fällt mindestens (in 5 Min.)
+261|Nur wenn die Glukose kleiner oder gleich ist als
+262|Steigt mindestens (in 5 Min.)
+263|Nur wenn die Glukose größer oder gleich ist als
+264|Wiederholen alle
+265|Solange die Bedingung besteht.
+266|Ton
+267|Tondauer
+268|Popup-Fenster
+269|Alarm testen
+270|Standardton
+271|Audio (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma|Alle|*.*
+272|Standard
+273|Start, Infobereich, Tastenkürzel und Daten.
+274|Sprache
+275|Automatisch: Windows-Sprache ({0})
+276|App-Sprache
+277|GlucoPC startet neu, um die Änderung anzuwenden.
+278|Start
+279|Beim Start nur das Overlay öffnen
+280|Wenn du es selbst öffnest, ohne Hauptfenster (beim PC-Start startet es immer minimiert).
+281|Infobereich
+282|Das Symbol zeigt den Glukosewert
+283|Klick auf das Symbol: Anpassungsmodus. Rechtsklick: Schnellmenü.
+284|Globale Tastenkürzel
+285|Tastenkürzel aktivieren
+286|Strg+Alt+G Overlay ein/aus  ·  Strg+Alt+T Klicks durchlassen  ·  Strg+Alt+L Position sperren  ·  Strg+Alt+R Uhr
+287|Daten
+288|Sicherung der Einstellungen
+289|Passwörter werden mit deinem Windows-Benutzer verschlüsselt und funktionieren nicht auf einem anderen PC.
+290|Glukoseverlauf
+291|Die letzten 8 Tage werden auf diesem PC gespeichert.
+292|Verlauf löschen
+293|Über
+294|leere Datei
+295|Ziehe das Overlay (gelber Rand) an die gewünschte Stelle.
+296|Ecken
+297|Sekunden
+298|Pfeil
+299|Zeit
+300|Vertikal
+301|Umriss
+302|Position beim Beenden sperren
+303|Klicks beim Beenden durchlassen (Maus geht hindurch)
+304|Fertig
+305|Startposition
+306|Mehr Optionen...
+307|Keine Daten
+308|Sehr niedrig
+309|Niedrig
+310|Hoch
+311|Sehr hoch
+312|Schneller Anstieg
+313|Schneller Abfall
+314|Keine Verbindung:
+315|Zu viele Anfragen (HTTP 429). Warte ein paar Minuten oder erhöhe das Intervall.
+316|Zugriff verweigert (HTTP 401).
+317|HTTP-Fehler
+318|LibreLinkUp: Sitzung abgelaufen, verbinde neu...
+319| (ungültige Antwort)
+320|LibreLinkUp-E-Mail oder Passwort falsch.
+321|LibreLinkUp-Fehler
+322|LibreLinkUp: Antwort ohne Daten.
+323|LibreLinkUp: du musst die neuen Nutzungsbedingungen akzeptieren (in der LibreLinkUp-App oder mit 'Nutzungsbedingungen automatisch akzeptieren').
+324|LibreLinkUp: eine Aktion in der LibreLinkUp-App ist nötig (
+325|LibreLinkUp: eine weitere Aktion in der LibreLinkUp-App ist nötig.
+326|LibreLinkUp hat kein Token geliefert.
+327|LibreLinkUp: zu viele Regionsweiterleitungen.
+328|Dein LibreLinkUp-Konto folgt noch niemandem: nimm die Einladung in der LibreLinkUp-App an.
+329|Gib in den Einstellungen deine LibreLinkUp-E-Mail und dein Passwort ein.
+330|LibreLinkUp hat keinen aktuellen Wert (Sensor aktiv und Libre-App verbunden?).
+331|Verbindung zu LibreLinkUp nicht möglich.
+332|Dexcom-Benutzername oder Passwort falsch.
+333|Dexcom-Benutzername oder Passwort falsch (nutze das Patientenkonto mit aktiviertem Share, nicht das des Followers).
+334|Gib in den Einstellungen deinen Dexcom-Benutzernamen und dein Passwort ein.
+335|Dexcom hat keine aktuellen Werte geliefert.
+336|Dexcom: ungültige Werte.
+337|Verbindung zu Dexcom nicht möglich.
+338|Medtrum: keine Patienten in diesem Konto.
+339|Gib in den Einstellungen deinen Medtrum-EasyFollow-Benutzernamen und dein Passwort ein.
+340|Verbindung zu Medtrum nicht möglich.
+341|Medtrum: keine Patienten.
+342|Medtrum: keine Sensordaten.
+343|Medtrum: neuer Sensor wärmt auf.
+344|Medtrum: der Sensor muss kalibriert werden.
+345|Medtrum: kein gültiger Wert.
+346|Medtrum: Patient nicht gefunden.
+347|Gib in den Einstellungen die Nightscout-URL ein.
+348|Nightscout: keine Glukosewerte.
+349|Nightscout: ungültige Antwort.
+350|Nightscout: Zugriff verweigert (API-Secret oder Token prüfen).
+351|Demo
+352|Passwort anzeigen oder verbergen
+353|Dunkel
+354|Mitternacht
+355|Graphit
+356|Ozean
+357|Wald
+358|Lila
+359|Rosa
+360|Hell
+361|Sand
+362|Hoher Kontrast
+363|Benutzerdefiniert
+364|GlucoPC läuft weiter
+365|Es ist neben der Windows-Uhr. Rechtsklick auf das Symbol zum Beenden.
+366|Alarme für {0} Min. pausiert.
+367|GlucoPC: keine Daten
+368|Alarm: {0}
+369|Woher GlucoPC deine Glukosewerte bezieht.
+370|Bild konnte nicht geöffnet werden:
+371|Hintergrundbild
+372|JPG, PNG, BMP oder GIF. Es wird in den GlucoPC-Ordner kopiert.
+373|Ursprüngliches Aussehen
+374|Dunkles Design, Schrift Segoe UI, ohne Hintergrundbild.
+375|GlucoPC startet mit Windows und zeigt das Overlay.
+376|Daten- und Protokollordner
+377|Ordner öffnen
+378|Den gesamten auf diesem PC gespeicherten Glukoseverlauf löschen?
+379|GlucoPC 2.0 — Windows-Version, inspiriert von GlucoDataHandler (pachi81).
+380|Kein Medizinprodukt: triff keine Behandlungsentscheidungen nur auf Grundlage dieser Daten.
+381|GlucoPC-Einstellungen
+382|Einstellungen importiert. GlucoPC startet neu.
+383|Ungültige Datei:
+384|GlucoPC konnte nicht starten:
+385|Puls
+386|Doppelschlag (Herz)
+387|Zittern
+388|Hüpfen
+389|Schwingen
+390|Aufblitzen
+391|Leuchten
+392|Pulsierende Farbe
+393|Animationen nach Glukosewert
+394|Das Overlay wird animiert, wenn die Glukose die gewählten Grenzen überschreitet. Zwei Animationen lassen sich kombinieren.
+395|Animieren bei niedriger Glukose
+396|Niedrige Grenze: kleiner oder gleich
+397|Animation 1
+398|Animation 2 (kombiniert)
+399|Animationsfarbe
+400|Für Leuchten und Pulsierende Farbe.
+401|Animation für niedrige Glukose testen
+402|Animieren bei hoher Glukose
+403|Hohe Grenze: größer oder gleich
+404|Animation für hohe Glukose testen
+405|Intensität

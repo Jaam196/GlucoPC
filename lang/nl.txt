@@ -1,0 +1,379 @@
+5|Kies een gegevensbron in Instellingen.
+6|Geen nieuwe gegevens.
+8|Dashboard
+9|Gegevensbron
+10|Weergave
+11|Overlay
+12|Uiterlijk
+13|Alarmen
+14|Algemeen
+15|Aanpasmodus
+16|3 dagen
+17|7 dagen
+20|{0} geleden
+21|Tijd van de meting
+22|Bron
+23|Sensor
+24|{0} dagen {1} u
+26|Status
+27|Verbonden · laatste controle {0}
+28|Verbinden...
+29|Uitgesteld tot {0}
+30|Geschiedenis
+31|Geen gegevens in deze periode
+32|Statistieken
+33|Niet genoeg gegevens
+34|Zeer laag
+35|Laag
+36|Binnen bereik
+37|Hoog
+38|Zeer hoog
+39|Gemiddelde
+40|Geschatte HbA1c
+41|Variabiliteit (CV)
+42|Standaardafw.
+43|Metingen
+44|laatste 24 u
+45|laatste 7 dagen
+46|Geen verbinding
+47|Wachten op gegevens
+48|Geen nieuwe gegevens sinds {0} ({1})
+49|Stoppen
+50|30 min uitstellen
+51|Aanpasmodus (snelle instellingen)...
+52|Alle instellingen...
+53|Overlay tonen (Ctrl+Alt+G)
+54|Totale dekking
+55|Dekking achtergrond
+56|Grootte
+57|Klok tonen (Ctrl+Alt+R)
+58|Minigrafiek tonen
+59|Verticale indeling
+60|Positie vergrendelen (Ctrl+Alt+L)
+61|Klikken doorlaten (Ctrl+Alt+T)
+62|Eenheid mmol/L
+63|Alarmen uitstellen
+64|Alarmen hervatten
+65|Nu vernieuwen
+66|Starten met de pc
+67|Afsluiten
+69|Niet toegepaste wijzigingen: klik op \"Opslaan en verbinden\".
+70|Verbonden · {0} {1} geleden ({2})
+71|Nog geen gegevens
+72|Verbinding
+73|Geen
+78|Demo (testwaarden)
+79|De clouddienst of server waarvan de gegevens worden gelezen.
+80|Opvraaginterval
+81|Hoe vaak nieuwe gegevens worden opgevraagd.
+82|Vertraging na een nieuwe waarde
+83|Wachten voordat de volgende waarde wordt opgevraagd (zoals in GlucoDataHandler).
+84|LibreLinkUp-account
+85|E-mail
+86|Wachtwoord
+87|Klik op het oog om te zien wat je typt.
+88|Server
+90|Rusland (libreview.ru)
+91|Voorwaarden automatisch accepteren
+92|Accepteert nieuwe gebruiksvoorwaarden van LibreLinkUp zonder de app te openen.
+93|Patiënt
+94|Volg je meerdere personen, kies dan wie je wilt tonen.
+95|Gebruik een LibreLinkUp-account (volger). Is de sensor van jou, nodig dan een LibreLinkUp-account uit vanuit de Libre-app (Delen / Verbonden apps).
+96|Dexcom Share-account
+97|Gebruikersnaam
+98|Bij een telefoonnummer de landcode toevoegen.
+99|Buiten de VS
+100|VS
+101|Japan
+102|Dexcom-account van de patiënt met Share aan en minstens één volger. Werkt niet met een volgersaccount.
+103|Medtrum EasyFollow-account
+104|Europa (medtrum.eu)
+106|Nightscout-server
+107|Bijv.: https://mijnsite.herokuapp.com of http://192.168.1.50:17580 (Juggluco / xDrip+).
+108|API-secret
+109|Toegangstoken
+110|Optioneel.
+111|IOB en COB lezen
+112|Ongeldige certificaten accepteren
+113|Nodig voor sommige lokale servers.
+114|Maakt testwaarden om de overlay in te stellen en alarmen te testen zonder account.
+115|Opslaan en verbinden
+116|Lokale Android-bronnen (Juggluco, xDrip+, AAPS of meldingen lezen) bestaan niet op de pc: gebruik de cloud van de fabrikant, Nightscout
+117|of de webserver van Juggluco / xDrip+ op hetzelfde wifi-netwerk.
+118|Automatisch (de eerste)
+119|Opgeslagen patiënt
+120|Zoeken
+121|Eenheden, doelbereik en kleuren (venster, overlay en systeemvakpictogram).
+122|Waarden
+123|Eenheid
+124|Tijdnotatie
+125|Voor de hele app, de overlay en de klok.
+126|24 uur (14:30)
+127|12 uur (2:30 p.m.)
+128|Ook de andere eenheid tonen
+129|Op het dashboard.
+130|Delta over 5 minuten
+131|Indien uit, wordt de delta per minuut getoond.
+132|Relatieve tijd
+133|\"3 min\" in plaats van de tijd van de meting.
+134|Waarde verouderd na
+135|Daarna wordt de waarde grijs en doorgestreept getoond.
+136|Doelbereik
+137|Minimum
+138|Maximum
+139|De alarmkleur wordt gebruikt onder de drempel van alarm \"Laag\" en boven die van \"Hoog\".
+140|Kleuren
+141|Buiten bereik
+142|Alarm
+143|Verouderde waarde
+154|De zwevende indicator boven alles, zoals een FPS-teller.
+155|Zichtbaarheid en uiterlijk
+156|Overlay tonen
+157|Sneltoets: Ctrl+Alt+G.
+158|Snel paneel met voorbeeld; de overlay kan worden versleept.
+159|Aanpasmodus openen
+160|Indeling
+161|Horizontaal (één regel, FPS-stijl)
+162|Verticaal (meerdere regels)
+163|Transparantie van de hele overlay.
+164|0 % = alleen de cijfers, zonder vak.
+165|Afgeronde hoeken
+167|Achtergrondkleur
+168|Tekstkleur
+169|Waarde kleuren volgens bereik
+170|Groen, geel of rood volgens je grenzen.
+171|Donkere omlijning
+172|Beter leesbaar boven games en video's.
+173|Lettertypen
+174|Cijfers (glucosewaarde)
+175|Cijfers vet
+176|Letters en gegevens (delta, tijd, IOB...)
+177|Letters vet
+178|Klok
+179|Klok vet
+180|Wat tonen
+181|Trendpijl
+182|Delta
+183|Tijd sinds laatste waarde
+184|Andere eenheid
+185|Als de bron het levert.
+186|Minigrafiek
+187|Uren in de minigrafiek
+188|Klok tonen
+189|Sneltoets: Ctrl+Alt+R.
+190|24-uursnotatie
+191|Seconden tonen
+192|Klok vóór de waarde
+193|Gedrag
+194|Knipperen bij een alarm
+195|Positie vergrendelen
+196|Sneltoets: Ctrl+Alt+L.
+197|Klikken doorlaten
+198|De muis gaat door de overlay heen. Sneltoets: Ctrl+Alt+T.
+199|Positie
+200|Terug naar de linkerbovenhoek
+201|Sleep de overlay met de muis. Boven de overlay: wiel = dekking, Shift+wiel = achtergrond, Ctrl+wiel = grootte, rechtsklik = menu.
+202|Hij verschijnt boven games in de modus \"randloos venster\"; in exclusief volledig scherm staat Windows tekenen erboven niet toe.
+203|Vullen
+204|Passend
+205|Uitrekken
+206|Centreren
+207|Tegels
+208|Afbeeldingen (*.jpg;*.jpeg;*.png;*.bmp;*.gif)|*.jpg;*.jpeg;*.png;*.bmp;*.gif|Alle|*.*
+209|Thema's, kleuren, lettertypen, achtergronden en animaties van de app.
+210|Thema
+211|Kies een thema en verander daarna wat je wilt.
+212|Accentkleur
+213|Knoppen, schakelaars en selectie.
+214|Achtergrond
+215|Zijbalk
+216|Kaarten
+217|Randen
+218|Velden en knoppen
+219|Tekst
+220|Secundaire tekst
+221|Dekking van de kaarten
+222|Verlaag dit om je achtergrondafbeelding door de kaarten te zien (glaseffect).
+223|Lettertype van de app
+224|Lettertype
+225|Voor de hele app (overlaycijfers kies je bij Overlay).
+226|Tekstgrootte
+227|Laat de regelaar los om toe te passen.
+228|Achtergrond van de app
+229|Geen afbeelding
+230|Verwijderen
+231|Afbeelding passen
+232|Afbeelding verdonkeren
+233|Zodat de tekst erop leesbaar blijft.
+234|Achtergrond van de overlay
+235|Afbeelding in de overlay
+236|De transparantie volgt de \"Dekking achtergrond\" van de overlay.
+237|Animaties
+238|Overgangen tussen onderdelen, schakelaars, knoppen en grafieken.
+239|Snelheid
+240|Langzaam
+241|Normaal
+242|Snel
+243|Glucosewaarde animeren
+244|Het getal telt op of af naar de nieuwe waarde.
+245|Testen
+246|Animatie bekijken
+247|Herstellen
+248|Waarschuwingen met geluid, pop-upvenster en knipperende overlay.
+249|Alarmen ingeschakeld
+250|Stille periode
+251|Geen alarmen in deze uren.
+252|Van
+253|Tot
+254|Het alarm \"Zeer laag\" klinkt altijd
+255|Negeert de stille periode en uitstellen.
+256|Ingeschakeld
+257|Als de glucose gelijk aan of lager is dan
+258|Als de glucose gelijk aan of hoger is dan
+259|Geen nieuwe gegevens gedurende
+260|Daalt minstens (in 5 min)
+261|Alleen als de glucose lager of gelijk is aan
+262|Stijgt minstens (in 5 min)
+263|Alleen als de glucose hoger of gelijk is aan
+264|Herhalen elke
+265|Zolang de situatie duurt.
+266|Geluid
+267|Duur van het geluid
+268|Pop-upvenster
+269|Alarm testen
+270|Standaardtoon
+271|Audio (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma|Alle|*.*
+272|Standaard
+273|Opstarten, systeemvak, sneltoetsen en gegevens.
+274|Taal
+275|Automatisch: taal van Windows ({0})
+276|Taal van de app
+277|GlucoPC wordt opnieuw gestart om de wijziging toe te passen.
+278|Opstarten
+279|Bij het starten alleen de overlay openen
+280|Als je het zelf opent, zonder hoofdvenster (bij het opstarten van de pc start het altijd geminimaliseerd).
+281|Systeemvak
+282|Het pictogram toont de glucosewaarde
+283|Klik op het pictogram: aanpasmodus. Rechtsklik: snelmenu.
+284|Globale sneltoetsen
+285|Sneltoetsen inschakelen
+286|Ctrl+Alt+G overlay tonen/verbergen  ·  Ctrl+Alt+T klikken doorlaten  ·  Ctrl+Alt+L positie vergrendelen  ·  Ctrl+Alt+R klok
+287|Gegevens
+288|Back-up van instellingen
+289|Wachtwoorden worden versleuteld met je Windows-gebruiker en werken niet op een andere pc.
+290|Glucosegeschiedenis
+291|De laatste 8 dagen worden op deze pc bewaard.
+292|Geschiedenis wissen
+293|Over
+294|leeg bestand
+295|Sleep de overlay (gele rand) naar waar je wilt.
+296|Hoeken
+297|Seconden
+298|Pijl
+299|Tijd
+300|Verticaal
+301|Omlijning
+302|Positie vergrendelen bij afsluiten
+303|Klikken doorlaten bij afsluiten (de muis gaat erdoor)
+304|Klaar
+305|Beginpositie
+306|Meer opties...
+307|Geen gegevens
+308|Zeer laag
+309|Laag
+310|Hoog
+311|Zeer hoog
+312|Snelle stijging
+313|Snelle daling
+314|Geen verbinding:
+315|Te veel verzoeken (HTTP 429). Wacht een paar minuten of verhoog het interval.
+316|Toegang geweigerd (HTTP 401).
+317|HTTP-fout
+318|LibreLinkUp: sessie verlopen, opnieuw verbinden...
+319| (ongeldig antwoord)
+320|Onjuist e-mailadres of wachtwoord voor LibreLinkUp.
+321|LibreLinkUp-fout
+322|LibreLinkUp: antwoord zonder gegevens.
+323|LibreLinkUp: je moet de nieuwe gebruiksvoorwaarden accepteren (in de LibreLinkUp-app of via 'Voorwaarden automatisch accepteren').
+324|LibreLinkUp: er is een actie nodig in de LibreLinkUp-app (
+325|LibreLinkUp: er is een extra actie nodig in de LibreLinkUp-app.
+326|LibreLinkUp gaf geen token terug.
+327|LibreLinkUp: te veel regio-omleidingen.
+328|Je LibreLinkUp-account volgt nog niemand: accepteer de uitnodiging in de LibreLinkUp-app.
+329|Vul je LibreLinkUp-e-mail en -wachtwoord in bij Instellingen.
+330|LibreLinkUp heeft geen actuele waarde (sensor actief en Libre-app verbonden?).
+331|Kan geen verbinding maken met LibreLinkUp.
+332|Onjuiste Dexcom-gebruikersnaam of -wachtwoord.
+333|Onjuiste Dexcom-gebruikersnaam of -wachtwoord (gebruik het account van de patiënt met Share aan, niet dat van de volger).
+334|Vul je Dexcom-gebruikersnaam en -wachtwoord in bij Instellingen.
+335|Dexcom gaf geen recente waarden terug.
+336|Dexcom: ongeldige waarden.
+337|Kan geen verbinding maken met Dexcom.
+338|Medtrum: geen patiënten in dit account.
+339|Vul je Medtrum EasyFollow-gebruikersnaam en -wachtwoord in bij Instellingen.
+340|Kan geen verbinding maken met Medtrum.
+341|Medtrum: geen patiënten.
+342|Medtrum: geen sensorgegevens.
+343|Medtrum: nieuwe sensor warmt op.
+344|Medtrum: de sensor moet worden gekalibreerd.
+345|Medtrum: geen geldige waarde.
+346|Medtrum: patiënt niet gevonden.
+347|Vul de Nightscout-URL in bij Instellingen.
+348|Nightscout: geen glucosewaarden.
+349|Nightscout: ongeldig antwoord.
+350|Nightscout: toegang geweigerd (controleer API-secret of token).
+351|Demo
+352|Wachtwoord tonen of verbergen
+353|Donker
+354|Middernacht
+355|Grafiet
+356|Oceaan
+357|Bos
+358|Paars
+359|Roze
+360|Licht
+361|Zand
+362|Hoog contrast
+363|Aangepast
+364|GlucoPC blijft actief
+365|Het staat naast de Windows-klok. Rechtsklik op het pictogram om af te sluiten.
+366|Alarmen {0} min uitgesteld.
+367|GlucoPC: geen gegevens
+368|Alarm: {0}
+369|Waar GlucoPC je glucosewaarden vandaan haalt.
+370|Kan de afbeelding niet openen:
+371|Achtergrondafbeelding
+372|JPG, PNG, BMP of GIF. Wordt gekopieerd naar de map van GlucoPC.
+373|Oorspronkelijk uiterlijk
+374|Donker thema, lettertype Segoe UI, geen achtergrondafbeelding.
+375|GlucoPC start met Windows en toont de overlay.
+376|Map voor gegevens en logboeken
+377|Map openen
+378|Alle op deze pc opgeslagen glucosegeschiedenis wissen?
+379|GlucoPC 2.0 — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
+380|Geen medisch hulpmiddel: neem geen behandelbeslissingen alleen op basis van deze gegevens.
+381|GlucoPC-instellingen
+382|Instellingen geïmporteerd. GlucoPC wordt opnieuw gestart.
+383|Ongeldig bestand:
+384|GlucoPC kon niet starten:
+385|Pulseren
+386|Dubbele slag (hart)
+387|Trillen
+388|Stuiteren
+389|Schommelen
+390|Flitsen
+391|Gloed
+392|Pulserende kleur
+393|Animaties per glucosewaarde
+394|De overlay beweegt wanneer de glucose de gekozen grenzen passeert. Je kunt twee animaties combineren.
+395|Animeren bij lage glucose
+396|Lage grens: gelijk aan of lager dan
+397|Animatie 1
+398|Animatie 2 (gecombineerd)
+399|Kleur van de animatie
+400|Voor Gloed en Pulserende kleur.
+401|Animatie bij lage glucose testen
+402|Animeren bij hoge glucose
+403|Hoge grens: gelijk aan of hoger dan
+404|Animatie bij hoge glucose testen
+405|Intensiteit

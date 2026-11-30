@@ -1,0 +1,276 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace GlucoPC
+{
+    public class AlarmConfig
+    {
+        public string Type { get; set; }
+        public bool Enabled { get; set; }
+        public int Threshold { get; set; }
+        public int Border { get; set; }
+        public int RepeatMin { get; set; }
+        public string SoundFile { get; set; }
+        public int SoundSec { get; set; }
+        public bool Popup { get; set; }
+        public AlarmConfig() { Type = ""; SoundFile = ""; SoundSec = 30; Popup = true; RepeatMin = 15; }
+    }
+
+    static class AlarmTypes
+    {
+        public const string VeryLow = "very_low", Low = "low", High = "high", VeryHigh = "very_high",
+            Obsolete = "obsolete", Rising = "rising_fast", Falling = "falling_fast";
+        public static readonly string[] All = { VeryLow, Low, High, VeryHigh, Obsolete, Falling, Rising };
+
+        public static string Name(string t)
+        {
+            switch (t)
+            {
+                case VeryLow: return I18n.T("Muy baja");
+                case Low: return I18n.T("Baja");
+                case High: return I18n.T("Alta");
+                case VeryHigh: return I18n.T("Muy alta");
+                case Obsolete: return I18n.T("Sin datos");
+                case Rising: return I18n.T("Subida rápida");
+                case Falling: return I18n.T("Bajada rápida");
+            }
+            return t;
+        }
+
+        public static AlarmConfig Default(string t)
+        {
+            var a = new AlarmConfig { Type = t };
+            switch (t)
+            {
+                case VeryLow: a.Enabled = true; a.Threshold = 54; a.RepeatMin = 5; break;
+                case Low: a.Enabled = true; a.Threshold = 70; a.RepeatMin = 15; break;
+                case High: a.Enabled = true; a.Threshold = 250; a.RepeatMin = 30; break;
+                case VeryHigh: a.Enabled = true; a.Threshold = 300; a.RepeatMin = 15; break;
+                case Obsolete: a.Enabled = true; a.Threshold = 20; a.RepeatMin = 15; break;
+                case Rising: a.Enabled = false; a.Threshold = 15; a.Border = 180; a.RepeatMin = 15; break;
+                case Falling: a.Enabled = false; a.Threshold = 15; a.Border = 100; a.RepeatMin = 15; break;
+            }
+            return a;
+        }
+    }
+
+    public class AppSettings
+    {
+        // ---- source ----
+        public string Source { get; set; }
+        public int IntervalMin { get; set; }
+        public int DelaySec { get; set; }
+        public string LibreUser { get; set; }
+        public string LibrePassEnc { get; set; }
+        public string LibreTld { get; set; }
+        public string LibrePatientId { get; set; }
+        public bool LibreAutoAcceptTou { get; set; }
+        public string LibreVersion { get; set; }
+        public string LibreStateEnc { get; set; }
+        public string DexUser { get; set; }
+        public string DexPassEnc { get; set; }
+        public string DexServer { get; set; }
+        public string MedUser { get; set; }
+        public string MedPassEnc { get; set; }
+        public string MedTld { get; set; }
+        public string MedPatientId { get; set; }
+        public string NsUrl { get; set; }
+        public string NsSecretEnc { get; set; }
+        public string NsToken { get; set; }
+        public bool NsIobCob { get; set; }
+        public bool NsTrustAll { get; set; }
+
+        // ---- display ----
+        public bool UseMmol { get; set; }
+        public bool ShowOtherUnit { get; set; }
+        public bool FiveMinDelta { get; set; }
+        public bool RelativeTime { get; set; }
+        public int TargetMin { get; set; }
+        public int TargetMax { get; set; }
+        public int ObsoleteMin { get; set; }
+        public int ColorOk { get; set; }
+        public int ColorOut { get; set; }
+        public int ColorAlarm { get; set; }
+        public int ColorObsolete { get; set; }
+        public int ChartHours { get; set; }
+
+        // ---- overlay ----
+        public bool OvEnabled { get; set; }
+        public int OvX { get; set; }
+        public int OvY { get; set; }
+        public bool OvVertical { get; set; }
+        public int OvScale { get; set; }          // percent
+        public int OvOpacity { get; set; }        // percent, whole overlay
+        public int OvBgOpacity { get; set; }      // percent, background only
+        public int OvBgColor { get; set; }
+        public int OvTextColor { get; set; }
+        public bool OvColored { get; set; }
+        public string OvFont { get; set; }
+        public bool OvBold { get; set; }
+        public string OvFontText { get; set; }
+        public bool OvBoldText { get; set; }
+        public string OvFontClock { get; set; }
+        public bool OvBoldClock { get; set; }
+        public bool OvOutline { get; set; }
+        public int OvCorner { get; set; }
+        public bool OvShowArrow { get; set; }
+        public bool OvShowDelta { get; set; }
+        public bool OvShowTime { get; set; }
+        public bool OvShowOtherUnit { get; set; }
+        public bool OvShowIobCob { get; set; }
+        public bool OvShowUnit { get; set; }
+        public bool OvShowClock { get; set; }
+        public bool OvClock24 { get; set; }
+        public bool OvClockSeconds { get; set; }
+        public bool OvClockFirst { get; set; }
+        public bool OvShowChart { get; set; }
+        public int OvChartHours { get; set; }
+        public bool OvFlash { get; set; }
+        public bool OvLocked { get; set; }
+        public bool OvClickThrough { get; set; }
+        public bool OvFxLowEnabled { get; set; }
+        public int OvFxLowLevel { get; set; }
+        public string OvFxLow1 { get; set; }
+        public string OvFxLow2 { get; set; }
+        public int OvFxLowColor { get; set; }
+        public bool OvFxHighEnabled { get; set; }
+        public int OvFxHighLevel { get; set; }
+        public string OvFxHigh1 { get; set; }
+        public string OvFxHigh2 { get; set; }
+        public int OvFxHighColor { get; set; }
+        public int OvFxIntensity { get; set; }
+        public int OvFxSpeed { get; set; }
+
+        // ---- alarms ----
+        public bool AlarmsEnabled { get; set; }
+        public bool InactiveEnabled { get; set; }
+        public string InactiveStart { get; set; }
+        public string InactiveEnd { get; set; }
+        public bool ForceVeryLow { get; set; }
+        public List<AlarmConfig> Alarms { get; set; }
+
+        public string UiLanguage { get; set; }
+
+        // ---- appearance ----
+        public string UiTheme { get; set; }
+        public int UiBg { get; set; }
+        public int UiSide { get; set; }
+        public int UiCard { get; set; }
+        public int UiBorder { get; set; }
+        public int UiInput { get; set; }
+        public int UiText { get; set; }
+        public int UiDim { get; set; }
+        public int UiAccent { get; set; }
+        public int UiCardAlpha { get; set; }
+        public string UiFont { get; set; }
+        public int UiFontScale { get; set; }
+        public string UiBgImage { get; set; }
+        public int UiBgDim { get; set; }
+        public string UiBgMode { get; set; }
+        public bool UiAnimations { get; set; }
+        public int UiAnimSpeed { get; set; }
+        public bool UiValueAnim { get; set; }
+        public string OvBgImage { get; set; }
+
+        // ---- general ----
+        public bool StartWithWindows { get; set; }
+        public bool StartMinimized { get; set; }
+        public bool TrayValueIcon { get; set; }
+        public bool Hotkeys { get; set; }
+
+        public AppSettings()
+        {
+            Source = ""; IntervalMin = 1; DelaySec = 10;
+            LibreUser = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreAutoAcceptTou = true; LibreVersion = "4.17.0"; LibreStateEnc = "";
+            DexUser = ""; DexPassEnc = ""; DexServer = "eu";
+            MedUser = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = "";
+            NsUrl = ""; NsSecretEnc = ""; NsToken = ""; NsIobCob = true; NsTrustAll = true;
+
+            UseMmol = false; ShowOtherUnit = false; FiveMinDelta = true; RelativeTime = true;
+            TargetMin = 70; TargetMax = 180; ObsoleteMin = 10;
+            ColorOk = unchecked((int)0xFF2ECC71); ColorOut = unchecked((int)0xFFF1C40F);
+            ColorAlarm = unchecked((int)0xFFFF4D4D); ColorObsolete = unchecked((int)0xFF9E9E9E);
+            ChartHours = 4;
+
+            OvEnabled = true; OvX = 20; OvY = 20; OvVertical = false; OvScale = 100; OvOpacity = 100; OvBgOpacity = 35;
+            OvBgColor = unchecked((int)0xFF000000); OvTextColor = unchecked((int)0xFFFFFFFF); OvColored = true;
+            OvFont = "Segoe UI"; OvBold = true; OvFontText = "Segoe UI"; OvBoldText = true; OvFontClock = "Segoe UI"; OvBoldClock = true; OvOutline = true; OvCorner = 8;
+            OvShowArrow = true; OvShowDelta = true; OvShowTime = true; OvShowOtherUnit = false; OvShowIobCob = false; OvShowUnit = false;
+            OvShowClock = false; OvClock24 = true; OvClockSeconds = false; OvClockFirst = false;
+            OvShowChart = false; OvChartHours = 2; OvFlash = true; OvLocked = false; OvClickThrough = false;
+
+            AlarmsEnabled = true; InactiveEnabled = false; InactiveStart = "22:00"; InactiveEnd = "07:00"; ForceVeryLow = true;
+            Alarms = new List<AlarmConfig>();
+
+            UiLanguage = "";
+            OvFxLowEnabled = true; OvFxLowLevel = 70; OvFxLow1 = "pulse"; OvFxLow2 = "glow"; OvFxLowColor = unchecked((int)0xFFFF3B30);
+            OvFxHighEnabled = true; OvFxHighLevel = 250; OvFxHigh1 = "heart"; OvFxHigh2 = "tint"; OvFxHighColor = unchecked((int)0xFFFF9500);
+            OvFxIntensity = 60; OvFxSpeed = 100;
+            Theme.LoadPreset(this, 0); UiCardAlpha = 100; UiFont = "Segoe UI"; UiFontScale = 100; UiBgImage = ""; UiBgDim = 55; UiBgMode = "cover";
+            UiAnimations = true; UiAnimSpeed = 100; UiValueAnim = true; OvBgImage = "";
+            StartWithWindows = true; StartMinimized = false; TrayValueIcon = true; Hotkeys = true;
+            EnsureDefaults();
+        }
+
+        public void EnsureDefaults()
+        {
+            if (Alarms == null) Alarms = new List<AlarmConfig>();
+            Alarms.RemoveAll(a => a == null || !AlarmTypes.All.Contains(a.Type));
+            foreach (var t in AlarmTypes.All)
+                if (!Alarms.Any(a => a.Type == t)) Alarms.Add(AlarmTypes.Default(t));
+            if (IntervalMin < 1) IntervalMin = 1;
+            if (OvScale < 30) OvScale = 100;
+            if (OvOpacity < 5) OvOpacity = 100;
+            if (string.IsNullOrEmpty(OvFont)) OvFont = "Segoe UI";
+            if (string.IsNullOrEmpty(OvFontText)) OvFontText = OvFont;
+            if (string.IsNullOrEmpty(OvFontClock)) OvFontClock = OvFont;
+            if (string.IsNullOrEmpty(LibreVersion)) LibreVersion = "4.17.0";
+            if (OvChartHours < 1) OvChartHours = 2;
+            if (ChartHours < 1) ChartHours = 4;
+            if (UiBg == 0 && UiText == 0) Theme.LoadPreset(this, 0);
+            if (UiFontScale < 80) UiFontScale = 100;
+            if (UiAnimSpeed < 25) UiAnimSpeed = 100;
+        }
+
+        public AlarmConfig Alarm(string type)
+        {
+            var a = Alarms.FirstOrDefault(x => x.Type == type);
+            if (a == null) { a = AlarmTypes.Default(type); Alarms.Add(a); }
+            return a;
+        }
+
+        public static string FilePath { get { return Paths.Get("settings.json"); } }
+
+        public static AppSettings Load()
+        {
+            try
+            {
+                if (File.Exists(FilePath))
+                {
+                    var s = Json.De<AppSettings>(File.ReadAllText(FilePath));
+                    if (s != null) { s.EnsureDefaults(); return s; }
+                }
+            }
+            catch (Exception ex) { Log.E("Load settings: " + ex.Message); }
+            return new AppSettings();
+        }
+
+        readonly object saveLock = new object();
+        public void Save()
+        {
+            try
+            {
+                lock (saveLock)
+                {
+                    string tmp = FilePath + ".tmp";
+                    File.WriteAllText(tmp, Json.Ser(this));
+                    if (File.Exists(FilePath)) File.Delete(FilePath);
+                    File.Move(tmp, FilePath);
+                }
+            }
+            catch (Exception ex) { Log.E("Save settings: " + ex.Message); }
+        }
+    }
+}

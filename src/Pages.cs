@@ -1,0 +1,637 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Text;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Windows.Forms;
+
+namespace GlucoPC
+{
+    /// <summary>Settings pages shown inside the main window. Every change is saved immediately.</summary>
+    class Pages
+    {
+        readonly MainForm m;
+        AppSettings S { get { return m.S; } }
+        public bool SourceDirty, DataDirty;
+        public Label SourceStatus;
+
+        public Pages(MainForm main) { m = main; }
+
+        void Changed() { m.SettingsChanged(false); }
+        void SrcChanged(bool clear) { SourceDirty = true; if (clear) DataDirty = true; S.Save(); UpdateSourceStatus(); }
+
+        public void ApplySource()
+        {
+            if (!SourceDirty && !DataDirty) return;
+            m.SourceReset(DataDirty);
+            SourceDirty = DataDirty = false;
+            UpdateSourceStatus();
+        }
+
+        public void UpdateSourceStatus()
+        {
+            if (SourceStatus == null || SourceStatus.IsDisposed) return;
+            var r = m.Engine.Store.Current;
+            if (SourceDirty || DataDirty) { SourceStatus.Text = I18n.T("Cambios sin aplicar: pulsa \"Guardar y conectar\"."); SourceStatus.ForeColor = Color.FromArgb(241, 196, 15); }
+            else if (m.Engine.LastError != "") { SourceStatus.Text = m.Engine.LastError; SourceStatus.ForeColor = Theme.Danger; }
+            else if (r != null) { SourceStatus.Text = I18n.T("Conectado · {0} hace {1} ({2})", Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.Unit(S.UseMmol), Gl.Ago(r.Time, Gl.Now()), r.Source); SourceStatus.ForeColor = Theme.Ok; }
+            else { SourceStatus.Text = I18n.T("Sin datos todavía"); SourceStatus.ForeColor = Theme.Dim; }
+        }
+
+        // ------------------------------------------------------------------ control helpers
+        static Toggle T(bool v, Action<bool> set)
+        {
+            var t = new Toggle(v);
+            t.CheckedChanged += delegate { set(t.Checked); };
+            return t;
+        }
+
+        static Slider Sl(int min, int max, int val, string suffix, Action<int> set)
+        {
+            var s = new Slider(min, max, val, suffix);
+            s.ValueChanged += delegate { set(s.Value); };
+            return s;
+        }
+
+        static NumericUpDown Num(decimal min, decimal max, decimal val, int dec, Action<decimal> set)
+        {
+            var n = new NumericUpDown { Minimum = min, Maximum = max, DecimalPlaces = dec, Width = Theme.S(90), Increment = dec > 0 ? 0.1m : 1,
+                BackColor = Theme.Input, ForeColor = Theme.Fg, BorderStyle = BorderStyle.FixedSingle, Font = Theme.Base, TextAlign = HorizontalAlignment.Center };
+            n.Value = Math.Max(min, Math.Min(max, val));
+            n.ValueChanged += delegate { set(n.Value); };
+            return n;
+        }
+
+        static Control WithUnit(Control c, string unit)
+        {
+            var p = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty, BackColor = Color.Transparent, Anchor = AnchorStyles.Right };
+            c.Margin = new Padding(0, Theme.S(2), 0, 0);
+            p.Controls.Add(c);
+            p.Controls.Add(new Label { Text = unit, AutoSize = true, ForeColor = Theme.Dim, Margin = new Padding(Theme.S(6), Theme.S(6), 0, 0), BackColor = Color.Transparent });
+            return p;
+        }
+
+        Control GlucoseNum(int mg, int minMg, int maxMg, Action<int> set)
+        {
+            if (!S.UseMmol) return WithUnit(Num(minMg, maxMg, mg, 0, v => set((int)v)), "mg/dL");
+            var n = Num(Math.Round((decimal)(minMg / Gl.Factor), 1), Math.Round((decimal)(maxMg / Gl.Factor), 1),
+                Math.Round((decimal)(mg / Gl.Factor), 1), 1, v => set((int)Math.Round((double)v * Gl.Factor)));
+            return WithUnit(n, "mmol/L");
+        }
+
+        static InputBox Inp(string val, bool password, Action<string> set)
+        {
+            var i = new InputBox(val, password);
+            i.Box.TextChanged += delegate { set(i.Box.Text); };
+            return i;
+        }
+
+        static DarkCombo Cmb(UiItem[] items, string key, Action<string> set)
+        {
+            var c = new DarkCombo();
+            c.Items.AddRange(items);
+            var sel = items.FirstOrDefault(i => i.Key == key);
+            if (sel != null) c.SelectedItem = sel; else if (items.Length > 0) c.SelectedIndex = 0;
+            c.SelectedIndexChanged += delegate { var it = c.SelectedItem as UiItem; if (it != null) set(it.Key); };
+            return c;
+        }
+
+        static Swatch Sw(int argb, Action<int> set)
+        {
+            var s = new Swatch(argb);
+            s.Picked += v => set(v);
+            return s;
+        }
+
+        static FlowLayoutPanel Flow(params Control[] cs)
+        {
+            var p = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty, BackColor = Color.Transparent, Anchor = AnchorStyles.Right };
+            foreach (var c in cs) p.Controls.Add(c);
+            return p;
+        }
+
+        // ------------------------------------------------------------------ source
+        public Page Source()
+        {
+            var p = new Page(I18n.T("Fuente de datos"), I18n.T("De dónde obtiene GlucoPC tus valores de glucosa."));
+            var groups = new Dictionary<string, Control[]>();
+
+            var c = p.Section(I18n.T("Conexión"));
+            var srcItems = new[] {
+                new UiItem("", I18n.T("Ninguna")),
+                new UiItem("libre", I18n.T("LibreLinkUp (FreeStyle Libre)")),
+                new UiItem("dexcom", I18n.T("Dexcom Share")),
+                new UiItem("medtrum", I18n.T("Medtrum EasyFollow")),
+                new UiItem("nightscout", I18n.T("Nightscout / Juggluco / xDrip+")),
+                new UiItem("demo", I18n.T("Demostración (valores de prueba)")) };
+            Action show = () =>
+            {
+                foreach (var kv in groups) foreach (var ctl in kv.Value) ctl.Visible = kv.Key == (S.Source ?? "");
+                p.Fit();
+            };
+            c.Row(I18n.T("Fuente"), I18n.T("El servicio en la nube o servidor del que se leen los datos."), Cmb(srcItems, S.Source, v => { S.Source = v; show(); SrcChanged(true); }));
+            c.Row(I18n.T("Intervalo de consulta"), I18n.T("Cada cuánto se piden datos nuevos."), WithUnit(Num(1, 60, S.IntervalMin, 0, v => { S.IntervalMin = (int)v; S.Save(); }), "min"));
+            c.Row(I18n.T("Retraso tras un valor nuevo"), I18n.T("Espera antes de pedir el siguiente valor (como en GlucoDataHandler)."), WithUnit(Num(0, 120, S.DelaySec, 0, v => { S.DelaySec = (int)v; S.Save(); }), "s"));
+
+            // LibreLinkUp
+            int before = p.Controls.Count;
+            var lg = p.Section(I18n.T("Cuenta LibreLinkUp"));
+            lg.Row(I18n.T("Email"), null, Inp(S.LibreUser, false, v => { S.LibreUser = v.Trim(); S.LibreStateEnc = ""; SrcChanged(true); }));
+            lg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(S.LibrePassEnc), true, v => { S.LibrePassEnc = Crypto.Protect(v); S.LibreStateEnc = ""; SrcChanged(false); }));
+            lg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("io", I18n.T("Global (libreview.io)")), new UiItem("ru", I18n.T("Rusia (libreview.ru)")) }, S.LibreTld, v => { S.LibreTld = v; S.LibreStateEnc = ""; SrcChanged(false); }));
+            lg.Row(I18n.T("Aceptar términos automáticamente"), I18n.T("Acepta los nuevos términos de uso de LibreLinkUp sin abrir la app."), T(S.LibreAutoAcceptTou, v => { S.LibreAutoAcceptTou = v; SrcChanged(false); }));
+            lg.Row(I18n.T("Paciente"), I18n.T("Si sigues a varias personas, elige a quién mostrar."), PatientPicker("libre", () => S.LibrePatientId, v => S.LibrePatientId = v));
+            lg.Note(I18n.T("Usa una cuenta de LibreLinkUp (seguidor). Si el sensor es tuyo, invita a una cuenta LibreLinkUp desde la app Libre (Compartir / Apps conectadas)."));
+            groups["libre"] = Take(p, before);
+
+            // Dexcom
+            before = p.Controls.Count;
+            var dg = p.Section(I18n.T("Cuenta Dexcom Share"));
+            dg.Row(I18n.T("Usuario"), I18n.T("Si es un teléfono, incluye el prefijo del país."), Inp(S.DexUser, false, v => { S.DexUser = v.Trim(); SrcChanged(true); }));
+            dg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(S.DexPassEnc), true, v => { S.DexPassEnc = Crypto.Protect(v); SrcChanged(false); }));
+            dg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("eu", I18n.T("Fuera de EE. UU.")), new UiItem("us", I18n.T("EE. UU.")), new UiItem("jp", I18n.T("Japón")) }, S.DexServer, v => { S.DexServer = v; SrcChanged(false); }));
+            dg.Note(I18n.T("Cuenta Dexcom del paciente con Share activado y al menos un seguidor. No funciona con una cuenta de seguidor."));
+            groups["dexcom"] = Take(p, before);
+
+            // Medtrum
+            before = p.Controls.Count;
+            var mg = p.Section(I18n.T("Cuenta Medtrum EasyFollow"));
+            mg.Row(I18n.T("Usuario"), null, Inp(S.MedUser, false, v => { S.MedUser = v.Trim(); SrcChanged(true); }));
+            mg.Row(I18n.T("Contraseña"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(S.MedPassEnc), true, v => { S.MedPassEnc = Crypto.Protect(v); SrcChanged(false); }));
+            mg.Row(I18n.T("Servidor"), null, Cmb(new[] { new UiItem("eu", I18n.T("Europa (medtrum.eu)")), new UiItem("com", I18n.T("Global (medtrum.com)")) }, S.MedTld, v => { S.MedTld = v; SrcChanged(false); }));
+            mg.Row(I18n.T("Paciente"), null, PatientPicker("medtrum", () => S.MedPatientId, v => S.MedPatientId = v));
+            groups["medtrum"] = Take(p, before);
+
+            // Nightscout
+            before = p.Controls.Count;
+            var ng = p.Section(I18n.T("Servidor Nightscout"));
+            ng.Row("URL", I18n.T("Ej.: https://misitio.herokuapp.com o http://192.168.1.50:17580 (Juggluco / xDrip+)."), Inp(S.NsUrl, false, v => { S.NsUrl = v.Trim(); SrcChanged(true); }));
+            ng.Row(I18n.T("API secret"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(S.NsSecretEnc), true, v => { S.NsSecretEnc = Crypto.Protect(v); SrcChanged(false); }));
+            ng.Row(I18n.T("Token de acceso"), I18n.T("Opcional."), Inp(S.NsToken, true, v => { S.NsToken = v.Trim(); SrcChanged(false); }));
+            ng.Row(I18n.T("Leer IOB y COB"), null, T(S.NsIobCob, v => { S.NsIobCob = v; SrcChanged(false); }));
+            ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Necesario para algunos servidores locales."), T(S.NsTrustAll, v => { S.NsTrustAll = v; SrcChanged(false); }));
+            groups["nightscout"] = Take(p, before);
+
+            before = p.Controls.Count;
+            var dm = p.Section(null);
+            dm.Note(I18n.T("Genera valores de prueba para ajustar el overlay y probar las alarmas sin conectar ninguna cuenta."));
+            groups["demo"] = Take(p, before);
+
+            var st = p.Section(I18n.T("Estado"));
+            SourceStatus = new Label { AutoSize = true, MaximumSize = new Size(Theme.S(520), 0), Font = Theme.Base, BackColor = Color.Transparent, Anchor = AnchorStyles.Right };
+            st.Row(I18n.T("Conexión"), null, SourceStatus);
+            st.Full(Flow(new FlatBtn(I18n.T("Guardar y conectar"), true, "", delegate { SourceDirty = true; ApplySource(); }),
+                         new FlatBtn(I18n.T("Actualizar ahora"), false, delegate { m.Engine.PollNow(false); })));
+            st.Note(I18n.T("Las fuentes locales de Android (Juggluco, xDrip+, AAPS o leer notificaciones) no existen en el PC: usa la nube del fabricante, Nightscout, ")
+                + I18n.T("o el servidor web de Juggluco / xDrip+ en la misma red Wi-Fi."));
+            show();
+            UpdateSourceStatus();
+            return p;
+        }
+
+        static Control[] Take(Page p, int from)
+        {
+            var list = new List<Control>();
+            for (int i = from; i < p.Controls.Count; i++) list.Add(p.Controls[i]);
+            return list.ToArray();
+        }
+
+        Control PatientPicker(string key, Func<string> get, Action<string> set)
+        {
+            var c = new DarkCombo { Width = Theme.S(220) };
+            c.Items.Add(new UiItem("", I18n.T("Automático (el primero)")));
+            if (!string.IsNullOrEmpty(get())) c.Items.Add(new UiItem(get(), I18n.T("Paciente guardado")));
+            c.SelectedIndex = c.Items.Count - 1;
+            c.SelectedIndexChanged += delegate
+            {
+                var it = c.SelectedItem as UiItem;
+                if (it != null && it.Key != get()) { set(it.Key); SrcChanged(true); }
+            };
+            FlatBtn b = null;
+            b = new FlatBtn(I18n.T("Buscar"), false, "", delegate
+            {
+                b.Enabled = false; b.Invalidate();
+                ThreadPool.QueueUserWorkItem(_ =>
+                {
+                    GlucoPC.Source src = S.Source == key ? m.Engine.GetSource() : GlucoPC.Source.Create(key);
+                    Dictionary<string, string> res = null;
+                    string err = "";
+                    try { res = src.GetPatients(S); err = src.LastError; } catch (Exception ex) { err = ex.Message; }
+                    try
+                    {
+                        m.BeginInvoke(new Action(() =>
+                        {
+                            b.Enabled = true; b.Invalidate();
+                            if (res == null || res.Count == 0) { MessageBox.Show(m, err == "" ? "No se encontraron pacientes." : err, "GlucoPC"); return; }
+                            string cur = get();
+                            c.Items.Clear();
+                            c.Items.Add(new UiItem("", I18n.T("Automático (el primero)")));
+                            foreach (var kv in res) c.Items.Add(new UiItem(kv.Key, kv.Value));
+                            var sel = c.Items.Cast<UiItem>().FirstOrDefault(i => i.Key == cur);
+                            c.SelectedItem = sel ?? c.Items[0];
+                            c.DroppedDown = true;
+                        }));
+                    }
+                    catch { }
+                });
+            });
+            b.Margin = new Padding(Theme.S(8), 0, 0, 0);
+            c.Margin = new Padding(0, Theme.S(4), 0, 0);
+            return Flow(c, b);
+        }
+
+        // ------------------------------------------------------------------ display
+        public Page Display()
+        {
+            var p = new Page(I18n.T("Pantalla"), I18n.T("Unidades, rango objetivo y colores (ventana, overlay e icono de la bandeja)."));
+            var c = p.Section(I18n.T("Valores"));
+            c.Row(I18n.T("Unidad"), null, Cmb(new[] { new UiItem("mg", "mg/dL"), new UiItem("mmol", "mmol/L") }, S.UseMmol ? "mmol" : "mg", v => { S.UseMmol = v == "mmol"; Changed(); m.RebuildPages(); }));
+            c.Row(I18n.T("Formato de hora"), I18n.T("Para toda la aplicación, el overlay y el reloj."), Cmb(new[] { new UiItem("24", I18n.T("24 horas (14:30)")), new UiItem("12", I18n.T("12 horas (2:30 p. m.)")) },
+                S.OvClock24 ? "24" : "12", v => { S.OvClock24 = v == "24"; Gl.Use24 = S.OvClock24; Changed(); }));
+            c.Row(I18n.T("Mostrar también la otra unidad"), I18n.T("En el panel principal."), T(S.ShowOtherUnit, v => { S.ShowOtherUnit = v; Changed(); }));
+            c.Row(I18n.T("Delta de 5 minutos"), I18n.T("Si está desactivado, se muestra el delta por minuto."), T(S.FiveMinDelta, v => { S.FiveMinDelta = v; Changed(); }));
+            c.Row(I18n.T("Tiempo relativo"), I18n.T("\"3 min\" en vez de la hora del valor."), T(S.RelativeTime, v => { S.RelativeTime = v; Changed(); }));
+            c.Row(I18n.T("Valor antiguo tras"), I18n.T("Después de este tiempo el valor se muestra gris y tachado."), WithUnit(Num(2, 60, S.ObsoleteMin, 0, v => { S.ObsoleteMin = (int)v; Changed(); }), "min"));
+
+            var r = p.Section(I18n.T("Rango objetivo"));
+            r.Row(I18n.T("Mínimo"), null, GlucoseNum(S.TargetMin, 40, 200, v => { S.TargetMin = v; Changed(); }));
+            r.Row(I18n.T("Máximo"), null, GlucoseNum(S.TargetMax, 100, 400, v => { S.TargetMax = v; Changed(); }));
+            r.Note(I18n.T("El color de alarma se usa por debajo del umbral de la alarma \"Baja\" y por encima del de \"Alta\"."));
+
+            var k = p.Section(I18n.T("Colores"));
+            k.Row(I18n.T("En rango"), null, Sw(S.ColorOk, v => { S.ColorOk = v; Changed(); }));
+            k.Row(I18n.T("Fuera de rango"), null, Sw(S.ColorOut, v => { S.ColorOut = v; Changed(); }));
+            k.Row(I18n.T("Alarma"), null, Sw(S.ColorAlarm, v => { S.ColorAlarm = v; Changed(); }));
+            k.Row(I18n.T("Valor antiguo"), null, Sw(S.ColorObsolete, v => { S.ColorObsolete = v; Changed(); }));
+            return p;
+        }
+
+        // ------------------------------------------------------------------ overlay
+        static readonly string[] Preferred = {
+            "Segoe UI", "Segoe UI Semibold", "Segoe UI Black", "Segoe UI Variable Display", "Bahnschrift", "Bahnschrift SemiBold", "Bahnschrift Condensed",
+            "Arial", "Arial Black", "Arial Narrow", "Impact", "Verdana", "Tahoma", "Trebuchet MS", "Calibri", "Century Gothic", "Franklin Gothic Medium",
+            "Gill Sans MT", "Rockwell", "Georgia", "Cambria", "Consolas", "Cascadia Code", "Cascadia Mono", "Courier New", "Lucida Console",
+            "OCR A Extended", "Agency FB", "Comic Sans MS", "Segoe Print", "Segoe Script" };
+
+        static UiItem[] fontItems;
+        static UiItem[] FontItems()
+        {
+            if (fontItems != null) return fontItems;
+            var installed = new InstalledFontCollection().Families.Select(f => f.Name).ToList();
+            var list = new List<UiItem>();
+            foreach (var n in Preferred) if (installed.Contains(n)) list.Add(new UiItem(n, n));
+            foreach (var n in installed.OrderBy(x => x)) if (!Preferred.Contains(n) && !n.StartsWith("@")) list.Add(new UiItem(n, n));
+            fontItems = list.ToArray();
+            return fontItems;
+        }
+
+        DarkCombo FontCombo(string cur, Action<string> set)
+        {
+            var c = Cmb(FontItems(), cur, set);
+            c.FontPreview = true;
+            c.ItemHeight = Theme.S(28);
+            c.MaxDropDownItems = 12;
+            return c;
+        }
+
+        public Page Overlay()
+        {
+            var p = new Page(I18n.T("Overlay"), I18n.T("El indicador flotante que se ve encima de todo, como un contador de FPS."));
+            var c = p.Section(I18n.T("Visibilidad y aspecto"));
+            c.Row(I18n.T("Mostrar overlay"), I18n.T("Atajo: Ctrl+Alt+G."), T(S.OvEnabled, v => { S.OvEnabled = v; Changed(); }));
+            c.Row(I18n.T("Modo ajuste"), I18n.T("Panel rápido con vista previa; el overlay se puede arrastrar."), new FlatBtn(I18n.T("Abrir modo ajuste"), true, "", delegate { m.ShowQuick(false); }) { Anchor = AnchorStyles.Right });
+            c.Row(I18n.T("Diseño"), null, Cmb(new[] { new UiItem("h", I18n.T("Horizontal (una línea, tipo FPS)")), new UiItem("v", I18n.T("Vertical (varias líneas)")) }, S.OvVertical ? "v" : "h", v => { S.OvVertical = v == "v"; Changed(); }));
+            c.Row(I18n.T("Tamaño"), null, Sl(50, 400, S.OvScale, " %", v => { S.OvScale = v; Changed(); }));
+            c.Row(I18n.T("Opacidad general"), I18n.T("Transparencia de todo el overlay."), Sl(10, 100, S.OvOpacity, " %", v => { S.OvOpacity = v; Changed(); }));
+            c.Row(I18n.T("Opacidad del fondo"), I18n.T("0 % = solo los números, sin caja."), Sl(0, 100, S.OvBgOpacity, " %", v => { S.OvBgOpacity = v; Changed(); }));
+            c.Row(I18n.T("Esquinas redondeadas"), null, Sl(0, 30, S.OvCorner, I18n.T(" px"), v => { S.OvCorner = v; Changed(); }));
+            c.Row(I18n.T("Color de fondo"), null, Sw(S.OvBgColor, v => { S.OvBgColor = v; Changed(); }));
+            c.Row(I18n.T("Color del texto"), null, Sw(S.OvTextColor, v => { S.OvTextColor = v; Changed(); }));
+            c.Row(I18n.T("Colorear el valor según el rango"), I18n.T("Verde, amarillo o rojo según tus límites."), T(S.OvColored, v => { S.OvColored = v; Changed(); }));
+            c.Row(I18n.T("Contorno oscuro"), I18n.T("Mejora la lectura encima de juegos y vídeos."), T(S.OvOutline, v => { S.OvOutline = v; Changed(); }));
+
+            var f = p.Section(I18n.T("Tipos de letra"));
+            f.Row(I18n.T("Números (valor de glucosa)"), null, FontCombo(S.OvFont, v => { S.OvFont = v; Changed(); }));
+            f.Row(I18n.T("Negrita en los números"), null, T(S.OvBold, v => { S.OvBold = v; Changed(); }));
+            f.Row(I18n.T("Letras y datos (delta, tiempo, IOB...)"), null, FontCombo(S.OvFontText, v => { S.OvFontText = v; Changed(); }));
+            f.Row(I18n.T("Negrita en las letras"), null, T(S.OvBoldText, v => { S.OvBoldText = v; Changed(); }));
+            f.Row(I18n.T("Reloj"), null, FontCombo(S.OvFontClock, v => { S.OvFontClock = v; Changed(); }));
+            f.Row(I18n.T("Negrita en el reloj"), null, T(S.OvBoldClock, v => { S.OvBoldClock = v; Changed(); }));
+
+            var e = p.Section(I18n.T("Qué mostrar"));
+            e.Row(I18n.T("Flecha de tendencia"), null, T(S.OvShowArrow, v => { S.OvShowArrow = v; Changed(); }));
+            e.Row(I18n.T("Unidad"), null, T(S.OvShowUnit, v => { S.OvShowUnit = v; Changed(); }));
+            e.Row(I18n.T("Delta"), null, T(S.OvShowDelta, v => { S.OvShowDelta = v; Changed(); }));
+            e.Row(I18n.T("Tiempo desde el último valor"), null, T(S.OvShowTime, v => { S.OvShowTime = v; Changed(); }));
+            e.Row(I18n.T("Otra unidad"), null, T(S.OvShowOtherUnit, v => { S.OvShowOtherUnit = v; Changed(); }));
+            e.Row(I18n.T("IOB / COB"), I18n.T("Si la fuente lo proporciona."), T(S.OvShowIobCob, v => { S.OvShowIobCob = v; Changed(); }));
+            e.Row(I18n.T("Mini gráfico"), null, T(S.OvShowChart, v => { S.OvShowChart = v; Changed(); }));
+            e.Row(I18n.T("Horas en el mini gráfico"), null, WithUnit(Num(1, 24, S.OvChartHours, 0, v => { S.OvChartHours = (int)v; Changed(); }), "h"));
+
+            var k = p.Section(I18n.T("Reloj"));
+            k.Row(I18n.T("Mostrar reloj"), I18n.T("Atajo: Ctrl+Alt+R."), T(S.OvShowClock, v => { S.OvShowClock = v; Changed(); }));
+            k.Row(I18n.T("Formato 24 horas"), null, T(S.OvClock24, v => { S.OvClock24 = v; Gl.Use24 = v; Changed(); }));
+            k.Row(I18n.T("Mostrar segundos"), null, T(S.OvClockSeconds, v => { S.OvClockSeconds = v; Changed(); }));
+            k.Row(I18n.T("Reloj delante del valor"), null, T(S.OvClockFirst, v => { S.OvClockFirst = v; Changed(); }));
+
+            var fxItems = OverlayForm.FxKeys.Select(fk => new UiItem(fk, OverlayForm.FxName(fk))).ToArray();
+            var fl = p.Section(I18n.T("Animaciones por nivel de glucosa"));
+            fl.Note(I18n.T("El overlay se anima cuando la glucosa pasa de los niveles que elijas. Puedes combinar dos animaciones."));
+            fl.Row(I18n.T("Animar cuando la glucosa baja"), null, T(S.OvFxLowEnabled, v => { S.OvFxLowEnabled = v; Changed(); }));
+            fl.Row(I18n.T("Nivel bajo: igual o menor que"), null, GlucoseNum(S.OvFxLowLevel, 40, 180, v => { S.OvFxLowLevel = v; Changed(); }));
+            fl.Row(I18n.T("Animación 1"), null, Cmb(fxItems, S.OvFxLow1, v => { S.OvFxLow1 = v; Changed(); m.TestOverlayFx("low"); }));
+            fl.Row(I18n.T("Animación 2 (combinada)"), null, Cmb(fxItems, S.OvFxLow2, v => { S.OvFxLow2 = v; Changed(); m.TestOverlayFx("low"); }));
+            fl.Row(I18n.T("Color de la animación"), I18n.T("Para Resplandor y Color pulsante."), Sw(S.OvFxLowColor, v => { S.OvFxLowColor = v; Changed(); m.TestOverlayFx("low"); }));
+            fl.Row(I18n.T("Probar"), null, new FlatBtn(I18n.T("Probar animación de glucosa baja"), false, "", delegate { m.TestOverlayFx("low"); }) { Anchor = AnchorStyles.Right });
+            fl.Row(I18n.T("Animar cuando la glucosa sube"), null, T(S.OvFxHighEnabled, v => { S.OvFxHighEnabled = v; Changed(); }));
+            fl.Row(I18n.T("Nivel alto: igual o mayor que"), null, GlucoseNum(S.OvFxHighLevel, 120, 450, v => { S.OvFxHighLevel = v; Changed(); }));
+            fl.Row(I18n.T("Animación 1"), null, Cmb(fxItems, S.OvFxHigh1, v => { S.OvFxHigh1 = v; Changed(); m.TestOverlayFx("high"); }));
+            fl.Row(I18n.T("Animación 2 (combinada)"), null, Cmb(fxItems, S.OvFxHigh2, v => { S.OvFxHigh2 = v; Changed(); m.TestOverlayFx("high"); }));
+            fl.Row(I18n.T("Color de la animación"), I18n.T("Para Resplandor y Color pulsante."), Sw(S.OvFxHighColor, v => { S.OvFxHighColor = v; Changed(); m.TestOverlayFx("high"); }));
+            fl.Row(I18n.T("Probar"), null, new FlatBtn(I18n.T("Probar animación de glucosa alta"), false, "", delegate { m.TestOverlayFx("high"); }) { Anchor = AnchorStyles.Right });
+            fl.Row(I18n.T("Intensidad"), null, Sl(10, 100, S.OvFxIntensity, " %", v => { S.OvFxIntensity = v; S.Save(); }));
+            fl.Row(I18n.T("Velocidad"), null, Sl(30, 250, S.OvFxSpeed, " %", v => { S.OvFxSpeed = v; S.Save(); }));
+
+            var b = p.Section(I18n.T("Comportamiento"));
+            b.Row(I18n.T("Parpadear con una alarma"), null, T(S.OvFlash, v => { S.OvFlash = v; Changed(); }));
+            b.Row(I18n.T("Bloquear posición"), I18n.T("Atajo: Ctrl+Alt+L."), T(S.OvLocked, v => { S.OvLocked = v; Changed(); }));
+            b.Row(I18n.T("Ignorar clics"), I18n.T("El ratón atraviesa el overlay. Atajo: Ctrl+Alt+T."), T(S.OvClickThrough, v => { S.OvClickThrough = v; Changed(); }));
+            b.Row(I18n.T("Posición"), null, new FlatBtn(I18n.T("Volver a la esquina superior izquierda"), false, delegate { S.OvEnabled = true; Changed(); m.ResetOverlayPosition(); }) { Anchor = AnchorStyles.Right });
+            b.Note(I18n.T("Arrastra el overlay con el ratón. Encima del overlay: rueda = opacidad, Shift+rueda = fondo, Ctrl+rueda = tamaño, clic derecho = menú. ")
+                + I18n.T("Se ve encima de los juegos en modo \"ventana sin bordes\"; en pantalla completa exclusiva Windows no permite dibujar encima."));
+            return p;
+        }
+
+        // ------------------------------------------------------------------ appearance
+        static readonly string[] BgModes = { "cover", "fit", "stretch", "center", "tile" };
+        static readonly string[] BgModeNames = { I18n.T("Cubrir"), I18n.T("Ajustar"), I18n.T("Estirar"), I18n.T("Centrar"), I18n.T("Mosaico") };
+
+        void Theme2(Action change) { change(); S.UiTheme = "Personalizado"; m.ApplyTheme(); }
+
+        /// <summary>Copies the picked image into the app folder so it survives if the original moves.</summary>
+        string ImportImage()
+        {
+            using (var dlg = new OpenFileDialog { Filter = I18n.T("Imágenes (*.jpg;*.jpeg;*.png;*.bmp;*.gif)|*.jpg;*.jpeg;*.png;*.bmp;*.gif|Todos|*.*") })
+            {
+                if (dlg.ShowDialog(m) != DialogResult.OK) return null;
+                try
+                {
+                    using (Theme.LoadImage(dlg.FileName)) { }
+                    string dir = Path.Combine(Paths.Dir, "fondos");
+                    Directory.CreateDirectory(dir);
+                    string dest = Path.Combine(dir, DateTime.Now.ToString("yyyyMMdd_HHmmss") + Path.GetExtension(dlg.FileName));
+                    File.Copy(dlg.FileName, dest, true);
+                    return dest;
+                }
+                catch (Exception ex) { MessageBox.Show(m, I18n.T("No se pudo abrir la imagen: ") + ex.Message, "GlucoPC"); return null; }
+            }
+        }
+
+        public Page Appearance()
+        {
+            var p = new Page(I18n.T("Apariencia"), I18n.T("Temas, colores, letras, fondos y animaciones de la aplicación."));
+
+            var t = p.Section(I18n.T("Tema"));
+            var names = Theme.PresetNames.ToList();
+            var items = names.Select(n => new UiItem(n, I18n.T(n))).ToList();
+            if (!names.Contains(S.UiTheme)) items.Add(new UiItem(S.UiTheme ?? "Personalizado", I18n.T(S.UiTheme ?? "Personalizado")));
+            t.Row(I18n.T("Tema"), I18n.T("Elige un tema y luego cambia lo que quieras."), Cmb(items.ToArray(), S.UiTheme, v =>
+            {
+                int i = names.IndexOf(v);
+                if (i < 0) return;
+                Theme.LoadPreset(S, i);
+                m.ApplyTheme();
+            }));
+            t.Full(ThemeStrip());
+
+            var c = p.Section(I18n.T("Colores"));
+            c.Row(I18n.T("Color de acento"), I18n.T("Botones, interruptores y selección."), Sw(S.UiAccent, v => Theme2(() => S.UiAccent = v)));
+            c.Row(I18n.T("Fondo"), null, Sw(S.UiBg, v => Theme2(() => S.UiBg = v)));
+            c.Row(I18n.T("Barra lateral"), null, Sw(S.UiSide, v => Theme2(() => S.UiSide = v)));
+            c.Row(I18n.T("Tarjetas"), null, Sw(S.UiCard, v => Theme2(() => S.UiCard = v)));
+            c.Row(I18n.T("Bordes"), null, Sw(S.UiBorder, v => Theme2(() => S.UiBorder = v)));
+            c.Row(I18n.T("Campos y botones"), null, Sw(S.UiInput, v => Theme2(() => S.UiInput = v)));
+            c.Row(I18n.T("Texto"), null, Sw(S.UiText, v => Theme2(() => S.UiText = v)));
+            c.Row(I18n.T("Texto secundario"), null, Sw(S.UiDim, v => Theme2(() => S.UiDim = v)));
+            var ca = Sl(30, 100, S.UiCardAlpha, " %", v => { S.UiCardAlpha = v; Theme.CardAlpha = Math.Max(30, v * 255 / 100); m.RepaintContent(); });
+            ca.Released += delegate { S.Save(); };
+            c.Row(I18n.T("Opacidad de las tarjetas"), I18n.T("Bájala para ver tu imagen de fondo a través de las tarjetas (efecto cristal)."), ca);
+
+            var f = p.Section(I18n.T("Letra de la aplicación"));
+            var fc = FontCombo(S.UiFont, v => { S.UiFont = v; m.ApplyTheme(); });
+            f.Row(I18n.T("Tipo de letra"), I18n.T("Para toda la aplicación (los números del overlay se eligen en Overlay)."), fc);
+            var fs = Sl(80, 130, S.UiFontScale, " %", v => S.UiFontScale = v);
+            fs.Released += delegate { m.ApplyTheme(); };
+            f.Row(I18n.T("Tamaño del texto"), I18n.T("Suelta el control para aplicar."), fs);
+
+            var b = p.Section(I18n.T("Fondo de la aplicación"));
+            var bl = new Label { AutoSize = true, ForeColor = Theme.Dim, BackColor = Color.Transparent, Margin = new Padding(0, Theme.S(9), Theme.S(10), 0), MaximumSize = new Size(Theme.S(220), 0),
+                Text = string.IsNullOrEmpty(S.UiBgImage) ? I18n.T("Sin imagen") : Path.GetFileName(S.UiBgImage) };
+            b.Row(I18n.T("Imagen de fondo"), I18n.T("JPG, PNG, BMP o GIF. Se copia a la carpeta de GlucoPC."), Flow(bl,
+                new FlatBtn("Importar...", true, "", delegate
+                {
+                    string path = ImportImage();
+                    if (path == null) return;
+                    S.UiBgImage = path;
+                    if (S.UiCardAlpha > 90) S.UiCardAlpha = 80;
+                    m.ApplyTheme();
+                }),
+                new FlatBtn(I18n.T("Quitar"), false, delegate { S.UiBgImage = ""; m.ApplyTheme(); })));
+            int mi = Array.IndexOf(BgModes, S.UiBgMode);
+            b.Row(I18n.T("Ajuste de la imagen"), null, Cmb(BgModes.Select((k, i) => new UiItem(k, BgModeNames[i])).ToArray(), mi < 0 ? "cover" : S.UiBgMode, v => { S.UiBgMode = v; m.ApplyTheme(); }));
+            var dim = Sl(0, 95, S.UiBgDim, " %", v => { S.UiBgDim = v; Theme.BgDim = v; m.RepaintContent(); });
+            dim.Released += delegate { S.Save(); };
+            b.Row(I18n.T("Oscurecer la imagen"), I18n.T("Para que el texto se lea bien encima."), dim);
+
+            var o = p.Section(I18n.T("Fondo del overlay"));
+            var ol = new Label { AutoSize = true, ForeColor = Theme.Dim, BackColor = Color.Transparent, Margin = new Padding(0, Theme.S(9), Theme.S(10), 0), MaximumSize = new Size(Theme.S(220), 0),
+                Text = string.IsNullOrEmpty(S.OvBgImage) ? I18n.T("Sin imagen") : Path.GetFileName(S.OvBgImage) };
+            o.Row(I18n.T("Imagen dentro del overlay"), I18n.T("Su transparencia sigue a \"Opacidad del fondo\" del overlay."), Flow(ol,
+                new FlatBtn("Importar...", true, "", delegate
+                {
+                    string path = ImportImage();
+                    if (path == null) return;
+                    S.OvBgImage = path;
+                    if (S.OvBgOpacity < 40) S.OvBgOpacity = 70;
+                    ol.Text = Path.GetFileName(path);
+                    Changed();
+                }),
+                new FlatBtn(I18n.T("Quitar"), false, delegate { S.OvBgImage = ""; ol.Text = I18n.T("Sin imagen"); Changed(); })));
+
+            var a = p.Section(I18n.T("Animaciones"));
+            a.Row(I18n.T("Animaciones"), I18n.T("Transiciones entre secciones, interruptores, botones y gráficos."), T(S.UiAnimations, v => { S.UiAnimations = v; Theme.Apply(S); S.Save(); }));
+            a.Row(I18n.T("Velocidad"), null, Cmb(new[] { new UiItem("60", I18n.T("Lenta")), new UiItem("100", I18n.T("Normal")), new UiItem("170", I18n.T("Rápida")) },
+                S.UiAnimSpeed <= 70 ? "60" : S.UiAnimSpeed >= 150 ? "170" : "100", v => { S.UiAnimSpeed = int.Parse(v); Theme.Apply(S); S.Save(); }));
+            a.Row(I18n.T("Animar el valor de glucosa"), I18n.T("El número sube o baja hasta el valor nuevo."), T(S.UiValueAnim, v => { S.UiValueAnim = v; S.Save(); }));
+            a.Row(I18n.T("Probar"), null, new FlatBtn(I18n.T("Ver animación"), false, "", delegate { m.Navigate(0); }) { Anchor = AnchorStyles.Right });
+
+            var r = p.Section(I18n.T("Restablecer"));
+            r.Row(I18n.T("Apariencia original"), I18n.T("Tema oscuro, letra Segoe UI, sin imagen de fondo."), new FlatBtn(I18n.T("Restablecer"), false, "", delegate
+            {
+                Theme.LoadPreset(S, 0);
+                S.UiFont = "Segoe UI"; S.UiFontScale = 100; S.UiCardAlpha = 100; S.UiBgImage = ""; S.UiBgDim = 55; S.UiBgMode = "cover";
+                S.UiAnimations = true; S.UiAnimSpeed = 100;
+                m.ApplyTheme();
+            }) { Anchor = AnchorStyles.Right });
+            return p;
+        }
+
+        /// <summary>Row of clickable theme previews.</summary>
+        Control ThemeStrip()
+        {
+            var flow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, FlowDirection = FlowDirection.TopDown, BackColor = Color.Transparent };
+            FlowLayoutPanel row = null;
+            for (int i = 0; i < Theme.PresetNames.Length; i++)
+            {
+                int idx = i;
+                var tmp = new AppSettings();
+                Theme.LoadPreset(tmp, i);
+                var prev = new ThemePreview(tmp, Theme.PresetNames[i], Theme.PresetNames[i] == S.UiTheme);
+                prev.Click += delegate { Theme.LoadPreset(S, idx); m.ApplyTheme(); };
+                if (i % 5 == 0) { row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Margin = Padding.Empty }; flow.Controls.Add(row); }
+                row.Controls.Add(prev);
+            }
+            return flow;
+        }
+
+        // ------------------------------------------------------------------ alarms
+        public Page Alarms()
+        {
+            var p = new Page(I18n.T("Alarmas"), I18n.T("Avisos con sonido, ventana emergente y parpadeo del overlay."));
+            var g = p.Section(I18n.T("General"));
+            g.Row(I18n.T("Alarmas activadas"), null, T(S.AlarmsEnabled, v => { S.AlarmsEnabled = v; S.Save(); }));
+            g.Row(I18n.T("Periodo inactivo"), I18n.T("Sin alarmas durante este horario."), T(S.InactiveEnabled, v => { S.InactiveEnabled = v; S.Save(); }));
+            g.Row(I18n.T("Desde"), null, TimePick(S.InactiveStart, v => { S.InactiveStart = v; S.Save(); }));
+            g.Row(I18n.T("Hasta"), null, TimePick(S.InactiveEnd, v => { S.InactiveEnd = v; S.Save(); }));
+            g.Row(I18n.T("La alarma \"Muy baja\" suena siempre"), I18n.T("Ignora el periodo inactivo y posponer."), T(S.ForceVeryLow, v => { S.ForceVeryLow = v; S.Save(); }));
+
+            foreach (var type in new[] { AlarmTypes.VeryLow, AlarmTypes.Low, AlarmTypes.High, AlarmTypes.VeryHigh, AlarmTypes.Obsolete, AlarmTypes.Falling, AlarmTypes.Rising })
+            {
+                var a = S.Alarm(type);
+                var c = p.Section(AlarmTypes.Name(type));
+                c.Row(I18n.T("Activada"), null, T(a.Enabled, v => { a.Enabled = v; S.Save(); }));
+                switch (type)
+                {
+                    case AlarmTypes.VeryLow:
+                    case AlarmTypes.Low:
+                        c.Row(I18n.T("Cuando la glucosa sea igual o menor que"), null, GlucoseNum(a.Threshold, 40, 150, v => { a.Threshold = v; Changed(); })); break;
+                    case AlarmTypes.High:
+                    case AlarmTypes.VeryHigh:
+                        c.Row(I18n.T("Cuando la glucosa sea igual o mayor que"), null, GlucoseNum(a.Threshold, 120, 500, v => { a.Threshold = v; Changed(); })); break;
+                    case AlarmTypes.Obsolete:
+                        c.Row(I18n.T("Sin datos nuevos durante"), null, WithUnit(Num(5, 180, a.Threshold, 0, v => { a.Threshold = (int)v; S.Save(); }), "min")); break;
+                    case AlarmTypes.Falling:
+                        c.Row(I18n.T("Baja al menos (en 5 min)"), null, GlucoseNum(a.Threshold, 5, 60, v => { a.Threshold = v; S.Save(); }));
+                        c.Row(I18n.T("Solo si la glucosa es menor o igual que"), null, GlucoseNum(a.Border, 40, 400, v => { a.Border = v; S.Save(); })); break;
+                    case AlarmTypes.Rising:
+                        c.Row(I18n.T("Sube al menos (en 5 min)"), null, GlucoseNum(a.Threshold, 5, 60, v => { a.Threshold = v; S.Save(); }));
+                        c.Row(I18n.T("Solo si la glucosa es mayor o igual que"), null, GlucoseNum(a.Border, 40, 400, v => { a.Border = v; S.Save(); })); break;
+                }
+                c.Row(I18n.T("Repetir cada"), I18n.T("Mientras siga la condición."), WithUnit(Num(1, 240, a.RepeatMin, 0, v => { a.RepeatMin = (int)v; S.Save(); }), "min"));
+                c.Row(I18n.T("Sonido"), null, SoundPicker(a));
+                c.Row(I18n.T("Duración del sonido"), null, WithUnit(Num(3, 600, a.SoundSec, 0, v => { a.SoundSec = (int)v; S.Save(); }), "s"));
+                c.Row(I18n.T("Ventana emergente"), null, T(a.Popup, v => { a.Popup = v; S.Save(); }));
+                string tt = type;
+                c.Row(I18n.T("Probar"), null, new FlatBtn(I18n.T("Probar alarma"), false, "", delegate { m.TestAlarm(tt); }) { Anchor = AnchorStyles.Right });
+            }
+            return p;
+        }
+
+        static Control TimePick(string val, Action<string> set)
+        {
+            TimeSpan ts;
+            if (!TimeSpan.TryParse(val, out ts)) ts = TimeSpan.Zero;
+            var p = new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "HH:mm", ShowUpDown = true, Width = Theme.S(90), Value = DateTime.Today.Add(ts),
+                Font = Theme.Base, Anchor = AnchorStyles.Right };
+            p.ValueChanged += delegate { set(p.Value.ToString("HH:mm")); };
+            return p;
+        }
+
+        Control SoundPicker(AlarmConfig a)
+        {
+            var l = new Label { AutoSize = true, MaximumSize = new Size(Theme.S(200), 0), Margin = new Padding(0, Theme.S(9), Theme.S(10), 0), ForeColor = Theme.Dim, BackColor = Color.Transparent };
+            Action upd = () => l.Text = string.IsNullOrEmpty(a.SoundFile) ? I18n.T("Tono predeterminado") : Path.GetFileName(a.SoundFile);
+            upd();
+            return Flow(l,
+                new FlatBtn("Elegir...", false, delegate
+                {
+                    using (var dlg = new OpenFileDialog { Filter = I18n.T("Audio (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma|Todos|*.*") })
+                        if (dlg.ShowDialog(m) == DialogResult.OK) { a.SoundFile = dlg.FileName; upd(); S.Save(); }
+                }),
+                new FlatBtn(I18n.T("Predeterminado"), false, delegate { a.SoundFile = ""; upd(); S.Save(); }));
+        }
+
+        // ------------------------------------------------------------------ general
+        public Page General()
+        {
+            var p = new Page(I18n.T("General"), I18n.T("Inicio, bandeja del sistema, atajos y datos."));
+            var lg = p.Section(I18n.T("Idioma"));
+            var det = I18n.Languages.First(l => l[0] == I18n.Detect());
+            var langs = new List<UiItem> { new UiItem("", I18n.T("Automático: idioma de Windows ({0})", det[1])) };
+            foreach (var l in I18n.Languages) langs.Add(new UiItem(l[0], l[1]));
+            lg.Row(I18n.T("Idioma de la aplicación"), I18n.T("GlucoPC se reiniciará para aplicar el cambio."), Cmb(langs.ToArray(), S.UiLanguage ?? "", v =>
+            {
+                if (v == (S.UiLanguage ?? "")) return;
+                S.UiLanguage = v;
+                S.Save();
+                Program.Restart = true;
+                m.BeginInvoke(new Action(m.ExitApp));
+            }));
+            var s = p.Section(I18n.T("Inicio"));
+            s.Row(I18n.T("Iniciar al encender el PC"), I18n.T("GlucoPC arranca con Windows y muestra el overlay."), T(S.StartWithWindows, v => { S.StartWithWindows = v; Autostart.Set(v); S.Save(); }));
+            s.Row(I18n.T("Abrir solo el overlay al iniciar"), I18n.T("Al abrirlo tú, sin la ventana principal (al encender el PC siempre arranca minimizado)."), T(S.StartMinimized, v => { S.StartMinimized = v; S.Save(); }));
+
+            var t = p.Section(I18n.T("Barra de notificaciones"));
+            t.Row(I18n.T("El icono muestra el valor de glucosa"), I18n.T("Clic en el icono: modo ajuste. Clic derecho: menú rápido."), T(S.TrayValueIcon, v => { S.TrayValueIcon = v; Changed(); }));
+
+            var h = p.Section(I18n.T("Atajos de teclado globales"));
+            h.Row(I18n.T("Activar atajos"), null, T(S.Hotkeys, v => { S.Hotkeys = v; S.Save(); m.ReRegisterHotkeys(); }));
+            h.Note(I18n.T("Ctrl+Alt+G mostrar u ocultar el overlay  ·  Ctrl+Alt+T ignorar clics  ·  Ctrl+Alt+L bloquear posición  ·  Ctrl+Alt+R reloj"));
+
+            var d = p.Section(I18n.T("Datos"));
+            d.Row(I18n.T("Copia de la configuración"), I18n.T("Las contraseñas se guardan cifradas con tu usuario de Windows y no sirven en otro PC."),
+                Flow(new FlatBtn("Exportar...", false, delegate { Export(); }), new FlatBtn("Importar...", false, delegate { Import(); })));
+            d.Row(I18n.T("Carpeta de datos y registros"), null, new FlatBtn(I18n.T("Abrir carpeta"), false, "", delegate { Process.Start("explorer.exe", "\"" + Paths.Dir + "\""); }) { Anchor = AnchorStyles.Right });
+            d.Row(I18n.T("Historial de glucosa"), I18n.T("Se guardan los últimos 8 días en este PC."), new FlatBtn(I18n.T("Borrar historial"), false, delegate
+            {
+                if (MessageBox.Show(m, I18n.T("¿Borrar todo el historial de glucosa guardado en este PC?"), "GlucoPC", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    m.SourceReset(true);
+            }) { Anchor = AnchorStyles.Right });
+
+            var a = p.Section(I18n.T("Acerca de"));
+            a.Note(I18n.T("GlucoPC 2.0 — versión para Windows inspirada en GlucoDataHandler (pachi81).") + "\n" + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
+            return p;
+        }
+
+        void Export()
+        {
+            using (var dlg = new SaveFileDialog { Filter = I18n.T("Configuración GlucoPC") + " (*.json)|*.json", FileName = "GlucoPC-config.json" })
+                if (dlg.ShowDialog(m) == DialogResult.OK)
+                {
+                    S.Save();
+                    File.Copy(AppSettings.FilePath, dlg.FileName, true);
+                }
+        }
+
+        void Import()
+        {
+            using (var dlg = new OpenFileDialog { Filter = I18n.T("Configuración GlucoPC") + " (*.json)|*.json" })
+                if (dlg.ShowDialog(m) == DialogResult.OK)
+                {
+                    try
+                    {
+                        var test = Json.De<AppSettings>(File.ReadAllText(dlg.FileName));
+                        if (test == null) throw new Exception(I18n.T("archivo vacío"));
+                        File.Copy(dlg.FileName, AppSettings.FilePath, true);
+                        MessageBox.Show(m, I18n.T("Configuración importada. GlucoPC se reiniciará."), "GlucoPC");
+                        Program.Restart = true;
+                        m.ExitApp();
+                    }
+                    catch (Exception ex) { MessageBox.Show(m, I18n.T("Archivo no válido: ") + ex.Message, "GlucoPC"); }
+                }
+        }
+    }
+}

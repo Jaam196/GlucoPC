@@ -1,0 +1,761 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+using System.Linq;
+using System.Threading;
+using System.Windows.Forms;
+
+namespace GlucoPC
+{
+    class DBPanel : Panel
+    {
+        public DBPanel() { DoubleBuffered = true; ResizeRedraw = true; }
+    }
+
+    /// <summary>Single application window: sidebar navigation + dashboard + all settings pages.</summary>
+    class MainForm : Form
+    {
+        public readonly AppSettings S;
+        public readonly Engine Engine;
+        public readonly AlarmManager Alarms;
+        public static bool OpenAdjust;
+
+        // kept for QuickPanel / AlarmForm
+        public static Color Bg { get { return Theme.Bg; } }
+        public static Color Panel2 { get { return Theme.Input; } }
+        public static Color Fg { get { return Theme.Fg; } }
+        public static Color Dim { get { return Theme.Dim; } }
+
+        OverlayForm overlay;
+        NotifyIcon tray;
+        System.Windows.Forms.Timer tick;
+        AlarmForm alarmForm;
+        QuickPanel quick;
+        bool allowShow, exiting, started, balloonShown;
+        IntPtr trayIconHandle = IntPtr.Zero;
+        int tickCount;
+        string lastTrayKey = "";
+
+        readonly Panel side, content;
+        readonly DBPanel sideStatus;
+        readonly List<NavButton> navs = new List<NavButton>();
+        readonly Control[] pages = new Control[7];
+        int current = -1;
+        readonly Pages pg;
+
+        // dashboard
+        DBPanel hero, chartCard, statsCard;
+        static readonly int[] RangeHours = { 3, 6, 12, 24, 72, 168 };
+        int statsHours = 24;
+
+        public MainForm(AppSettings s, bool startHidden)
+        {
+            S = s;
+            allowShow = !(startHidden || s.StartMinimized);
+            Engine = new Engine(S);
+            Alarms = new AlarmManager(S);
+            pg = new Pages(this);
+
+            Text = "GlucoPC";
+            Icon = Draw.AppIcon;
+            BackColor = Theme.Bg;
+            ForeColor = Theme.Fg;
+            Font = Theme.Base;
+            StartPosition = FormStartPosition.CenterScreen;
+            ClientSize = new Size(Theme.S(1120), Theme.S(760));
+            MinimumSize = new Size(Theme.S(860), Theme.S(560));
+
+            // ---- sidebar
+            side = new Panel { Dock = DockStyle.Left, Width = Theme.S(236), BackColor = Theme.Side };
+            var logo = new DBPanel { Dock = DockStyle.Top, Height = Theme.S(78), BackColor = Theme.Side };
+            logo.Paint += (o, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                e.Graphics.DrawImage(Draw.Logo, new Rectangle(Theme.S(18), Theme.S(19), Theme.S(40), Theme.S(40)));
+                using (var f = Theme.Semi(15f))
+                    TextRenderer.DrawText(e.Graphics, "GlucoPC", f, new Point(Theme.S(62), Theme.S(22)), Theme.Fg);
+            };
+            string[][] nav = {
+                new[] { "\uE80F", I18n.T("Panel") }, new[] { "\uE753", I18n.T("Fuente de datos") }, new[] { "\uE7F4", I18n.T("Pantalla") },
+                new[] { "\uE81E", I18n.T("Overlay") }, new[] { "\uE790", I18n.T("Apariencia") }, new[] { "\uEA8F", I18n.T("Alarmas") }, new[] { "\uE713", I18n.T("General") } };
+            for (int i = nav.Length - 1; i >= 0; i--)
+            {
+                var b = new NavButton(nav[i][0], nav[i][1]);
+                int idx = i;
+                b.Click += delegate { Navigate(idx); };
+                navs.Insert(0, b);
+                side.Controls.Add(b);
+            }
+            side.Controls.Add(logo);
+            sideStatus = new DBPanel { Dock = DockStyle.Bottom, Height = Theme.S(150), BackColor = Theme.Side };
+            sideStatus.Paint += PaintSideStatus;
+            var adjBtn = new FlatBtn(I18n.T("Modo ajuste"), true, "", delegate { ShowQuick(false); });
+            adjBtn.Location = new Point(Theme.S(18), Theme.S(96));
+            adjBtn.Width = Theme.S(200);
+            sideStatus.Controls.Add(adjBtn);
+            side.Controls.Add(sideStatus);
+
+            content = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg };
+            Controls.Add(content);
+            Controls.Add(side);
+
+            // ---- tray + overlay
+            tray = new NotifyIcon { Icon = Draw.AppIcon, Text = "GlucoPC", Visible = true };
+            tray.MouseClick += (o, e) => { if (e.Button == MouseButtons.Left) ShowQuick(true); };
+            tray.DoubleClick += delegate { ShowMain(); };
+            overlay = new OverlayForm(this);
+            tray.ContextMenuStrip = overlay.CreateMenu(true);
+
+            // keep autostart in sync (also repairs it after moving/reinstalling the exe)
+            if (S.StartWithWindows) Autostart.Set(true);
+
+            Engine.Updated += () => SafeInvoke(UpdateAll);
+            Engine.NewValue += r => SafeInvoke(() => { Alarms.Check(r); UpdateAll(); });
+            Alarms.Fired += OnAlarm;
+
+            tick = new System.Windows.Forms.Timer { Interval = 500 };
+            tick.Tick += OnTick;
+
+            // another copy was started (e.g. desktop icon): show this window
+            var t = new Thread(() =>
+            {
+                while (true)
+                {
+                    try { Program.ShowSignal.WaitOne(); } catch { return; }
+                    SafeInvoke(ShowMain);
+                }
+            }) { IsBackground = true };
+            t.Start();
+
+            Navigate(0);
+            if (!allowShow) CreateHandle();
+        }
+
+        void SafeInvoke(Action a)
+        {
+            try { if (IsHandleCreated && !IsDisposed) BeginInvoke(a); } catch { }
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Theme.DarkTitle(this);
+            RegisterHotkeys();
+        }
+
+        protected override void OnLoad(EventArgs e) { base.OnLoad(e); Start(); }
+
+        void Start()
+        {
+            if (started) return;
+            started = true;
+            if (S.OvEnabled) { overlay.Show(); overlay.Render(); }
+            tick.Start();
+            Engine.Start();
+            UpdateAll();
+            var pa = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("/pagina:"));
+            if (pa != null) BeginInvoke(new Action(() => { ShowMain(); Navigate(int.Parse(pa.Substring(8))); }));
+            if (OpenAdjust) BeginInvoke(new Action(() => ShowQuick(true)));
+            else if (string.IsNullOrEmpty(S.Source)) BeginInvoke(new Action(() => { ShowMain(); Navigate(1); }));
+        }
+
+        protected override void SetVisibleCore(bool value)
+        {
+            if (!allowShow)
+            {
+                value = false;
+                if (!IsHandleCreated) CreateHandle();
+                if (!started) BeginInvoke(new Action(Start));
+            }
+            base.SetVisibleCore(value);
+        }
+
+        public void ShowMain()
+        {
+            allowShow = true;
+            Show();
+            if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+            Activate();
+            BringToFront();
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            pg.ApplySource();
+            if (!exiting && e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+                Hide();
+                if (balloonShown) return; balloonShown = true;
+                tray.ShowBalloonTip(2500, I18n.T("GlucoPC sigue funcionando"), I18n.T("Está junto al reloj de Windows. Clic derecho en el icono para salir."), ToolTipIcon.Info);
+                return;
+            }
+            base.OnFormClosing(e);
+        }
+
+        public void ExitApp()
+        {
+            exiting = true;
+            tick.Stop();
+            try { pg.ApplySource(); Engine.Stop(); if (!Program.Restart) S.Save(); AlarmSound.Stop(); } catch { }
+            tray.Visible = false;
+            tray.Dispose();
+            UnregisterHotkeys();
+            Application.Exit();
+        }
+
+        // ------------------------------------------------------------------ navigation
+        // ------------------------------------------------------------------ navigation
+        Transition curTr;
+        public void Navigate(int i)
+        {
+            if (i == current) return;
+            if (current == 1) pg.ApplySource();
+            if (pages[i] == null || pages[i].IsDisposed) pages[i] = BuildPage(i);
+            if (curTr != null) { content.Controls.Remove(curTr); curTr.Dispose(); curTr = null; }
+            bool animate = Anim.Enabled && current >= 0 && Visible && content.Width > 0 && content.Height > 0;
+            Bitmap fromBmp = null;
+            if (animate)
+            {
+                try { fromBmp = new Bitmap(content.Width, content.Height); content.DrawToBitmap(fromBmp, new Rectangle(0, 0, content.Width, content.Height)); }
+                catch { animate = false; }
+            }
+            content.SuspendLayout();
+            content.Controls.Clear();
+            content.Controls.Add(pages[i]);
+            content.ResumeLayout(true);
+            current = i;
+            for (int k = 0; k < navs.Count; k++) navs[k].Selected = k == i;
+            var p = pages[i] as Page;
+            if (p != null) p.Fit();
+            if (i == 0) StartDashAnimations();
+            if (animate)
+            {
+                try
+                {
+                    var toBmp = new Bitmap(content.Width, content.Height);
+                    pages[i].DrawToBitmap(toBmp, new Rectangle(0, 0, content.Width, content.Height));
+                    var tr = new Transition(fromBmp, toBmp);
+                    curTr = tr;
+                    content.Controls.Add(tr);
+                    tr.BringToFront();
+                    tr.Progress = 0;
+                    Anim.Run("page", 280, x => tr.Progress = (float)x, () =>
+                    {
+                        if (curTr == tr) curTr = null;
+                        content.Controls.Remove(tr);
+                        tr.Dispose();
+                    });
+                }
+                catch (Exception ex) { Log.E("Transición: " + ex.Message); }
+            }
+        }
+
+        Control BuildPage(int i)
+        {
+            switch (i)
+            {
+                case 1: return pg.Source();
+                case 2: return pg.Display();
+                case 3: return pg.Overlay();
+                case 4: return pg.Appearance();
+                case 5: return pg.Alarms();
+                case 6: return pg.General();
+            }
+            return Dashboard();
+        }
+
+        /// <summary>Recreate pages (unit or theme changed). all = also the dashboard.</summary>
+        public void RebuildPages() { RebuildPages(false); }
+        public void RebuildPages(bool all)
+        {
+            BeginInvoke(new Action(() =>
+            {
+                int keep = current;
+                for (int k = all ? 0 : 1; k < pages.Length; k++)
+                    if (pages[k] != null && k != keep) { pages[k].Dispose(); pages[k] = null; }
+                if (keep > 0 || all)
+                {
+                    var old = pages[keep];
+                    var scroll = old is Page ? ((Page)old).VerticalScroll.Value : 0;
+                    pages[keep] = BuildPage(keep);
+                    bool a = Anim.Enabled;
+                    Anim.Enabled = false;
+                    current = -1;
+                    Navigate(keep);
+                    Anim.Enabled = a;
+                    if (old != null) old.Dispose();
+                    var np = pages[keep] as Page;
+                    if (np != null) np.AutoScrollPosition = new Point(0, scroll);
+                }
+            }));
+        }
+
+        /// <summary>Applies the theme (colours, fonts, background, animations) to the whole app.</summary>
+        public void ApplyTheme()
+        {
+            Theme.Apply(S);
+            S.Save();
+            BackColor = Theme.Bg;
+            side.BackColor = Theme.Side;
+            foreach (Control c in side.Controls) if (!(c is NavButton)) c.BackColor = Theme.Side;
+            foreach (var n in navs) { n.Font = Theme.F(10.5f, FontStyle.Regular); n.Height = Math.Max(Theme.S(44), n.Font.Height + Theme.S(22)); }
+            content.BackColor = Theme.Bg;
+            Theme.DarkTitle(this);
+            side.Invalidate(true);
+            RebuildPages(true);
+        }
+
+        /// <summary>Repaint only (e.g. card transparency or background dim while dragging).</summary>
+        public void RepaintContent() { content.Invalidate(true); }
+
+        // ------------------------------------------------------------------ hotkeys
+        void RegisterHotkeys()
+        {
+            if (!S.Hotkeys) return;
+            const uint MOD = 0x1 | 0x2 | 0x4000;
+            Native.RegisterHotKey(Handle, 1, MOD, (uint)Keys.G);
+            Native.RegisterHotKey(Handle, 2, MOD, (uint)Keys.T);
+            Native.RegisterHotKey(Handle, 3, MOD, (uint)Keys.L);
+            Native.RegisterHotKey(Handle, 4, MOD, (uint)Keys.R);
+        }
+
+        void UnregisterHotkeys() { for (int i = 1; i <= 4; i++) Native.UnregisterHotKey(Handle, i); }
+        public void ReRegisterHotkeys() { UnregisterHotkeys(); RegisterHotkeys(); }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == 0x312)
+            {
+                switch (m.WParam.ToInt32())
+                {
+                    case 1: ToggleOverlay(); break;
+                    case 2: S.OvClickThrough = !S.OvClickThrough; SettingsChanged(false); break;
+                    case 3: S.OvLocked = !S.OvLocked; SettingsChanged(false); break;
+                    case 4: S.OvShowClock = !S.OvShowClock; SettingsChanged(false); break;
+                }
+            }
+            base.WndProc(ref m);
+        }
+
+        // ------------------------------------------------------------------ actions
+        public void ToggleOverlay() { S.OvEnabled = !S.OvEnabled; SettingsChanged(false); }
+
+        public void Snooze(int minutes)
+        {
+            Alarms.SnoozeUntil = Gl.Now() + minutes * 60000L;
+            if (alarmForm != null && !alarmForm.IsDisposed) alarmForm.Close();
+            tray.ShowBalloonTip(3000, "GlucoPC", I18n.T("Alarmas pospuestas {0} min.", minutes), ToolTipIcon.Info);
+            UpdateAll();
+        }
+
+        public void ShowSettings(int page) { ShowMain(); Navigate(page); }
+
+        public void ShowQuick(bool nearTray)
+        {
+            if (!S.OvEnabled) { S.OvEnabled = true; SettingsChanged(false); }
+            if (quick == null || quick.IsDisposed)
+            {
+                quick = new QuickPanel(this, nearTray);
+                quick.FormClosed += delegate { quick = null; overlay.AdjustMode = false; RefreshPagesFromSettings(); };
+                overlay.AdjustMode = true;
+                quick.Show();
+            }
+            quick.Activate();
+        }
+        public void ShowQuick() { ShowQuick(false); }
+
+        /// <summary>The quick panel changed settings: rebuild the overlay page so it shows the new values.</summary>
+        void RefreshPagesFromSettings()
+        {
+            if (pages[3] != null && current != 3) { pages[3].Dispose(); pages[3] = null; }
+            else if (current == 3) RebuildPages();
+            if (pages[2] != null && current != 2) { pages[2].Dispose(); pages[2] = null; }
+            if (pages[6] != null && current != 6) { pages[6].Dispose(); pages[6] = null; }
+        }
+
+        public void ResetOverlayPosition() { overlay.ResetPosition(); }
+        public void TestOverlayFx(string which) { if (!S.OvEnabled) { S.OvEnabled = true; SettingsChanged(false); } overlay.TestFx(which); }
+
+        /// <summary>Called whenever a setting changed (live preview); always saved immediately.</summary>
+        public void SettingsChanged(bool sourceChanged)
+        {
+            S.Save();
+            if (S.OvEnabled)
+            {
+                if (!overlay.Visible) overlay.Show();
+                overlay.ApplyClickThrough();
+                overlay.Render();
+            }
+            else if (overlay.Visible) overlay.Hide();
+            Engine.Recalc();
+            if (sourceChanged) Engine.PollNow(true);
+            lastTrayKey = "";
+            UpdateAll();
+        }
+
+        public void SourceReset(bool clearData)
+        {
+            S.Save();
+            if (clearData) Engine.Store.Clear();
+            Engine.PollNow(true);
+            UpdateAll();
+        }
+
+        void OnTick(object sender, EventArgs e)
+        {
+            tickCount++;
+            overlay.ToggleFlash();
+            if (tickCount % 2 == 0) { overlay.Render(); pg.UpdateSourceStatus(); }
+            if (tickCount % 10 == 0) { overlay.KeepOnTop(); InvalidateDash(); UpdateTray(); }
+            if (tickCount % 60 == 0) Alarms.Check(Engine.Store.Current);
+        }
+
+        void InvalidateDash()
+        {
+            if (hero != null) hero.Invalidate();
+            sideStatus.Invalidate();
+        }
+
+        float shownMg = float.NaN, chartReveal = 1, statsReveal = 1;
+        int animMg = -1;
+
+        /// <summary>Count-up animation of the big value when a new reading arrives.</summary>
+        void AnimateValue(bool fromLow)
+        {
+            var r = Engine.Store.Current;
+            if (r == null) { shownMg = float.NaN; animMg = -1; return; }
+            if (r.Mgdl == animMg && !fromLow) return;
+            float from = fromLow || float.IsNaN(shownMg) ? r.Mgdl * 0.55f : shownMg;
+            float to = r.Mgdl;
+            animMg = r.Mgdl;
+            if (!S.UiValueAnim) { shownMg = to; return; }
+            Anim.Run("value", 800, p => { shownMg = from + (to - from) * (float)p; if (hero != null && !hero.IsDisposed) hero.Invalidate(); }, null);
+        }
+
+        void StartDashAnimations()
+        {
+            AnimateValue(true);
+            RevealChart();
+            RevealStats();
+        }
+        void RevealChart() { chartReveal = 0; Anim.Run("chart", 750, p => { chartReveal = (float)p; if (chartCard != null && !chartCard.IsDisposed) chartCard.Invalidate(); }, null); }
+        void RevealStats() { statsReveal = 0; Anim.Run("stats", 700, p => { statsReveal = (float)p; if (statsCard != null && !statsCard.IsDisposed) statsCard.Invalidate(); }, null); }
+
+        void UpdateAll()
+        {
+            AnimateValue(false);
+            overlay.Render();
+            InvalidateDash();
+            if (chartCard != null) chartCard.Invalidate();
+            if (statsCard != null) statsCard.Invalidate();
+            pg.UpdateSourceStatus();
+            UpdateTray();
+        }
+
+        void UpdateTray()
+        {
+            if (exiting) return;
+            var r = Engine.Store.Current;
+            long now = Gl.Now();
+            string txt = r == null ? I18n.T("GlucoPC: sin datos") :
+                "GlucoPC " + Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.ArrowChar(r.Rate) + " " + Gl.FmtDelta(r.Delta, S.UseMmol) + " (" + Gl.Ago(r.Time, now) + ")";
+            if (Engine.LastError != "" && r == null) txt = "GlucoPC: " + Engine.LastError;
+            if (txt.Length > 63) txt = txt.Substring(0, 63);
+            tray.Text = txt;
+            bool old = r != null && now - r.Time >= S.ObsoleteMin * 60000L;
+            string key = S.TrayValueIcon + "|" + (r == null ? "" : r.Mgdl + "|" + old + "|" + S.UseMmol + "|" + S.ColorOk + S.ColorOut + S.ColorAlarm);
+            if (key == lastTrayKey) return;
+            lastTrayKey = key;
+            if (S.TrayValueIcon && r != null)
+            {
+                IntPtr h;
+                var ic = Draw.ValueIcon(Gl.Fmt(r.Mgdl, S.UseMmol), old ? Draw.C(S.ColorObsolete) : Draw.ValueColor(S, r.Mgdl), out h);
+                tray.Icon = ic;
+                if (trayIconHandle != IntPtr.Zero) Native.DestroyIcon(trayIconHandle);
+                trayIconHandle = h;
+            }
+            else tray.Icon = Draw.AppIcon;
+        }
+
+        // ------------------------------------------------------------------ dashboard
+        Control Dashboard()
+        {
+            var p = new Page(I18n.T("Panel"), null);
+            hero = new DBPanel { Height = Theme.S(196), BackColor = Color.Transparent, Margin = new Padding(0, Theme.S(8), 0, Theme.S(20)) };
+            hero.Paint += PaintHero;
+            p.Controls.Add(hero);
+
+            chartCard = new DBPanel { Height = Theme.S(400), BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(20)) };
+            int ri = Array.IndexOf(RangeHours, S.ChartHours);
+            var seg = new Segmented(new[] { "3 h", "6 h", "12 h", "24 h", I18n.T("3 días"), I18n.T("7 días") }, ri < 0 ? 1 : ri);
+            seg.Changed += i => { S.ChartHours = RangeHours[i]; S.Save(); RevealChart(); };
+            chartCard.Controls.Add(seg);
+            chartCard.Resize += delegate { seg.Location = new Point(chartCard.Width - seg.Width - Theme.S(18), Theme.S(14)); };
+            chartCard.Paint += PaintChartCard;
+            p.Controls.Add(chartCard);
+
+            statsCard = new DBPanel { Height = Theme.S(250), BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(10)) };
+            var seg2 = new Segmented(new[] { "24 h", I18n.T("7 días") }, 0);
+            seg2.Changed += i => { statsHours = i == 0 ? 24 : 168; RevealStats(); };
+            statsCard.Controls.Add(seg2);
+            statsCard.Resize += delegate { seg2.Location = new Point(statsCard.Width - seg2.Width - Theme.S(18), Theme.S(14)); };
+            statsCard.Paint += PaintStats;
+            p.Controls.Add(statsCard);
+            p.Fit();
+            return p;
+        }
+
+        static void CardBg(Graphics g, Control c)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var p = Theme.Round(new RectangleF(0, 0, c.Width - 1, c.Height - 1), Theme.S(12)))
+            {
+                using (var b = new SolidBrush(Theme.CardFill)) g.FillPath(b, p);
+                using (var pen = new Pen(Theme.Border)) g.DrawPath(pen, p);
+            }
+        }
+
+        static void Txt(Graphics g, string s, Font f, Color c, float x, float y)
+        {
+            TextRenderer.DrawText(g, s, f, new Point((int)x, (int)y), c, TextFormatFlags.NoPadding);
+        }
+
+        void PaintHero(object sender, PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            CardBg(g, hero);
+            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+            var r = Engine.Store.Current;
+            long now = Gl.Now();
+            bool old = r == null || now - r.Time >= S.ObsoleteMin * 60000L;
+            Color vc = r == null || old ? Draw.C(S.ColorObsolete) : Draw.ValueColor(S, r.Mgdl);
+            string val = r == null ? "---" : Gl.Fmt(float.IsNaN(shownMg) ? r.Mgdl : Math.Max(Gl.Min, (int)Math.Round(shownMg)), S.UseMmol);
+
+            float x = Theme.S(30), y = Theme.S(26);
+            using (var f = new Font(Theme.Semi(10f).FontFamily, Theme.S(76), Theme.UiFont == "Segoe UI" ? FontStyle.Regular : FontStyle.Bold, GraphicsUnit.Pixel))
+            using (var b = new SolidBrush(vc))
+            {
+                var sz = g.MeasureString(val, f, PointF.Empty, StringFormat.GenericTypographic);
+                g.DrawString(val, f, b, x, y, StringFormat.GenericTypographic);
+                if (old && r != null)
+                    using (var pen = new Pen(vc, Theme.S(4))) g.DrawLine(pen, x, y + sz.Height * 0.58f, x + sz.Width, y + sz.Height * 0.58f);
+                float ax = x + sz.Width + Theme.S(14);
+                if (r != null && !old && now - r.Time < 5 * 60000)
+                    Draw.Arrow(g, new RectangleF(ax, y + Theme.S(10), Theme.S(64), Theme.S(64)), r.Rate, vc, false);
+                Txt(g, Gl.Unit(S.UseMmol), Theme.Base, Theme.Dim, x + Theme.S(4), y + sz.Height + Theme.S(10));
+                if (r != null)
+                {
+                    string sub = Gl.FmtDelta(r.Delta, S.UseMmol) + " " + Gl.Unit(S.UseMmol) + (S.FiveMinDelta ? I18n.T(" / 5 min") : I18n.T(" / min")) + "   ·   " + I18n.T("hace {0}", Gl.Ago(r.Time, now));
+                    Txt(g, sub, Theme.Bold, Theme.Fg, x + Theme.S(4), y + sz.Height + Theme.S(34));
+                }
+            }
+
+            // details column
+            float dx = Math.Max(Theme.S(420), hero.Width * 0.48f), dy = Theme.S(28), lh = Theme.S(28);
+            using (var div = new Pen(Theme.Border)) g.DrawLine(div, dx - Theme.S(28), Theme.S(24), dx - Theme.S(28), hero.Height - Theme.S(24));
+            Action<string, string, Color> L = (k, v, c) =>
+            {
+                Txt(g, k, Theme.Base, Theme.Dim, dx, dy);
+                TextRenderer.DrawText(g, v, Theme.Base, new Rectangle((int)(dx + Theme.S(130)), (int)dy, (int)(hero.Width - dx - Theme.S(150)), (int)lh), c, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+                dy += lh;
+            };
+            if (r != null)
+            {
+                L(I18n.T("Hora del valor"), Gl.T(r.Time) + (S.ShowOtherUnit ? "   ·   " + Gl.Fmt(r.Mgdl, !S.UseMmol) + " " + Gl.Unit(!S.UseMmol) : ""), Theme.Fg);
+                L(I18n.T("Fuente"), r.Source + (string.IsNullOrEmpty(r.Patient) ? "" : " · " + r.Patient), Theme.Fg);
+                if (r.SensorStart > 0)
+                {
+                    var age = TimeSpan.FromMilliseconds(now - r.SensorStart);
+                    L(I18n.T("Sensor"), I18n.T("{0} días {1} h", (int)age.TotalDays, age.Hours) + (string.IsNullOrEmpty(r.Serial) ? "" : " · " + r.Serial), Theme.Fg);
+                }
+                if (!float.IsNaN(r.Iob) || !float.IsNaN(r.Cob))
+                    L(I18n.T("IOB / COB"), (float.IsNaN(r.Iob) ? "--" : r.Iob.ToString("0.00") + " U") + "  /  " + (float.IsNaN(r.Cob) ? "--" : r.Cob.ToString("0") + " g"), Theme.Fg);
+            }
+            if (Engine.LastError != "") L(I18n.T("Estado"), Engine.LastError, Theme.Danger);
+            else L(I18n.T("Estado"), Engine.LastPoll > 0 ? I18n.T("Conectado · última consulta {0}", Gl.T(Gl.Local(Engine.LastPoll), true)) : I18n.T("Conectando..."), Theme.Ok);
+            if (Alarms.SnoozeUntil > now) L(I18n.T("Alarmas"), I18n.T("Pospuestas hasta las {0}", Gl.T(Alarms.SnoozeUntil)), Theme.Warn);
+        }
+
+        void PaintChartCard(object sender, PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            CardBg(g, chartCard);
+            Txt(g, I18n.T("Historial"), Theme.Section, Theme.Fg, Theme.S(22), Theme.S(18));
+            long now = Gl.Now();
+            long from = now - S.ChartHours * 3600000L;
+            var vals = Engine.Store.Range(from, now);
+            var rc = new RectangleF(Theme.S(16), Theme.S(62), chartCard.Width - Theme.S(36), chartCard.Height - Theme.S(76));
+            if (chartReveal < 1) g.SetClip(new RectangleF(0, 0, rc.X + Theme.S(50) + (rc.Width - Theme.S(50)) * chartReveal, chartCard.Height));
+            using (var f = Theme.F(8.5f, FontStyle.Regular))
+                Draw.Chart(g, rc, vals, from, now + 5 * 60000, S, true, f, Theme.Border, Theme.Dim);
+            g.ResetClip();
+            if (vals.Count == 0)
+                Txt(g, I18n.T("Sin datos en este periodo"), Theme.Base, Theme.Dim, rc.X + rc.Width / 2 - Theme.S(80), rc.Y + rc.Height / 2);
+        }
+
+        void PaintStats(object sender, PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            CardBg(g, statsCard);
+            Txt(g, I18n.T("Estadísticas"), Theme.Section, Theme.Fg, Theme.S(22), Theme.S(18));
+            long now = Gl.Now();
+            var st = Stats.Compute(Engine.Store.Range(now - statsHours * 3600000L, now), S.TargetMin, S.TargetMax);
+            if (st.Count == 0) { Txt(g, I18n.T("Sin datos suficientes"), Theme.Base, Theme.Dim, Theme.S(22), Theme.S(70)); return; }
+
+            // time in range bar
+            float bx = Theme.S(22), by = Theme.S(66), bw = statsCard.Width - Theme.S(44), bh = Theme.S(14);
+            var parts = new[] {
+                new Tuple<double, Color, string>(st.VeryLow, Color.FromArgb(183, 28, 28), I18n.T("Muy bajo")),
+                new Tuple<double, Color, string>(st.Low, Draw.C(S.ColorAlarm), I18n.T("Bajo")),
+                new Tuple<double, Color, string>(st.InRange, Draw.C(S.ColorOk), I18n.T("En rango")),
+                new Tuple<double, Color, string>(st.High, Draw.C(S.ColorOut), I18n.T("Alto")),
+                new Tuple<double, Color, string>(st.VeryHigh, Color.FromArgb(230, 126, 34), I18n.T("Muy alto")) };
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var clip = Theme.Round(new RectangleF(bx, by, bw, bh), bh / 2))
+            {
+                g.SetClip(clip);
+                float cx = bx;
+                foreach (var pt in parts)
+                {
+                    float w = (float)(bw * pt.Item1 / 100) * statsReveal;
+                    using (var b = new SolidBrush(pt.Item2)) g.FillRectangle(b, cx, by, w + 1, bh);
+                    cx += w;
+                }
+                g.ResetClip();
+            }
+            float lx = bx;
+            foreach (var pt in parts)
+            {
+                using (var b = new SolidBrush(pt.Item2)) g.FillEllipse(b, lx, by + bh + Theme.S(12), Theme.S(9), Theme.S(9));
+                string s = pt.Item3 + " " + pt.Item1.ToString("0") + "%";
+                Txt(g, s, Theme.Small, Theme.Dim, lx + Theme.S(13), by + bh + Theme.S(8));
+                lx += TextRenderer.MeasureText(s, Theme.Small).Width + Theme.S(30);
+            }
+
+            // tiles
+            var tiles = new[] {
+                new[] { I18n.T("Media"), Gl.Fmt((int)Math.Round(st.Avg), S.UseMmol), Gl.Unit(S.UseMmol) },
+                new[] { I18n.T("En rango"), st.InRange.ToString("0") + " %", Gl.Fmt(S.TargetMin, S.UseMmol) + "–" + Gl.Fmt(S.TargetMax, S.UseMmol) },
+                new[] { "GMI", st.Gmi.ToString("0.0") + " %", I18n.T("HbA1c estimada") },
+                new[] { I18n.T("Variabilidad (CV)"), st.Cv.ToString("0") + " %", st.Cv <= 36 ? "estable" : "alta" },
+                new[] { I18n.T("Desv. estándar"), S.UseMmol ? (st.Sd / Gl.Factor).ToString("0.0") : st.Sd.ToString("0"), Gl.Unit(S.UseMmol) },
+                new[] { I18n.T("Lecturas"), st.Count.ToString(), statsHours == 24 ? I18n.T("últimas 24 h") : I18n.T("últimos 7 días") } };
+            int n = tiles.Length;
+            float ty = by + bh + Theme.S(42), gap = Theme.S(12);
+            float tw = (bw - gap * (n - 1)) / n, th = statsCard.Height - ty - Theme.S(20);
+            using (var fBig = Theme.Semi(17f))
+                for (int i = 0; i < n; i++)
+                {
+                    float tx = bx + i * (tw + gap);
+                    using (var p = Theme.Round(new RectangleF(tx, ty, tw, th), Theme.S(8)))
+                    using (var b = new SolidBrush(Theme.Input)) g.FillPath(b, p);
+                    Txt(g, tiles[i][0], Theme.Small, Theme.Dim, tx + Theme.S(12), ty + Theme.S(10));
+                    Txt(g, tiles[i][1], fBig, Theme.Fg, tx + Theme.S(10), ty + Theme.S(30));
+                    Txt(g, tiles[i][2], Theme.Small, Theme.Dim, tx + Theme.S(12), ty + th - Theme.S(24));
+                }
+        }
+
+        void PaintSideStatus(object sender, PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            var r = Engine.Store.Current;
+            long now = Gl.Now();
+            float x = Theme.S(18);
+            using (var p = Theme.Round(new RectangleF(x, Theme.S(4), sideStatus.Width - Theme.S(36), Theme.S(80)), Theme.S(10)))
+            {
+                using (var b = new SolidBrush(Theme.CardFill)) g.FillPath(b, p);
+                using (var pen = new Pen(Theme.Border)) g.DrawPath(pen, p);
+            }
+            bool old = r == null || now - r.Time >= S.ObsoleteMin * 60000L;
+            Color vc = r == null || old ? Draw.C(S.ColorObsolete) : Draw.ValueColor(S, r.Mgdl);
+            using (var f = Theme.Semi(22f))
+                Txt(g, r == null ? "---" : Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.ArrowChar(r.Rate), f, vc, x + Theme.S(14), Theme.S(12));
+            string sub = r == null ? (Engine.LastError != "" ? I18n.T("Sin conexión") : I18n.T("Esperando datos")) : Gl.FmtDelta(r.Delta, S.UseMmol) + "  ·  " + I18n.T("hace {0}", Gl.Ago(r.Time, now));
+            Txt(g, sub, Theme.Small, Engine.LastError != "" ? Theme.Danger : Theme.Dim, x + Theme.S(16), Theme.S(56));
+        }
+
+        // ------------------------------------------------------------------ alarms
+        void OnAlarm(string type, Reading r)
+        {
+            var cfg = S.Alarm(type);
+            AlarmSound.Play(cfg);
+            if (S.OvFlash) overlay.Flash = true;
+            tray.ShowBalloonTip(5000, I18n.T("Alarma: {0}", AlarmTypes.Name(type)), Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.Unit(S.UseMmol) + " " + Gl.ArrowChar(r.Rate), ToolTipIcon.Warning);
+            if (alarmForm != null && !alarmForm.IsDisposed) alarmForm.Close();
+            alarmForm = new AlarmForm(this, type, r, cfg);
+            alarmForm.FormClosed += delegate { AlarmDone(); };
+            if (cfg.Popup) alarmForm.Show();
+            else alarmForm.StartSilent(AlarmDone);
+        }
+
+        void AlarmDone()
+        {
+            AlarmSound.Stop();
+            overlay.Flash = false;
+            overlay.Render();
+        }
+
+        public void TestAlarm(string type)
+        {
+            var r = Engine.Store.Current ?? new Reading { Time = Gl.Now(), Mgdl = 120, Rate = 0 };
+            OnAlarm(type, r);
+        }
+    }
+
+    /// <summary>Popup shown when an alarm fires.</summary>
+    class AlarmForm : Form
+    {
+        readonly System.Windows.Forms.Timer stopTimer;
+
+        public AlarmForm(MainForm m, string type, Reading r, AlarmConfig cfg)
+        {
+            Text = "GlucoPC - " + I18n.T("Alarma");
+            Icon = Draw.AppIcon;
+            TopMost = true;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false; MinimizeBox = false;
+            StartPosition = FormStartPosition.CenterScreen;
+            BackColor = Theme.Card;
+            ForeColor = Theme.Fg;
+            AutoSize = true;
+            AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            Padding = new Padding(Theme.S(22));
+            Anim.FadeIn(this);
+            var lay = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
+            lay.Controls.Add(new Label { Text = "", Font = Theme.Icon(26f), ForeColor = Theme.Danger, AutoSize = true });
+            lay.Controls.Add(new Label { Text = I18n.T("Alarma: {0}", AlarmTypes.Name(type)), Font = Theme.Semi(18f), AutoSize = true, Margin = new Padding(3, Theme.S(6), 3, 0) });
+            string v = Gl.Fmt(r.Mgdl, m.S.UseMmol) + " " + Gl.Unit(m.S.UseMmol) + "  " + Gl.ArrowChar(r.Rate) + "   " + Gl.FmtDelta(r.Delta, m.S.UseMmol);
+            if (type == AlarmTypes.Obsolete) v = I18n.T("Sin datos nuevos desde las {0} ({1})", Gl.T(r.Time), Gl.Ago(r.Time, Gl.Now()));
+            lay.Controls.Add(new Label { Text = v, Font = Theme.Semi(15f), AutoSize = true, ForeColor = Draw.ValueColor(m.S, r.Mgdl), Margin = new Padding(3, Theme.S(6), 3, Theme.S(16)) });
+            var btns = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+            btns.Controls.Add(new FlatBtn(I18n.T("Detener"), true, delegate { Close(); }));
+            btns.Controls.Add(new FlatBtn(I18n.T("Posponer 30 min"), false, delegate { m.Snooze(30); Close(); }));
+            btns.Controls.Add(new FlatBtn("1 h", false, delegate { m.Snooze(60); Close(); }));
+            btns.Controls.Add(new FlatBtn("2 h", false, delegate { m.Snooze(120); Close(); }));
+            lay.Controls.Add(btns);
+            Controls.Add(lay);
+
+            stopTimer = new System.Windows.Forms.Timer { Interval = Math.Max(3, cfg.SoundSec) * 1000 };
+            stopTimer.Tick += delegate { stopTimer.Stop(); AlarmSound.Stop(); };
+            stopTimer.Start();
+        }
+
+        protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Theme.DarkTitle(this); }
+
+        public void StartSilent(Action done)
+        {
+            stopTimer.Tick += delegate { done(); Dispose(); };
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            stopTimer.Stop();
+            base.OnFormClosed(e);
+        }
+    }
+}

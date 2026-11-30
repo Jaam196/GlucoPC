@@ -1,0 +1,381 @@
+1|a.m.
+2|p.m.
+5|Choose a data source in Settings.
+6|No new data.
+8|Dashboard
+9|Data source
+10|Display
+11|Overlay
+12|Appearance
+13|Alarms
+14|General
+15|Adjust mode
+16|3 days
+17|7 days
+20|{0} ago
+21|Reading time
+22|Source
+23|Sensor
+24|{0} days {1} h
+26|Status
+27|Connected · last check {0}
+28|Connecting...
+29|Snoozed until {0}
+30|History
+31|No data in this period
+32|Statistics
+33|Not enough data
+34|Very low
+35|Low
+36|In range
+37|High
+38|Very high
+39|Average
+40|Estimated HbA1c
+41|Variability (CV)
+42|Std. deviation
+43|Readings
+44|last 24 h
+45|last 7 days
+46|Offline
+47|Waiting for data
+48|No new data since {0} ({1})
+49|Stop
+50|Snooze 30 min
+51|Adjust mode (quick settings)...
+52|All settings...
+53|Show overlay (Ctrl+Alt+G)
+54|Overall opacity
+55|Background opacity
+56|Size
+57|Show clock (Ctrl+Alt+R)
+58|Show mini chart
+59|Vertical layout
+60|Lock position (Ctrl+Alt+L)
+61|Click-through (Ctrl+Alt+T)
+62|Unit mmol/L
+63|Snooze alarms
+64|Resume alarms
+65|Refresh now
+66|Start when the PC starts
+67|Exit
+69|Unsaved changes: press \"Save and connect\".
+70|Connected · {0} {1} ago ({2})
+71|No data yet
+72|Connection
+73|None
+78|Demo (test values)
+79|The cloud service or server the data is read from.
+80|Polling interval
+81|How often new data is requested.
+82|Delay after a new value
+83|Wait before requesting the next value (as in GlucoDataHandler).
+84|LibreLinkUp account
+85|Email
+86|Password
+87|Click the eye to see what you type.
+88|Server
+90|Russia (libreview.ru)
+91|Accept terms automatically
+92|Accepts new LibreLinkUp terms of use without opening the app.
+93|Patient
+94|If you follow several people, choose who to show.
+95|Use a LibreLinkUp (follower) account. If the sensor is yours, invite a LibreLinkUp account from the Libre app (Share / Connected apps).
+96|Dexcom Share account
+97|Username
+98|If it is a phone number, include the country code.
+99|Outside the US
+100|US
+101|Japan
+102|The patient's Dexcom account with Share enabled and at least one follower. It does not work with a follower account.
+103|Medtrum EasyFollow account
+104|Europe (medtrum.eu)
+106|Nightscout server
+107|E.g.: https://mysite.herokuapp.com or http://192.168.1.50:17580 (Juggluco / xDrip+).
+108|API secret
+109|Access token
+110|Optional.
+111|Read IOB and COB
+112|Accept invalid certificates
+113|Needed for some local servers.
+114|Generates test values to adjust the overlay and try the alarms without connecting an account.
+115|Save and connect
+116|Android-only sources (Juggluco, xDrip+, AAPS or reading notifications) don't exist on the PC: use the manufacturer's cloud, Nightscout,
+117|or the Juggluco / xDrip+ web server on the same Wi-Fi network.
+118|Automatic (the first one)
+119|Saved patient
+120|Search
+121|Units, target range and colours (window, overlay and tray icon).
+122|Values
+123|Unit
+124|Time format
+125|For the whole app, the overlay and the clock.
+126|24-hour (14:30)
+127|12-hour (2:30 p.m.)
+128|Also show the other unit
+129|On the dashboard.
+130|5-minute delta
+131|If off, the delta per minute is shown.
+132|Relative time
+133|\"3 min\" instead of the time of the reading.
+134|Old value after
+135|After this time the value is shown grey and struck through.
+136|Target range
+137|Minimum
+138|Maximum
+139|The alarm colour is used below the \"Low\" alarm threshold and above the \"High\" one.
+140|Colours
+141|Out of range
+142|Alarm
+143|Old value
+154|The floating indicator shown on top of everything, like an FPS counter.
+155|Visibility and look
+156|Show overlay
+157|Shortcut: Ctrl+Alt+G.
+158|Quick panel with live preview; the overlay can be dragged.
+159|Open adjust mode
+160|Layout
+161|Horizontal (one line, FPS style)
+162|Vertical (several lines)
+163|Transparency of the whole overlay.
+164|0 % = numbers only, no box.
+165|Rounded corners
+167|Background colour
+168|Text colour
+169|Colour the value by range
+170|Green, yellow or red depending on your limits.
+171|Dark outline
+172|Easier to read over games and videos.
+173|Fonts
+174|Numbers (glucose value)
+175|Bold numbers
+176|Letters and data (delta, time, IOB...)
+177|Bold letters
+178|Clock
+179|Bold clock
+180|What to show
+181|Trend arrow
+182|Delta
+183|Time since last value
+184|Other unit
+185|If the source provides it.
+186|Mini chart
+187|Hours in the mini chart
+188|Show clock
+189|Shortcut: Ctrl+Alt+R.
+190|24-hour format
+191|Show seconds
+192|Clock before the value
+193|Behaviour
+194|Flash on alarm
+195|Lock position
+196|Shortcut: Ctrl+Alt+L.
+197|Click-through
+198|The mouse passes through the overlay. Shortcut: Ctrl+Alt+T.
+199|Position
+200|Back to the top-left corner
+201|Drag the overlay with the mouse. Over the overlay: wheel = opacity, Shift+wheel = background, Ctrl+wheel = size, right click = menu.
+202|It shows on top of games in \"borderless window\" mode; in exclusive full screen Windows does not allow drawing on top.
+203|Cover
+204|Fit
+205|Stretch
+206|Center
+207|Tile
+208|Images (*.jpg;*.jpeg;*.png;*.bmp;*.gif)|*.jpg;*.jpeg;*.png;*.bmp;*.gif|All|*.*
+209|Themes, colours, fonts, backgrounds and animations of the app.
+210|Theme
+211|Choose a theme, then change whatever you like.
+212|Accent colour
+213|Buttons, switches and selection.
+214|Background
+215|Sidebar
+216|Cards
+217|Borders
+218|Fields and buttons
+219|Text
+220|Secondary text
+221|Card opacity
+222|Lower it to see your background image through the cards (glass effect).
+223|App font
+224|Font
+225|For the whole app (overlay numbers are chosen in Overlay).
+226|Text size
+227|Release the control to apply.
+228|App background
+229|No image
+230|Remove
+231|Image fit
+232|Darken the image
+233|So text stays readable on top.
+234|Overlay background
+235|Image inside the overlay
+236|Its transparency follows the overlay's \"Background opacity\".
+237|Animations
+238|Transitions between sections, switches, buttons and charts.
+239|Speed
+240|Slow
+241|Normal
+242|Fast
+243|Animate the glucose value
+244|The number counts up or down to the new value.
+245|Test
+246|See animation
+247|Reset
+248|Alerts with sound, pop-up window and overlay flashing.
+249|Alarms enabled
+250|Quiet period
+251|No alarms during these hours.
+252|From
+253|To
+254|The \"Very low\" alarm always sounds
+255|Ignores the quiet period and snooze.
+256|Enabled
+257|When glucose is equal to or lower than
+258|When glucose is equal to or higher than
+259|No new data for
+260|Drops at least (in 5 min)
+261|Only if glucose is lower than or equal to
+262|Rises at least (in 5 min)
+263|Only if glucose is higher than or equal to
+264|Repeat every
+265|While the condition lasts.
+266|Sound
+267|Sound duration
+268|Pop-up window
+269|Test alarm
+270|Default tone
+271|Audio (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma|All|*.*
+272|Default
+273|Startup, system tray, shortcuts and data.
+274|Language
+275|Automatic: Windows language ({0})
+276|App language
+277|GlucoPC will restart to apply the change.
+278|Startup
+279|Open only the overlay at startup
+280|When you open it yourself, without the main window (at PC startup it always starts minimized).
+281|Notification area
+282|The icon shows the glucose value
+283|Click the icon: adjust mode. Right click: quick menu.
+284|Global keyboard shortcuts
+285|Enable shortcuts
+286|Ctrl+Alt+G show or hide the overlay  ·  Ctrl+Alt+T click-through  ·  Ctrl+Alt+L lock position  ·  Ctrl+Alt+R clock
+287|Data
+288|Settings backup
+289|Passwords are stored encrypted with your Windows user and won't work on another PC.
+290|Glucose history
+291|The last 8 days are kept on this PC.
+292|Delete history
+293|About
+294|empty file
+295|Drag the overlay (yellow border) wherever you want.
+296|Corners
+297|Seconds
+298|Arrow
+299|Time
+300|Vertical
+301|Outline
+302|Lock position when done
+303|Click-through when done (the mouse passes through)
+304|Done
+305|Initial position
+306|More options...
+307|No data
+308|Very low
+309|Low
+310|High
+311|Very high
+312|Rising fast
+313|Falling fast
+314|Offline:
+315|Too many requests (HTTP 429). Wait a few minutes or increase the interval.
+316|Access denied (HTTP 401).
+317|HTTP error
+318|LibreLinkUp: session expired, reconnecting...
+319| (invalid response)
+320|Wrong LibreLinkUp email or password.
+321|LibreLinkUp error
+322|LibreLinkUp: response without data.
+323|LibreLinkUp: you must accept the new terms of use (in the LibreLinkUp app or by enabling 'Accept terms automatically').
+324|LibreLinkUp: an action is required in the LibreLinkUp app (
+325|LibreLinkUp: an additional action is required in the LibreLinkUp app.
+326|LibreLinkUp did not return a token.
+327|LibreLinkUp: too many region redirects.
+328|Your LibreLinkUp account doesn't follow anyone yet: accept the invitation in the LibreLinkUp app.
+329|Enter your LibreLinkUp email and password in Settings.
+330|LibreLinkUp has no current value (is the sensor active and the Libre app connected?).
+331|Could not connect to LibreLinkUp.
+332|Wrong Dexcom username or password.
+333|Wrong Dexcom username or password (use the patient's account with Share enabled, not the follower's).
+334|Enter your Dexcom username and password in Settings.
+335|Dexcom returned no recent values.
+336|Dexcom: invalid values.
+337|Could not connect to Dexcom.
+338|Medtrum: there are no patients in this account.
+339|Enter your Medtrum EasyFollow username and password in Settings.
+340|Could not connect to Medtrum.
+341|Medtrum: no patients.
+342|Medtrum: no sensor data.
+343|Medtrum: new sensor warming up.
+344|Medtrum: the sensor needs calibration.
+345|Medtrum: no valid value.
+346|Medtrum: patient not found.
+347|Enter the Nightscout URL in Settings.
+348|Nightscout: no glucose values.
+349|Nightscout: invalid response.
+350|Nightscout: access denied (check the API secret or token).
+351|Demo
+352|Show or hide the password
+353|Dark
+354|Midnight
+355|Graphite
+356|Ocean
+357|Forest
+358|Purple
+359|Pink
+360|Light
+361|Sand
+362|High contrast
+363|Custom
+364|GlucoPC is still running
+365|It's next to the Windows clock. Right click the icon to exit.
+366|Alarms snoozed {0} min.
+367|GlucoPC: no data
+368|Alarm: {0}
+369|Where GlucoPC gets your glucose values from.
+370|Could not open the image:
+371|Background image
+372|JPG, PNG, BMP or GIF. It is copied to the GlucoPC folder.
+373|Original appearance
+374|Dark theme, Segoe UI font, no background image.
+375|GlucoPC starts with Windows and shows the overlay.
+376|Data and log folder
+377|Open folder
+378|Delete all glucose history stored on this PC?
+379|GlucoPC 2.0 — Windows version inspired by GlucoDataHandler (pachi81).
+380|Not a medical device: do not make treatment decisions based only on this data.
+381|GlucoPC settings
+382|Settings imported. GlucoPC will restart.
+383|Invalid file:
+384|GlucoPC could not start:
+385|Pulse
+386|Double beat (heart)
+387|Shake
+388|Bounce
+389|Swing
+390|Flash
+391|Glow
+392|Pulsing colour
+393|Animations by glucose level
+394|The overlay animates when glucose crosses the levels you choose. You can combine two animations.
+395|Animate when glucose is low
+396|Low level: equal to or lower than
+397|Animation 1
+398|Animation 2 (combined)
+399|Animation colour
+400|For Glow and Pulsing colour.
+401|Test low glucose animation
+402|Animate when glucose is high
+403|High level: equal to or higher than
+404|Test high glucose animation
+405|Intensity

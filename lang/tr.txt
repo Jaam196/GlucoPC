@@ -1,0 +1,379 @@
+5|Ayarlar'dan bir veri kaynağı seçin.
+6|Yeni veri yok.
+8|Panel
+9|Veri kaynağı
+10|Görünüm
+11|Overlay
+12|Tasarım
+13|Alarmlar
+14|Genel
+15|Ayar modu
+16|3 gün
+17|7 gün
+20|{0} önce
+21|Ölçüm zamanı
+22|Kaynak
+23|Sensör
+24|{0} gün {1} sa
+26|Durum
+27|Bağlı · son kontrol {0}
+28|Bağlanıyor...
+29|{0} saatine kadar ertelendi
+30|Geçmiş
+31|Bu dönemde veri yok
+32|İstatistikler
+33|Yeterli veri yok
+34|Çok düşük
+35|Düşük
+36|Hedefte
+37|Yüksek
+38|Çok yüksek
+39|Ortalama
+40|Tahmini HbA1c
+41|Değişkenlik (CV)
+42|Std. sapma
+43|Ölçümler
+44|son 24 sa
+45|son 7 gün
+46|Bağlantı yok
+47|Veri bekleniyor
+48|{0} saatinden beri yeni veri yok ({1})
+49|Durdur
+50|30 dk ertele
+51|Ayar modu (hızlı ayar)...
+52|Tüm ayarlar...
+53|Overlay'i göster (Ctrl+Alt+G)
+54|Genel opaklık
+55|Arka plan opaklığı
+56|Boyut
+57|Saati göster (Ctrl+Alt+R)
+58|Mini grafiği göster
+59|Dikey düzen
+60|Konumu kilitle (Ctrl+Alt+L)
+61|Tıklamaları geçir (Ctrl+Alt+T)
+62|Birim mmol/L
+63|Alarmları ertele
+64|Alarmları sürdür
+65|Şimdi yenile
+66|Bilgisayarla birlikte başlat
+67|Çıkış
+69|Uygulanmamış değişiklikler: \"Kaydet ve bağlan\"a tıklayın.
+70|Bağlı · {0} {1} önce ({2})
+71|Henüz veri yok
+72|Bağlantı
+73|Yok
+78|Demo (test değerleri)
+79|Verilerin okunduğu bulut hizmeti veya sunucu.
+80|Sorgu aralığı
+81|Yeni verilerin ne sıklıkla istendiği.
+82|Yeni değerden sonra gecikme
+83|Sonraki değeri istemeden önce bekleme (GlucoDataHandler'daki gibi).
+84|LibreLinkUp hesabı
+85|E-posta
+86|Şifre
+87|Yazdığınızı görmek için göze tıklayın.
+88|Sunucu
+90|Rusya (libreview.ru)
+91|Koşulları otomatik kabul et
+92|Yeni LibreLinkUp kullanım koşullarını uygulamayı açmadan kabul eder.
+93|Hasta
+94|Birden fazla kişiyi takip ediyorsanız kimin gösterileceğini seçin.
+95|Bir LibreLinkUp (takipçi) hesabı kullanın. Sensör sizinse, Libre uygulamasından bir LibreLinkUp hesabını davet edin (Paylaş / Bağlı uygulamalar).
+96|Dexcom Share hesabı
+97|Kullanıcı adı
+98|Telefon numarasıysa ülke kodunu ekleyin.
+99|ABD dışı
+100|ABD
+101|Japonya
+102|Share açık ve en az bir takipçisi olan hastanın Dexcom hesabı. Takipçi hesabıyla çalışmaz.
+103|Medtrum EasyFollow hesabı
+104|Avrupa (medtrum.eu)
+106|Nightscout sunucusu
+107|Örn.: https://sitem.herokuapp.com veya http://192.168.1.50:17580 (Juggluco / xDrip+).
+108|API secret
+109|Erişim jetonu
+110|İsteğe bağlı.
+111|IOB ve COB oku
+112|Geçersiz sertifikaları kabul et
+113|Bazı yerel sunucular için gerekli.
+114|Hesap bağlamadan overlay'i ayarlamak ve alarmları denemek için test değerleri üretir.
+115|Kaydet ve bağlan
+116|Android'e özel kaynaklar (Juggluco, xDrip+, AAPS veya bildirim okuma) bilgisayarda yoktur: üreticinin bulutunu, Nightscout'u
+117|veya aynı Wi-Fi ağındaki Juggluco / xDrip+ web sunucusunu kullanın.
+118|Otomatik (ilki)
+119|Kayıtlı hasta
+120|Ara
+121|Birimler, hedef aralık ve renkler (pencere, overlay ve tepsi simgesi).
+122|Değerler
+123|Birim
+124|Saat biçimi
+125|Tüm uygulama, overlay ve saat için.
+126|24 saat (14:30)
+127|12 saat (2:30 p.m.)
+128|Diğer birimi de göster
+129|Ana panelde.
+130|5 dakikalık delta
+131|Kapalıysa dakika başına delta gösterilir.
+132|Göreli zaman
+133|Ölçüm saati yerine \"3 dk\".
+134|Değer eski sayılır
+135|Bu süreden sonra değer gri ve üstü çizili gösterilir.
+136|Hedef aralık
+137|En düşük
+138|En yüksek
+139|Alarm rengi \"Düşük\" alarm eşiğinin altında ve \"Yüksek\" eşiğinin üstünde kullanılır.
+140|Renkler
+141|Aralık dışı
+142|Alarm
+143|Eski değer
+154|Her şeyin üstünde duran, FPS sayacı gibi kayan gösterge.
+155|Görünürlük ve görünüm
+156|Overlay'i göster
+157|Kısayol: Ctrl+Alt+G.
+158|Önizlemeli hızlı panel; overlay sürüklenebilir.
+159|Ayar modunu aç
+160|Düzen
+161|Yatay (tek satır, FPS tarzı)
+162|Dikey (birkaç satır)
+163|Tüm overlay'in saydamlığı.
+164|%0 = sadece rakamlar, kutusuz.
+165|Yuvarlak köşeler
+167|Arka plan rengi
+168|Metin rengi
+169|Değeri aralığa göre renklendir
+170|Sınırlarınıza göre yeşil, sarı veya kırmızı.
+171|Koyu kontur
+172|Oyun ve videoların üstünde daha okunaklı.
+173|Yazı tipleri
+174|Rakamlar (glukoz değeri)
+175|Kalın rakamlar
+176|Harfler ve veriler (delta, zaman, IOB...)
+177|Kalın harfler
+178|Saat
+179|Kalın saat
+180|Ne gösterilsin
+181|Trend oku
+182|Delta
+183|Son değerden beri geçen süre
+184|Diğer birim
+185|Kaynak sağlıyorsa.
+186|Mini grafik
+187|Mini grafikteki saatler
+188|Saati göster
+189|Kısayol: Ctrl+Alt+R.
+190|24 saat biçimi
+191|Saniyeleri göster
+192|Saat değerin önünde
+193|Davranış
+194|Alarmda yanıp sön
+195|Konumu kilitle
+196|Kısayol: Ctrl+Alt+L.
+197|Tıklamaları geçir
+198|Fare overlay'in içinden geçer. Kısayol: Ctrl+Alt+T.
+199|Konum
+200|Sol üst köşeye dön
+201|Overlay'i fareyle sürükleyin. Overlay üstünde: tekerlek = opaklık, Shift+tekerlek = arka plan, Ctrl+tekerlek = boyut, sağ tık = menü.
+202|Oyunların üstünde \"kenarlıksız pencere\" modunda görünür; özel tam ekranda Windows üstüne çizime izin vermez.
+203|Kapla
+204|Sığdır
+205|Uzat
+206|Ortala
+207|Döşe
+208|Resimler (*.jpg;*.jpeg;*.png;*.bmp;*.gif)|*.jpg;*.jpeg;*.png;*.bmp;*.gif|Tümü|*.*
+209|Uygulamanın temaları, renkleri, yazı tipleri, arka planları ve animasyonları.
+210|Tema
+211|Bir tema seçin, sonra istediğinizi değiştirin.
+212|Vurgu rengi
+213|Düğmeler, anahtarlar ve seçim.
+214|Arka plan
+215|Kenar çubuğu
+216|Kartlar
+217|Kenarlıklar
+218|Alanlar ve düğmeler
+219|Metin
+220|İkincil metin
+221|Kart opaklığı
+222|Arka plan resmini kartların arasından görmek için azaltın (cam efekti).
+223|Uygulama yazı tipi
+224|Yazı tipi
+225|Tüm uygulama için (overlay rakamları Overlay'de seçilir).
+226|Metin boyutu
+227|Uygulamak için kontrolü bırakın.
+228|Uygulama arka planı
+229|Resim yok
+230|Kaldır
+231|Resim yerleşimi
+232|Resmi karart
+233|Üstündeki metin okunaklı kalsın diye.
+234|Overlay arka planı
+235|Overlay içindeki resim
+236|Saydamlığı overlay'in \"Arka plan opaklığı\"nı izler.
+237|Animasyonlar
+238|Bölümler arası geçişler, anahtarlar, düğmeler ve grafikler.
+239|Hız
+240|Yavaş
+241|Normal
+242|Hızlı
+243|Glukoz değerini canlandır
+244|Sayı yeni değere kadar artar veya azalır.
+245|Dene
+246|Animasyonu gör
+247|Sıfırla
+248|Ses, açılır pencere ve yanıp sönen overlay ile uyarılar.
+249|Alarmlar açık
+250|Sessiz dönem
+251|Bu saatlerde alarm yok.
+252|Başlangıç
+253|Bitiş
+254|\"Çok düşük\" alarmı her zaman çalar
+255|Sessiz dönemi ve ertelemeyi yok sayar.
+256|Açık
+257|Glukoz şu değere eşit veya altındaysa
+258|Glukoz şu değere eşit veya üstündeyse
+259|Şu süre yeni veri yoksa
+260|En az şu kadar düşerse (5 dk'da)
+261|Yalnızca glukoz şundan düşük veya eşitse
+262|En az şu kadar yükselirse (5 dk'da)
+263|Yalnızca glukoz şundan yüksek veya eşitse
+264|Tekrar aralığı
+265|Durum sürdükçe.
+266|Ses
+267|Ses süresi
+268|Açılır pencere
+269|Alarmı dene
+270|Varsayılan ton
+271|Ses (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma|Tümü|*.*
+272|Varsayılan
+273|Başlangıç, sistem tepsisi, kısayollar ve veriler.
+274|Dil
+275|Otomatik: Windows dili ({0})
+276|Uygulama dili
+277|Değişikliği uygulamak için GlucoPC yeniden başlatılacak.
+278|Başlangıç
+279|Başlangıçta sadece overlay'i aç
+280|Kendiniz açtığınızda, ana pencere olmadan (bilgisayar açılırken her zaman simge durumunda başlar).
+281|Bildirim alanı
+282|Simge glukoz değerini gösterir
+283|Simgeye tıklama: ayar modu. Sağ tık: hızlı menü.
+284|Genel klavye kısayolları
+285|Kısayolları etkinleştir
+286|Ctrl+Alt+G overlay'i göster/gizle  ·  Ctrl+Alt+T tıklamaları geçir  ·  Ctrl+Alt+L konumu kilitle  ·  Ctrl+Alt+R saat
+287|Veriler
+288|Ayarların yedeği
+289|Şifreler Windows kullanıcınızla şifrelenir ve başka bir bilgisayarda çalışmaz.
+290|Glukoz geçmişi
+291|Son 8 gün bu bilgisayarda saklanır.
+292|Geçmişi sil
+293|Hakkında
+294|boş dosya
+295|Overlay'i (sarı kenarlık) istediğiniz yere sürükleyin.
+296|Köşeler
+297|Saniye
+298|Ok
+299|Zaman
+300|Dikey
+301|Kontur
+302|Çıkarken konumu kilitle
+303|Çıkarken tıklamaları geçir (fare içinden geçer)
+304|Tamam
+305|Başlangıç konumu
+306|Daha fazla seçenek...
+307|Veri yok
+308|Çok düşük
+309|Düşük
+310|Yüksek
+311|Çok yüksek
+312|Hızlı yükseliş
+313|Hızlı düşüş
+314|Bağlantı yok:
+315|Çok fazla istek (HTTP 429). Birkaç dakika bekleyin veya aralığı artırın.
+316|Erişim reddedildi (HTTP 401).
+317|HTTP hatası
+318|LibreLinkUp: oturumun süresi doldu, yeniden bağlanılıyor...
+319| (geçersiz yanıt)
+320|LibreLinkUp e-postası veya şifresi yanlış.
+321|LibreLinkUp hatası
+322|LibreLinkUp: verisiz yanıt.
+323|LibreLinkUp: yeni kullanım koşullarını kabul etmelisiniz (LibreLinkUp uygulamasında veya 'Koşulları otomatik kabul et' ile).
+324|LibreLinkUp: LibreLinkUp uygulamasında bir işlem gerekli (
+325|LibreLinkUp: LibreLinkUp uygulamasında ek bir işlem gerekli.
+326|LibreLinkUp jeton döndürmedi.
+327|LibreLinkUp: çok fazla bölge yönlendirmesi.
+328|LibreLinkUp hesabınız henüz kimseyi takip etmiyor: LibreLinkUp uygulamasındaki daveti kabul edin.
+329|LibreLinkUp e-postanızı ve şifrenizi Ayarlar'a girin.
+330|LibreLinkUp'ta güncel değer yok (sensör etkin ve Libre uygulaması bağlı mı?).
+331|LibreLinkUp'a bağlanılamadı.
+332|Dexcom kullanıcı adı veya şifresi yanlış.
+333|Dexcom kullanıcı adı veya şifresi yanlış (takipçinin değil, Share'i açık hastanın hesabını kullanın).
+334|Dexcom kullanıcı adınızı ve şifrenizi Ayarlar'a girin.
+335|Dexcom güncel değer döndürmedi.
+336|Dexcom: geçersiz değerler.
+337|Dexcom'a bağlanılamadı.
+338|Medtrum: bu hesapta hasta yok.
+339|Medtrum EasyFollow kullanıcı adınızı ve şifrenizi Ayarlar'a girin.
+340|Medtrum'a bağlanılamadı.
+341|Medtrum: hasta yok.
+342|Medtrum: sensör verisi yok.
+343|Medtrum: yeni sensör ısınıyor.
+344|Medtrum: sensörün kalibrasyonu gerekiyor.
+345|Medtrum: geçerli değer yok.
+346|Medtrum: hasta bulunamadı.
+347|Nightscout URL'sini Ayarlar'a girin.
+348|Nightscout: glukoz değeri yok.
+349|Nightscout: geçersiz yanıt.
+350|Nightscout: erişim reddedildi (API secret veya jetonu kontrol edin).
+351|Demo
+352|Şifreyi göster veya gizle
+353|Koyu
+354|Gece yarısı
+355|Grafit
+356|Okyanus
+357|Orman
+358|Mor
+359|Pembe
+360|Açık
+361|Kum
+362|Yüksek kontrast
+363|Özel
+364|GlucoPC çalışmaya devam ediyor
+365|Windows saatinin yanında. Çıkmak için simgeye sağ tıklayın.
+366|Alarmlar {0} dk ertelendi.
+367|GlucoPC: veri yok
+368|Alarm: {0}
+369|GlucoPC'nin glukoz değerlerinizi nereden aldığı.
+370|Resim açılamadı:
+371|Arka plan resmi
+372|JPG, PNG, BMP veya GIF. GlucoPC klasörüne kopyalanır.
+373|Orijinal görünüm
+374|Koyu tema, Segoe UI yazı tipi, arka plan resmi yok.
+375|GlucoPC Windows ile başlar ve overlay'i gösterir.
+376|Veri ve günlük klasörü
+377|Klasörü aç
+378|Bu bilgisayarda kayıtlı tüm glukoz geçmişi silinsin mi?
+379|GlucoPC 2.0 — GlucoDataHandler'dan (pachi81) esinlenen Windows sürümü.
+380|Tıbbi cihaz değildir: tedavi kararlarını yalnızca bu verilere dayanarak vermeyin.
+381|GlucoPC ayarları
+382|Ayarlar içe aktarıldı. GlucoPC yeniden başlatılacak.
+383|Geçersiz dosya:
+384|GlucoPC başlatılamadı:
+385|Nabız
+386|Çift atım (kalp)
+387|Titreme
+388|Zıplama
+389|Sallanma
+390|Parlama
+391|Işıltı
+392|Nabız gibi renk
+393|Glukoz seviyesine göre animasyonlar
+394|Glukoz seçtiğiniz seviyeleri geçtiğinde overlay hareketlenir. İki animasyonu birleştirebilirsiniz.
+395|Glukoz düşükken canlandır
+396|Düşük seviye: eşit veya daha düşük
+397|Animasyon 1
+398|Animasyon 2 (birleşik)
+399|Animasyon rengi
+400|Işıltı ve Nabız gibi renk için.
+401|Düşük glukoz animasyonunu dene
+402|Glukoz yüksekken canlandır
+403|Yüksek seviye: eşit veya daha yüksek
+404|Yüksek glukoz animasyonunu dene
+405|Yoğunluk
