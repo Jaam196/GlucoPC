@@ -359,6 +359,12 @@ namespace GlucoPC
 
             var b = p.Section(I18n.T("Comportamiento"));
             b.Row(I18n.T("Parpadear con una alarma"), null, T(S.OvFlash, v => { S.OvFlash = v; Changed(); }));
+            var alItems = OverlayForm.AlarmStyles.Select(ak => new UiItem(ak, OverlayForm.AlarmStyleName(ak))).ToArray();
+            b.Row(I18n.T("Animación de alarma"), I18n.T("Cómo se anima el overlay mientras suena o se muestra una alarma."),
+                Cmb(alItems, string.IsNullOrEmpty(S.OvAlarmStyle) ? "flash" : S.OvAlarmStyle, v => { S.OvAlarmStyle = v; Changed(); m.TestOverlayAlarm(v); }));
+            b.Row(I18n.T("Probar"), null, new FlatBtn(I18n.T("Probar animación de alarma"), false, "", delegate { m.TestOverlayAlarm(S.OvAlarmStyle); }) { Anchor = AnchorStyles.Right });
+            b.Row(I18n.T("Estilo del marco"), null, Cmb(new[] { new UiItem("", I18n.T("Redondeado")), new UiItem("mecha", I18n.T("Mecha (esquinas cortadas y neón)")) },
+                S.OvStyle ?? "", v => { S.OvStyle = v; Changed(); }));
             b.Row(I18n.T("Bloquear posición"), I18n.T("Atajo: Ctrl+Alt+L."), T(S.OvLocked, v => { S.OvLocked = v; Changed(); }));
             b.Row(I18n.T("Ignorar clics"), I18n.T("El ratón atraviesa el overlay. Atajo: Ctrl+Alt+T."), T(S.OvClickThrough, v => { S.OvClickThrough = v; Changed(); }));
             b.Row(I18n.T("Posición"), null, new FlatBtn(I18n.T("Volver a la esquina superior izquierda"), false, delegate { S.OvEnabled = true; Changed(); m.ResetOverlayPosition(); }) { Anchor = AnchorStyles.Right });
@@ -404,7 +410,7 @@ namespace GlucoPC
             {
                 int i = names.IndexOf(v);
                 if (i < 0) return;
-                Theme.LoadPreset(S, i);
+                Theme.PickPreset(S, i);
                 m.ApplyTheme();
             }));
             t.Full(ThemeStrip());
@@ -473,7 +479,7 @@ namespace GlucoPC
             var r = p.Section(I18n.T("Restablecer"));
             r.Row(I18n.T("Apariencia original"), I18n.T("Tema oscuro, letra Segoe UI, sin imagen de fondo."), new FlatBtn(I18n.T("Restablecer"), false, "", delegate
             {
-                Theme.LoadPreset(S, 0);
+                Theme.PickPreset(S, 0);
                 S.UiFont = "Segoe UI"; S.UiFontScale = 100; S.UiCardAlpha = 100; S.UiBgImage = ""; S.UiBgDim = 55; S.UiBgMode = "cover";
                 S.UiAnimations = true; S.UiAnimSpeed = 100;
                 m.ApplyTheme();
@@ -492,7 +498,7 @@ namespace GlucoPC
                 var tmp = new AppSettings();
                 Theme.LoadPreset(tmp, i);
                 var prev = new ThemePreview(tmp, Theme.PresetNames[i], Theme.PresetNames[i] == S.UiTheme);
-                prev.Click += delegate { Theme.LoadPreset(S, idx); m.ApplyTheme(); };
+                prev.Click += delegate { Theme.PickPreset(S, idx); m.ApplyTheme(); };
                 if (i % 5 == 0) { row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Margin = Padding.Empty }; flow.Controls.Add(row); }
                 row.Controls.Add(prev);
             }
@@ -609,7 +615,7 @@ namespace GlucoPC
             }) { Anchor = AnchorStyles.Right });
 
             var a = p.Section(I18n.T("Acerca de"));
-            a.Note(I18n.T("GlucoPC 2.2 — versión para Windows inspirada en GlucoDataHandler (pachi81).") + "\n" + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
+            a.Note(I18n.T("GlucoPC 2.3 — versión para Windows inspirada en GlucoDataHandler (pachi81).") + "\n" + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
             return p;
         }
 

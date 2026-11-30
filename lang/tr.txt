@@ -350,7 +350,7 @@
 376|Veri ve günlük klasörü
 377|Klasörü aç
 378|Bu bilgisayarda kayıtlı tüm glukoz geçmişi silinsin mi?
-379|GlucoPC 2.2 — GlucoDataHandler'dan (pachi81) esinlenen Windows sürümü.
+379|GlucoPC 2.3 — GlucoDataHandler'dan (pachi81) esinlenen Windows sürümü.
 380|Tıbbi cihaz değildir: tedavi kararlarını yalnızca bu verilere dayanarak vermeyin.
 381|GlucoPC ayarları
 382|Ayarlar içe aktarıldı. GlucoPC yeniden başlatılacak.
@@ -389,3 +389,21 @@
 415|Yalnızca animasyon (sessiz)
 416|Uyarı türü
 417|Şu an: yalnızca animasyon (genel bildirim modu).
+418|Neon Mecha
+419|Siren (kırmızı ve mavi)
+420|Tehlike şeritleri
+421|Tarayıcı
+422|Kırmızı kalp atışı
+423|Deprem
+424|Gökkuşağı
+425|Neon kenarlık
+426|Parazit
+427|Yanıp sönme
+428|Alarm animasyonu
+429|Bir alarm çalarken veya gösterilirken katmanın nasıl hareket ettiği.
+430|Alarm animasyonunu dene
+431|Çerçeve stili
+432|Yuvarlak
+433|Mecha (kesik köşeler ve neon)
+434|UYARI: DÜŞÜK GLİKOZ
+435|UYARI: YÜKSEK GLİKOZ

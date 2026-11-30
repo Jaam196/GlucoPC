@@ -140,8 +140,176 @@ namespace GlucoPC
             if (which == "low") { a1 = S.OvFxLow1; a2 = S.OvFxLow2; col = Draw.C(S.OvFxLowColor); }
             else if (which == "high") { a1 = S.OvFxHigh1; a2 = S.OvFxHigh2; col = Draw.C(S.OvFxHighColor); }
             bool any = (a1 ?? "none") != "none" || (a2 ?? "none") != "none";
-            if (!any && AlarmFx) { a1 = "heart"; a2 = "glow"; col = Draw.C(S.ColorAlarm); any = true; }
+            if (AlarmOn)
+            {
+                // an alarm has priority over the level animations
+                col = Draw.C(S.ColorAlarm);
+                switch (AlarmStyle)
+                {
+                    case "siren": a1 = "pulse"; a2 = "glow"; break;
+                    case "hazard": a1 = "shake"; a2 = "tint"; col = Color.FromArgb(255, 214, 0); break;
+                    case "scan": a1 = "glow"; a2 = "none"; break;
+                    case "beat": a1 = "heart"; a2 = "tint"; break;
+                    case "shake": a1 = "shake"; a2 = "glow"; break;
+                    case "rainbow": a1 = "pulse"; a2 = "glow"; col = Hue(AlarmT() * 120); break;
+                    case "neon": a1 = "pulse"; a2 = "glow"; break;
+                    case "glitch": a1 = "shake"; a2 = "flash"; break;
+                    default: a1 = "heart"; a2 = "glow"; break;
+                }
+                any = true;
+            }
             return any;
+        }
+
+        // ------------------------------------------------------------------ alarm animations
+        public static readonly string[] AlarmStyles = { "flash", "siren", "hazard", "scan", "beat", "shake", "rainbow", "neon", "glitch" };
+        public static string AlarmStyleName(string k)
+        {
+            switch (k)
+            {
+                case "siren": return I18n.T("Sirena (rojo y azul)");
+                case "hazard": return I18n.T("Franjas de peligro");
+                case "scan": return I18n.T("Escáner");
+                case "beat": return I18n.T("Latido rojo");
+                case "shake": return I18n.T("Terremoto");
+                case "rainbow": return I18n.T("Arcoíris");
+                case "neon": return I18n.T("Borde de neón");
+                case "glitch": return I18n.T("Interferencia");
+            }
+            return I18n.T("Parpadeo");
+        }
+
+        DateTime alarmStart;
+        bool wasAlarm;
+        string testAlarm;
+        DateTime testAlarmUntil;
+        /// <summary>Alarm animation visible now (real alarm or preview).</summary>
+        bool AlarmOn { get { return AlarmFx || Flash || (testAlarm != null && DateTime.Now < testAlarmUntil); } }
+        string AlarmStyle { get { return testAlarm != null && DateTime.Now < testAlarmUntil ? testAlarm : (string.IsNullOrEmpty(S.OvAlarmStyle) ? "flash" : S.OvAlarmStyle); } }
+        double AlarmT() { return (DateTime.Now - alarmStart).TotalSeconds; }
+
+        /// <summary>Preview an alarm animation for a few seconds.</summary>
+        public void TestAlarmStyle(string style)
+        {
+            testAlarm = style;
+            testAlarmUntil = DateTime.Now.AddSeconds(6);
+            alarmStart = DateTime.Now;
+            Render();
+        }
+
+        static Color Hue(double deg)
+        {
+            double h = ((deg % 360) + 360) % 360 / 60.0;
+            int i = (int)h;
+            double f = h - i;
+            int q = (int)(255 * (1 - f)), t = (int)(255 * f);
+            switch (i)
+            {
+                case 0: return Color.FromArgb(255, t, 0);
+                case 1: return Color.FromArgb(q, 255, 0);
+                case 2: return Color.FromArgb(0, 255, t);
+                case 3: return Color.FromArgb(0, q, 255);
+                case 4: return Color.FromArgb(t, 0, 255);
+                default: return Color.FromArgb(255, 0, q);
+            }
+        }
+
+        /// <summary>Draws the alarm background animation inside the overlay box. Returns false for the classic flash.</summary>
+        bool DrawAlarmBg(Graphics g, GraphicsPath box, float W, float H, int baseAlpha)
+        {
+            string st = AlarmStyle;
+            if (st == "flash") return false;
+            double t = AlarmT();
+            const double TAU = Math.PI * 2;
+            Color red = Draw.C(S.ColorAlarm);
+            int a = Math.Max(185, baseAlpha);
+            g.SetClip(box);
+            switch (st)
+            {
+                case "siren":
+                    {
+                        float k = (float)(0.5 + 0.5 * Math.Sin(TAU * t / 0.9));
+                        using (var b = new SolidBrush(Color.FromArgb(a, Theme.Mix(Color.FromArgb(230, 20, 40), Color.FromArgb(20, 80, 255), k)))) g.FillPath(b, box);
+                        // rotating beam
+                        float cx = W * (float)(0.5 + 0.45 * Math.Sin(TAU * t / 1.8));
+                        using (var lb = new LinearGradientBrush(new RectangleF(cx - W * 0.25f, 0, W * 0.5f, H + 1), Color.FromArgb(0, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 0f))
+                        {
+                            var bl = new ColorBlend(3) { Colors = new[] { Color.FromArgb(0, 255, 255, 255), Color.FromArgb(90, 255, 255, 255), Color.FromArgb(0, 255, 255, 255) }, Positions = new[] { 0f, 0.5f, 1f } };
+                            lb.InterpolationColors = bl;
+                            g.FillRectangle(lb, cx - W * 0.25f, 0, W * 0.5f, H);
+                        }
+                        break;
+                    }
+                case "hazard":
+                    {
+                        using (var b = new SolidBrush(Color.FromArgb(a, 20, 16, 8))) g.FillPath(b, box);
+                        float sw = Math.Max(8, H * 0.32f), off = (float)(t * sw * 2.2 % (sw * 2));
+                        using (var yb = new SolidBrush(Color.FromArgb(150, 255, 196, 0)))
+                            for (float x = -H - sw * 2 + off; x < W + H; x += sw * 2)
+                            {
+                                var pts = new[] { new PointF(x, H), new PointF(x + sw, H), new PointF(x + sw + H, 0), new PointF(x + H, 0) };
+                                g.FillPolygon(yb, pts);
+                            }
+                        using (var b = new SolidBrush(Color.FromArgb(110, 0, 0, 0))) g.FillRectangle(b, 0, H * 0.14f, W, H * 0.72f);
+                        break;
+                    }
+                case "scan":
+                    {
+                        using (var b = new SolidBrush(Color.FromArgb(Math.Max(120, baseAlpha), Theme.Mix(Draw.C(S.OvBgColor), red, 0.45f)))) g.FillPath(b, box);
+                        float y = (float)((t % 1.3) / 1.3) * (H + H * 0.6f) - H * 0.3f;
+                        var band = new RectangleF(0, y - H * 0.3f, W, H * 0.6f);
+                        using (var lb = new LinearGradientBrush(band, Color.Transparent, Color.Transparent, 90f))
+                        {
+                            lb.InterpolationColors = new ColorBlend(3) { Colors = new[] { Color.FromArgb(0, 255, 80, 80), Color.FromArgb(200, 255, 120, 120), Color.FromArgb(0, 255, 80, 80) }, Positions = new[] { 0f, 0.5f, 1f } };
+                            g.FillRectangle(lb, band);
+                        }
+                        using (var pen = new Pen(Color.FromArgb(230, 255, 230, 230), Math.Max(1.5f, H * 0.025f))) g.DrawLine(pen, 0, y, W, y);
+                        break;
+                    }
+                case "beat":
+                    {
+                        double p = (t % 1.1) / 1.1, v = 0;
+                        if (p < 0.12) v = Math.Sin(p / 0.12 * Math.PI);
+                        else if (p > 0.2 && p < 0.32) v = 0.7 * Math.Sin((p - 0.2) / 0.12 * Math.PI);
+                        using (var b = new SolidBrush(Color.FromArgb((int)(90 + 160 * v), red))) g.FillPath(b, box);
+                        break;
+                    }
+                case "shake":
+                    using (var b = new SolidBrush(Color.FromArgb(a, Theme.Mix(red, Color.Black, (float)(0.25 + 0.25 * Math.Sin(TAU * t * 6)))))) g.FillPath(b, box);
+                    break;
+                case "rainbow":
+                    using (var lb = new LinearGradientBrush(new RectangleF(0, 0, W + 1, H + 1), Hue(t * 120), Hue(t * 120 + 120), 0f))
+                    {
+                        lb.InterpolationColors = new ColorBlend(3) { Colors = new[] { Color.FromArgb(a, Hue(t * 120)), Color.FromArgb(a, Hue(t * 120 + 90)), Color.FromArgb(a, Hue(t * 120 + 180)) }, Positions = new[] { 0f, 0.5f, 1f } };
+                        g.FillPath(lb, box);
+                    }
+                    using (var b = new SolidBrush(Color.FromArgb(70, 0, 0, 0))) g.FillPath(b, box);
+                    break;
+                case "neon":
+                    {
+                        using (var b = new SolidBrush(Color.FromArgb(Math.Max(150, baseAlpha), Draw.C(S.OvBgColor)))) g.FillPath(b, box);
+                        g.ResetClip();
+                        float k = (float)(0.5 + 0.5 * Math.Sin(TAU * t / 0.8));
+                        for (int i = 4; i >= 1; i--)
+                            using (var pen = new Pen(Color.FromArgb((int)((40 + 50 * k) * (5 - i) / 4f), red), H * 0.035f * i * (0.7f + k))) g.DrawPath(pen, box);
+                        using (var pen = new Pen(Color.FromArgb(255, Theme.Mix(red, Color.White, 0.35f * k)), Math.Max(2f, H * 0.03f))) g.DrawPath(pen, box);
+                        return true;
+                    }
+                case "glitch":
+                    {
+                        var rnd = new Random((int)(t * 14));
+                        using (var b = new SolidBrush(Color.FromArgb(a, 25, 8, 30))) g.FillPath(b, box);
+                        for (int i = 0; i < 7; i++)
+                        {
+                            float y = (float)rnd.NextDouble() * H, h = H * (0.04f + (float)rnd.NextDouble() * 0.14f);
+                            Color c = rnd.Next(3) == 0 ? Color.FromArgb(150, 0, 255, 200) : rnd.Next(2) == 0 ? Color.FromArgb(160, 255, 0, 90) : Color.FromArgb(120, red);
+                            using (var b = new SolidBrush(c)) g.FillRectangle(b, (float)(rnd.NextDouble() * W * 0.4 - W * 0.2), y, W, h);
+                        }
+                        break;
+                    }
+            }
+            g.ResetClip();
+            return true;
         }
 
         /// <summary>Current animation state; offsets are in units of <paramref name="M"/>.</summary>
@@ -395,6 +563,9 @@ namespace GlucoPC
             if (!IsHandleCreated || !Visible) return;
             try
             {
+                bool al = AlarmOn;
+                if (al && !wasAlarm && (testAlarm == null || DateTime.Now >= testAlarmUntil)) alarmStart = DateTime.Now;
+                wasAlarm = al;
                 string a1, a2;
                 Color col;
                 bool active = ActiveFx(out a1, out a2, out col);
@@ -432,6 +603,13 @@ namespace GlucoPC
             Color obs = Draw.C(S.ColorObsolete);
             bool old = r == null || now - r.Time >= S.ObsoleteMin * 60000L;
             Color vc = r == null || old ? obs : (S.OvColored ? Draw.ValueColor(S, r.Mgdl) : txt);
+            // on coloured alarm backgrounds the number is white so it stays readable
+            if (Flash || (testAlarm != null && DateTime.Now < testAlarmUntil))
+            {
+                string ast = AlarmStyle;
+                bool colourBg = ast == "flash" ? ((int)(AlarmT() / 0.45)) % 2 == 0 : ast == "scan" || ast == "beat" || ast == "shake" || ast == "siren" || ast == "rainbow";
+                if (colourBg) vc = Color.White;
+            }
 
             var row1 = new List<El>();
             var row2 = new List<El>();
@@ -507,13 +685,16 @@ namespace GlucoPC
                 // background: alpha never 0, so the overlay can still be grabbed with the mouse
                 int ba = Math.Max(1, S.OvBgOpacity * 255 / 100);
                 Color bgc = Color.FromArgb(ba, Draw.C(S.OvBgColor));
-                if (Flash && flashOn) bgc = Color.FromArgb(Math.Max(170, ba), Draw.C(S.ColorAlarm));
+                bool alarmBg = Flash || (testAlarm != null && DateTime.Now < testAlarmUntil);
+                bool classicOn = alarmBg && AlarmStyle == "flash" && ((int)(AlarmT() / 0.45)) % 2 == 0;
+                if (classicOn) bgc = Color.FromArgb(Math.Max(170, ba), Draw.C(S.ColorAlarm));
                 using (var b = new SolidBrush(bgc))
-                using (var path = RoundRect(new RectangleF(0, 0, W - 1, H - 1), S.OvCorner * sc))
+                using (var path = BoxPath(new RectangleF(0, 0, W - 1, H - 1), S.OvCorner * sc))
                 {
                     g.FillPath(b, path);
                     var img = OvImage();
-                    if (img != null && !(Flash && flashOn) && S.OvBgOpacity > 0)
+                    bool styled = alarmBg && AlarmStyle != "flash";
+                    if (img != null && !classicOn && !styled && S.OvBgOpacity > 0)
                     {
                         // imported background image, cover-scaled and clipped to the rounded box
                         g.SetClip(path);
@@ -527,10 +708,12 @@ namespace GlucoPC
                         }
                         g.ResetClip();
                     }
+                    if (styled) DrawAlarmBg(g, path, W, H, ba);
+                    if (S.OvStyle == "mecha") DrawMechaFrame(g, W, H, sc);
                 }
                 if (adjust)
                     using (var pen = new Pen(Color.FromArgb(255, 255, 200, 0), Math.Max(2f, 2 * Dpi)) { DashStyle = DashStyle.Dash })
-                    using (var path = RoundRect(new RectangleF(1, 1, W - 3, H - 3), S.OvCorner * sc))
+                    using (var path = BoxPath(new RectangleF(1, 1, W - 3, H - 3), S.OvCorner * sc))
                         g.DrawPath(pen, path);
 
                 float y = pad + outline;
@@ -600,6 +783,48 @@ namespace GlucoPC
                 using (var pen = new Pen(e.Color, Math.Max(2f, bb.Height * 0.09f)))
                     g.DrawLine(pen, bb.Left - 2, sy, bb.Right + 2, sy);
             }
+        }
+
+        /// <summary>Overlay box shape: rounded, or cut corners in the mecha style.</summary>
+        GraphicsPath BoxPath(RectangleF r, float rad)
+        {
+            if (S.OvStyle != "mecha") return RoundRect(r, rad);
+            return Theme.Chamfer(r, Math.Max(4f, Math.Min(r.Height * 0.28f, Math.Max(rad, r.Height * 0.16f))));
+        }
+
+        static readonly Color MechaGreen = Color.FromArgb(124, 255, 79), MechaOrange = Color.FromArgb(255, 138, 0);
+
+        /// <summary>Mecha frame: scanlines, neon border, warning corners and status ticks.</summary>
+        void DrawMechaFrame(Graphics g, float W, float H, float sc)
+        {
+            var r = new RectangleF(0, 0, W - 1, H - 1);
+            float c = Math.Max(4f, Math.Min(r.Height * 0.28f, Math.Max(S.OvCorner * sc, r.Height * 0.16f)));
+            using (var box = Theme.Chamfer(r, c))
+            {
+                g.SetClip(box);
+                using (var pen = new Pen(Color.FromArgb(22, MechaGreen), 1))
+                    for (float y = 1; y < H; y += Math.Max(3f, 3 * sc)) g.DrawLine(pen, 0, y, W, y);
+                g.ResetClip();
+                using (var pen = new Pen(Color.FromArgb(210, MechaGreen), Math.Max(1.2f, 1.1f * sc))) g.DrawPath(pen, box);
+            }
+            float w = Math.Max(2f, 2.4f * sc), L = Math.Min(W, H) * 0.42f;
+            using (var pen = new Pen(MechaOrange, w) { StartCap = LineCap.Square, EndCap = LineCap.Square })
+            {
+                // top-left: along the cut and down the side
+                g.DrawLine(pen, w, c + L * 0.6f, w, c);
+                g.DrawLine(pen, w, c, c, w);
+                g.DrawLine(pen, c, w, c + L, w);
+                // bottom-right
+                g.DrawLine(pen, W - 1 - w, H - 1 - c - L * 0.6f, W - 1 - w, H - 1 - c);
+                g.DrawLine(pen, W - 1 - w, H - 1 - c, W - 1 - c, H - 1 - w);
+                g.DrawLine(pen, W - 1 - c, H - 1 - w, W - 1 - c - L, H - 1 - w);
+            }
+            // blinking status ticks (top right)
+            int on = (int)(DateTime.Now.TimeOfDay.TotalSeconds * 2) % 4;
+            float tw = Math.Max(2f, 3 * sc), th = Math.Max(3f, 5 * sc);
+            for (int i = 0; i < 3; i++)
+                using (var b = new SolidBrush(Color.FromArgb(i == on % 3 ? 255 : 90, MechaGreen)))
+                    g.FillRectangle(b, W - c - (3 - i) * (tw + tw * 0.8f) - tw, w * 1.6f, tw, th);
         }
 
         static GraphicsPath RoundRect(RectangleF r, float rad)

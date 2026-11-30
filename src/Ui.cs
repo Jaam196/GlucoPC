@@ -36,7 +36,21 @@ namespace GlucoPC
         public static Font Semi(float size)
         {
             if (UiFont == "Segoe UI") return new Font("Segoe UI Semibold", size * FontScale);
+            if (UiFont == MechaFont) { var f = Named("Bahnschrift SemiBold", size * FontScale); if (f != null) return f; }
             return F(size, FontStyle.Bold);
+        }
+
+        /// <summary>Font by exact family name, or null if it is not installed.</summary>
+        public static Font Named(string family, float size)
+        {
+            try
+            {
+                var f = new Font(family, size);
+                if (string.Equals(f.Name, family, StringComparison.OrdinalIgnoreCase)) return f;
+                f.Dispose();
+            }
+            catch { }
+            return null;
         }
 
         // ---- background image
@@ -47,7 +61,12 @@ namespace GlucoPC
         public static Image BgImage { get { return bgImage; } }
 
         // Bg, Side, Card, Border, Input, Fg, Dim, Accent
-        public static readonly string[] PresetNames = { "Oscuro", "Medianoche", "Grafito", "Océano", "Bosque", "Morado", "Rosa", "Claro", "Arena", "Alto contraste" };
+        public static readonly string[] PresetNames = { "Oscuro", "Medianoche", "Grafito", "Océano", "Bosque", "Morado", "Rosa", "Claro", "Arena", "Alto contraste", "Neón Mecha" };
+        public const string MechaName = "Neón Mecha";
+        /// <summary>Mecha style active: cut corners, hex background, terminal look and extra animations.</summary>
+        public static bool Mecha;
+        public static readonly Color Orange = Color.FromArgb(255, 138, 0);
+        public const string MechaFont = "Bahnschrift";
         static readonly int[][] Presets = {
             new[] { 0x111317, 0x0C0E11, 0x1B1E24, 0x2C313A, 0x242830, 0xECEFF4, 0x969EAC, 0x4F8CFF },
             new[] { 0x0D111C, 0x090C14, 0x161C2C, 0x262E44, 0x1E2538, 0xE6ECF8, 0x8C98B2, 0x6366F1 },
@@ -58,16 +77,71 @@ namespace GlucoPC
             new[] { 0x1C0E16, 0x140A10, 0x2A1622, 0x442636, 0x361E2C, 0xFAEAF2, 0xBE96AA, 0xEC4899 },
             new[] { 0xF3F5F8, 0xFFFFFF, 0xFFFFFF, 0xDEE2E8, 0xF0F2F5, 0x181C24, 0x646E7D, 0x2563EB },
             new[] { 0xF5F0E8, 0xFBF8F2, 0xFFFDF8, 0xE4DCCD, 0xF1EBE0, 0x2B2419, 0x7C705E, 0xD97706 },
-            new[] { 0x000000, 0x000000, 0x0C0C0C, 0x5A5A5A, 0x181818, 0xFFFFFF, 0xD0D0D0, 0xFFD600 } };
+            new[] { 0x000000, 0x000000, 0x0C0C0C, 0x5A5A5A, 0x181818, 0xFFFFFF, 0xD0D0D0, 0xFFD600 },
+            new[] { 0x0B0713, 0x07040D, 0x150D22, 0x4B2A78, 0x1D1330, 0xE9FFE2, 0x9C8BB8, 0x6BFF3A } };
 
         public static void LoadPreset(AppSettings s, int i)
         {
             i = Math.Max(0, Math.Min(Presets.Length - 1, i));
             var p = Presets[i];
             Func<int, int> c = v => unchecked((int)0xFF000000) | v;
+            bool wasMecha = s.UiStyle == "mecha";
             s.UiTheme = PresetNames[i];
             s.UiBg = c(p[0]); s.UiSide = c(p[1]); s.UiCard = c(p[2]); s.UiBorder = c(p[3]);
             s.UiInput = c(p[4]); s.UiText = c(p[5]); s.UiDim = c(p[6]); s.UiAccent = c(p[7]);
+            s.UiStyle = PresetNames[i] == MechaName ? "mecha" : "";
+            if (s.UiStyle == "mecha") { s.UiFont = MechaFont; s.UiCardAlpha = 100; }
+            else if (wasMecha && s.UiFont == MechaFont) s.UiFont = "Segoe UI";
+        }
+
+        /// <summary>Chosen from the theme list: also gives the overlay the matching look.</summary>
+        public static void PickPreset(AppSettings s, int i)
+        {
+            bool wasMecha = s.UiStyle == "mecha";
+            LoadPreset(s, i);
+            if (s.UiStyle == "mecha")
+            {
+                s.OvStyle = "mecha";
+                s.OvBgColor = unchecked((int)0xFF120A1E); s.OvTextColor = unchecked((int)0xFFE9FFE2);
+                s.OvFont = MechaFont; s.OvFontText = MechaFont; s.OvFontClock = MechaFont;
+                s.OvBold = true; s.OvOutline = true; s.OvCorner = 8;
+                if (s.OvBgOpacity < 55) s.OvBgOpacity = 70;
+                s.OvAlarmStyle = "hazard";
+            }
+            else if (wasMecha)
+            {
+                s.OvStyle = "";
+                if (s.OvFont == MechaFont) s.OvFont = "Segoe UI";
+                if (s.OvFontText == MechaFont) s.OvFontText = "Segoe UI";
+                if (s.OvFontClock == MechaFont) s.OvFontClock = "Segoe UI";
+                if (s.OvAlarmStyle == "hazard") s.OvAlarmStyle = "flash";
+            }
+        }
+
+        /// <summary>Neon corner brackets used by mecha cards.</summary>
+        public static void MechaCorners(Graphics g, RectangleF r, float c)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float L = Math.Min(S(46), Math.Min(r.Width, r.Height) * 0.4f), w = Math.Max(1.5f, S(2));
+            using (var pen = new Pen(Accent, w))
+            {
+                g.DrawLines(pen, new[] { new PointF(r.X + 1, r.Y + c + L * 0.5f), new PointF(r.X + 1, r.Y + c), new PointF(r.X + c, r.Y + 1), new PointF(r.X + c + L, r.Y + 1) });
+                g.DrawLines(pen, new[] { new PointF(r.Right - 1, r.Bottom - c - L * 0.5f), new PointF(r.Right - 1, r.Bottom - c), new PointF(r.Right - c, r.Bottom - 1), new PointF(r.Right - c - L, r.Bottom - 1) });
+            }
+            using (var b = new SolidBrush(Orange))
+                g.FillRectangle(b, r.Right - c - S(26), r.Y + S(4), S(18), S(3));
+        }
+
+        /// <summary>Rectangle with cut (chamfered) corners.</summary>
+        public static GraphicsPath Chamfer(RectangleF r, float c)
+        {
+            var p = new GraphicsPath();
+            c = Math.Max(0, Math.Min(c, Math.Min(r.Width, r.Height) / 2));
+            if (c < 1) { p.AddRectangle(r); return p; }
+            p.AddPolygon(new[] {
+                new PointF(r.X + c, r.Y), new PointF(r.Right - c, r.Y), new PointF(r.Right, r.Y + c), new PointF(r.Right, r.Bottom - c),
+                new PointF(r.Right - c, r.Bottom), new PointF(r.X + c, r.Bottom), new PointF(r.X, r.Bottom - c), new PointF(r.X, r.Y + c) });
+            return p;
         }
 
         public static void Apply(AppSettings s)
@@ -82,8 +156,15 @@ namespace GlucoPC
             Base = F(9.75f, FontStyle.Regular);
             Small = F(8.5f, FontStyle.Regular);
             Bold = Semi(9.75f);
+            Mecha = s.UiStyle == "mecha";
             Section = Semi(11f);
             Title = Semi(18f);
+            if (Mecha)
+            {
+                Title = Named("Bahnschrift SemiBold Condensed", 24f * FontScale) ?? Semi(20f);
+                Section = Named("Bahnschrift SemiBold Condensed", 12.5f * FontScale) ?? Semi(11f);
+            }
+            bgCache = null;
             BgDim = s.UiBgDim;
             BgMode = s.UiBgMode ?? "cover";
             if (bgPath != s.UiBgImage)
@@ -119,6 +200,16 @@ namespace GlucoPC
         public static void PaintBackground(Graphics g, Rectangle r)
         {
             using (var b = new SolidBrush(Bg)) g.FillRectangle(b, r);
+            if (Mecha && bgImage == null && r.Width > 0 && r.Height > 0)
+            {
+                if (bgCache == null || bgCache.Width < r.Width || bgCache.Height < r.Height)
+                {
+                    if (bgCache != null) bgCache.Dispose();
+                    bgCache = MechaBackground(Math.Max(r.Width, S(1400)), Math.Max(r.Height, S(1000)));
+                }
+                g.DrawImageUnscaledAndClipped(bgCache, new Rectangle(r.X, r.Y, r.Width, r.Height));
+                return;
+            }
             if (bgImage == null || r.Width <= 0 || r.Height <= 0) return;
             g.InterpolationMode = InterpolationMode.HighQualityBilinear;
             if (BgMode == "tile")
@@ -136,8 +227,69 @@ namespace GlucoPC
                 using (var b = new SolidBrush(Color.FromArgb(BgDim * 255 / 100, Bg))) g.FillRectangle(b, r);
         }
 
+        static Bitmap bgCache;
+
+        /// <summary>Mecha page background: hexagon grid, scanlines, warning stripes and system text.</summary>
+        static Bitmap MechaBackground(int w, int h)
+        {
+            var bmp = new Bitmap(w, h, PixelFormat.Format32bppPArgb);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Bg);
+                // soft purple glow from the top-left
+                using (var gp = new GraphicsPath())
+                {
+                    gp.AddEllipse(-w * 0.4f, -h * 0.6f, w * 1.2f, h * 1.3f);
+                    using (var pb = new PathGradientBrush(gp) { CenterColor = Color.FromArgb(70, 120, 50, 190), SurroundColors = new[] { Color.FromArgb(0, Bg) } })
+                        g.FillPath(pb, gp);
+                }
+                // hexagon grid
+                float R = S(26), hw = (float)(Math.Sqrt(3) * R);
+                using (var pen = new Pen(Color.FromArgb(34, Border.R, Border.G, Border.B), 1))
+                using (var hot = new Pen(Color.FromArgb(70, Accent), 1))
+                {
+                    var rnd = new Random(7);
+                    int row = 0;
+                    for (float y = -R; y < h + R; y += R * 1.5f, row++)
+                        for (float x = (row % 2 == 0 ? 0 : hw / 2) - hw; x < w + hw; x += hw)
+                        {
+                            var pts = new PointF[6];
+                            for (int k = 0; k < 6; k++)
+                            {
+                                double a = Math.PI / 180 * (60 * k - 30);
+                                pts[k] = new PointF(x + R * (float)Math.Cos(a), y + R * (float)Math.Sin(a));
+                            }
+                            g.DrawPolygon(rnd.Next(40) == 0 ? hot : pen, pts);
+                        }
+                }
+                // scanlines
+                using (var pen = new Pen(Color.FromArgb(14, 0, 0, 0), 1))
+                    for (int y = 0; y < h; y += 3) g.DrawLine(pen, 0, y, w, y);
+                // warning stripes (bottom-right) and system text
+                float sw = S(14), bandH = S(18), bx = w - S(520), by = h - S(60);
+                using (var clip = new GraphicsPath())
+                {
+                    clip.AddRectangle(new RectangleF(bx, by, S(480), bandH));
+                    g.SetClip(clip);
+                    using (var yb = new SolidBrush(Color.FromArgb(60, Orange)))
+                        for (float x = bx - bandH; x < bx + S(500); x += sw * 2)
+                            g.FillPolygon(yb, new[] { new PointF(x, by + bandH), new PointF(x + sw, by + bandH), new PointF(x + sw + bandH, by), new PointF(x + bandH, by) });
+                    g.ResetClip();
+                }
+                using (var f = Named("Bahnschrift SemiBold Condensed", 22f) ?? new Font("Segoe UI", 18f, FontStyle.Bold))
+                using (var b = new SolidBrush(Color.FromArgb(26, Accent)))
+                    g.DrawString("GLUCOSE MONITORING SYSTEM", f, b, bx, by - f.Height - S(4));
+                using (var f = new Font("Consolas", S(9), GraphicsUnit.Pixel))
+                using (var b = new SolidBrush(Color.FromArgb(48, Orange)))
+                    g.DrawString("SYS.STATUS: NOMINAL   LINK: ACTIVE   CODE 0x" + (Accent.ToArgb() & 0xFFFFFF).ToString("X6"), f, b, bx, by + bandH + S(6));
+            }
+            return bmp;
+        }
+
         public static GraphicsPath Round(RectangleF r, float rad)
         {
+            if (Mecha) return Chamfer(r, Math.Min(rad, Math.Min(r.Width, r.Height) / 2f));
             var p = new GraphicsPath();
             float d = Math.Min(rad * 2, Math.Min(r.Width, r.Height));
             if (d < 1) { p.AddRectangle(r); return p; }
@@ -564,6 +716,7 @@ namespace GlucoPC
                 using (var b = new SolidBrush(Theme.CardFill)) e.Graphics.FillPath(b, p);
                 using (var pen = new Pen(Theme.Border)) e.Graphics.DrawPath(pen, p);
             }
+            if (Theme.Mecha) Theme.MechaCorners(e.Graphics, new RectangleF(0, 0, Width - 1, Height - 1), Theme.S(10));
         }
 
         protected override void OnCellPaint(TableLayoutCellPaintEventArgs e)
@@ -647,7 +800,10 @@ namespace GlucoPC
             Color fg = Theme.Mix(Theme.Dim, Theme.Fg, Math.Max(sel, hv));
             using (var f = Theme.Icon(12f))
                 TextRenderer.DrawText(g, icon, f, new Rectangle(Theme.S(24), 0, Theme.S(24), Height), Theme.Mix(fg, Theme.Accent, sel), TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
-            TextRenderer.DrawText(g, Text, Font, new Rectangle(Theme.S(58) + (int)(Theme.S(3) * hv), 0, Width - Theme.S(60), Height), fg, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
+            TextRenderer.DrawText(g, Theme.Mecha ? Text.ToUpperInvariant() : Text, Font, new Rectangle(Theme.S(58) + (int)(Theme.S(3) * hv), 0, Width - Theme.S(60), Height), fg, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
+            if (Theme.Mecha && sel > 0.01f)
+                using (var b = new SolidBrush(Color.FromArgb((int)(255 * sel), Theme.Orange)))
+                    g.FillRectangle(b, Width - Theme.S(22), Height / 2f - Theme.S(3), Theme.S(6), Theme.S(6));
         }
     }
 
@@ -723,9 +879,11 @@ namespace GlucoPC
             Dock = DockStyle.Fill;
             BackColor = Theme.Bg;
             Padding = new Padding(Theme.S(36), Theme.S(26), Theme.S(36), Theme.S(30));
-            Controls.Add(new Label { Text = title, AutoSize = true, Font = Theme.Title, ForeColor = Theme.Fg, BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(2)) });
+            Controls.Add(new Label { Text = Theme.Mecha ? title.ToUpperInvariant() : title, AutoSize = true, Font = Theme.Title, ForeColor = Theme.Fg, BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(2)) });
+            if (Theme.Mecha) Controls.Add(new MechaRule());
             if (!string.IsNullOrEmpty(subtitle))
-                Controls.Add(new Label { Text = subtitle, AutoSize = true, Font = Theme.Base, ForeColor = Theme.Dim, BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(18)) });
+                Controls.Add(new Label { Text = Theme.Mecha ? "> " + subtitle : subtitle, AutoSize = true, Font = Theme.Mecha ? new Font("Consolas", 9.5f * Theme.FontScale) : Theme.Base,
+                    ForeColor = Theme.Mecha ? Theme.Accent : Theme.Dim, BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Theme.S(18)) });
         }
 
         protected override void OnPaintBackground(PaintEventArgs e)
@@ -733,13 +891,14 @@ namespace GlucoPC
             Theme.PaintBackground(e.Graphics, ClientRectangle);
         }
 
-        protected override void OnScroll(ScrollEventArgs se) { base.OnScroll(se); if (Theme.BgImage != null) Invalidate(true); }
-        protected override void OnMouseWheel(MouseEventArgs e) { base.OnMouseWheel(e); if (Theme.BgImage != null) Invalidate(true); }
+        protected override void OnScroll(ScrollEventArgs se) { base.OnScroll(se); if (Theme.BgImage != null || Theme.Mecha) Invalidate(true); }
+        protected override void OnMouseWheel(MouseEventArgs e) { base.OnMouseWheel(e); if (Theme.BgImage != null || Theme.Mecha) Invalidate(true); }
 
         public Card Section(string title)
         {
             if (title != null)
-                Controls.Add(new Label { Text = title, AutoSize = true, Font = Theme.Section, ForeColor = Theme.Fg, BackColor = Color.Transparent, Margin = new Padding(Theme.S(2), Theme.S(4), 0, Theme.S(8)) });
+                Controls.Add(new Label { Text = Theme.Mecha ? "▌ " + title.ToUpperInvariant() : title, AutoSize = true, Font = Theme.Section,
+                    ForeColor = Theme.Mecha ? Theme.Orange : Theme.Fg, BackColor = Color.Transparent, Margin = new Padding(Theme.S(2), Theme.S(4), 0, Theme.S(8)) });
             var c = new Card();
             Controls.Add(c);
             Fit();
@@ -770,6 +929,137 @@ namespace GlucoPC
         }
     }
 
+    /// <summary>Mecha start-up sequence: hexagon, system lines typing in, progress bar, then it fades away.</summary>
+    class MechaBoot : Control
+    {
+        readonly Timer timer = new Timer { Interval = 30 };
+        readonly DateTime start = DateTime.Now;
+        const double Total = 2.1;
+        static readonly string[] Lines = {
+            "GLUCOPC SYSTEM BOOT ........ OK",
+            "NEURAL LINK ................ OK",
+            "SENSOR FEED ................ OK",
+            "OVERLAY MODULE ............. OK",
+            "ALARM SUBSYSTEM ............ ARMED" };
+
+        public MechaBoot()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+            Dock = DockStyle.Fill;
+            timer.Tick += delegate
+            {
+                if ((DateTime.Now - start).TotalSeconds > Total) { timer.Stop(); var p = Parent; if (p != null) p.Controls.Remove(this); Dispose(); return; }
+                Invalidate();
+            };
+            timer.Start();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            double t = (DateTime.Now - start).TotalSeconds;
+            float fade = t > Total - 0.35 ? (float)Math.Max(0, (Total - t) / 0.35) : 1f;
+            using (var b = new SolidBrush(Color.FromArgb((int)(255 * fade), 6, 3, 10))) g.FillRectangle(b, ClientRectangle);
+            if (fade <= 0.01f) return;
+            Func<float, int> A = a => (int)(Math.Max(0, Math.Min(1, a)) * fade * 255);
+            float cx = Width / 2f, cy = Height * 0.36f;
+
+            // rotating hexagon rings
+            for (int ring = 0; ring < 3; ring++)
+            {
+                float R = Theme.S(46 + ring * 22);
+                double rot = t * (ring % 2 == 0 ? 60 : -40) + ring * 20;
+                var pts = new PointF[6];
+                for (int k = 0; k < 6; k++)
+                {
+                    double a = Math.PI / 180 * (60 * k + rot);
+                    pts[k] = new PointF(cx + R * (float)Math.Cos(a), cy + R * (float)Math.Sin(a));
+                }
+                float grow = (float)Math.Min(1, t * 2.2 - ring * 0.25);
+                using (var pen = new Pen(Color.FromArgb(A(grow), ring == 1 ? Theme.Orange : Theme.Accent), Theme.S(ring == 0 ? 3 : 1.5f)))
+                    g.DrawPolygon(pen, pts);
+            }
+            using (var f = Theme.Named("Bahnschrift SemiBold Condensed", 30f) ?? new Font("Segoe UI", 24f, FontStyle.Bold))
+            using (var b = new SolidBrush(Color.FromArgb(A((float)(t * 2 - 0.3)), Theme.Fg)))
+            {
+                var sz = g.MeasureString("GLUCOPC", f);
+                g.DrawString("GLUCOPC", f, b, cx - sz.Width / 2, cy + Theme.S(98));
+            }
+            // logo in the middle of the rings
+            float lg = Theme.S(52);
+            var cm = new ColorMatrix { Matrix33 = Math.Max(0, Math.Min(1, (float)(t * 2 - 0.2))) * fade };
+            using (var ia = new ImageAttributes())
+            {
+                ia.SetColorMatrix(cm);
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.DrawImage(Draw.Logo, new Rectangle((int)(cx - lg / 2), (int)(cy - lg / 2), (int)lg, (int)lg), 0, 0, Draw.Logo.Width, Draw.Logo.Height, GraphicsUnit.Pixel, ia);
+            }
+
+            // system lines typing in
+            using (var f = new Font("Consolas", Theme.S(12), GraphicsUnit.Pixel))
+            {
+                float lx = cx - Theme.S(170), ly = cy + Theme.S(160);
+                for (int i = 0; i < Lines.Length; i++)
+                {
+                    double lt = t - 0.35 - i * 0.18;
+                    if (lt <= 0) break;
+                    string s = Lines[i].Substring(0, Math.Min(Lines[i].Length, (int)(lt * 90)));
+                    bool done = s.Length == Lines[i].Length;
+                    using (var b = new SolidBrush(Color.FromArgb(A(1), done && i == Lines.Length - 1 ? Theme.Orange : Theme.Accent)))
+                        g.DrawString(s, f, b, lx, ly + i * Theme.S(18));
+                }
+                // progress bar
+                float p = (float)Math.Min(1, t / (Total - 0.45));
+                float bx = lx, by = ly + Lines.Length * Theme.S(18) + Theme.S(14), bw = Theme.S(340), bh = Theme.S(10);
+                using (var pen = new Pen(Color.FromArgb(A(1), Theme.Accent))) g.DrawRectangle(pen, bx, by, bw, bh);
+                using (var b = new SolidBrush(Color.FromArgb(A(1), Theme.Accent))) g.FillRectangle(b, bx + 2, by + 2, (bw - 4) * p, bh - 4);
+                using (var b = new SolidBrush(Color.FromArgb(A(1), Theme.Orange)))
+                    g.DrawString(((int)(p * 100)).ToString("000") + "%  SYNC", f, b, bx + bw + Theme.S(10), by - Theme.S(4));
+            }
+            // scanlines
+            using (var pen = new Pen(Color.FromArgb(A(0.12f), 0, 0, 0)))
+                for (int y = 0; y < Height; y += 3) g.DrawLine(pen, 0, y, Width, y);
+        }
+
+        protected override void Dispose(bool disposing) { if (disposing) timer.Dispose(); base.Dispose(disposing); }
+    }
+
+    /// <summary>Mecha title underline: scale ticks with a light that sweeps across.</summary>
+    class MechaRule : Control
+    {
+        readonly Timer timer = new Timer { Interval = 40 };
+        readonly DateTime start = DateTime.Now;
+        public MechaRule()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            Height = Theme.S(14);
+            Margin = new Padding(0, Theme.S(2), 0, Theme.S(8));
+            timer.Tick += delegate { if (Visible && Anim.Enabled) Invalidate(); };
+            timer.Start();
+        }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            float y = Height / 2f, w = Width;
+            using (var b = new SolidBrush(Theme.Orange)) g.FillRectangle(b, 0, y - Theme.S(3), Theme.S(36), Theme.S(6));
+            using (var pen = new Pen(Color.FromArgb(150, Theme.Accent), 1)) g.DrawLine(pen, Theme.S(42), y, w, y);
+            using (var pen = new Pen(Color.FromArgb(110, Theme.Accent), 1))
+                for (float x = Theme.S(42); x < w; x += Theme.S(24)) g.DrawLine(pen, x, y - Theme.S(3), x, y + Theme.S(3));
+            // sweeping light
+            double t = (DateTime.Now - start).TotalSeconds;
+            float sx = Theme.S(42) + (float)((t * 0.45) % 1.0) * (w - Theme.S(42));
+            var band = new RectangleF(sx - Theme.S(70), y - Theme.S(2), Theme.S(140), Theme.S(4));
+            using (var lb = new LinearGradientBrush(band, Color.Transparent, Color.Transparent, 0f))
+            {
+                lb.InterpolationColors = new ColorBlend(3) { Colors = new[] { Color.FromArgb(0, Theme.Accent), Color.FromArgb(255, Theme.Mix(Theme.Accent, Color.White, 0.5f)), Color.FromArgb(0, Theme.Accent) }, Positions = new[] { 0f, 0.5f, 1f } };
+                g.FillRectangle(lb, band);
+            }
+        }
+        protected override void Dispose(bool disposing) { if (disposing) timer.Dispose(); base.Dispose(disposing); }
+    }
+
     /// <summary>Cross-fade + slide used when switching pages.</summary>
     class Transition : Control
     {
@@ -786,6 +1076,29 @@ namespace GlucoPC
         {
             var g = e.Graphics;
             if (from != null) g.DrawImageUnscaled(from, 0, 0); else Theme.PaintBackground(g, ClientRectangle);
+            if (Theme.Mecha)
+            {
+                // scanner wipe: the new page appears behind a neon line, with interference slices
+                int H = to.Height, y = (int)(p * (H + Theme.S(40)));
+                int cut = Math.Min(H, y);
+                if (cut > 0) g.DrawImage(to, new Rectangle(0, 0, to.Width, cut), new Rectangle(0, 0, to.Width, cut), GraphicsUnit.Pixel);
+                var rnd = new Random((int)(p * 1000));
+                for (int i = 0; i < 5 && p < 0.97f; i++)
+                {
+                    int sy = Math.Max(0, Math.Min(H - 1, y - rnd.Next(Theme.S(90)))), sh = Math.Max(1, Math.Min(H - sy, Theme.S(2) + rnd.Next(Theme.S(10))));
+                    int dx = rnd.Next(-Theme.S(18), Theme.S(18));
+                    g.DrawImage(to, new Rectangle(dx, sy, to.Width, sh), new Rectangle(0, sy, to.Width, sh), GraphicsUnit.Pixel);
+                }
+                if (p < 0.99f)
+                {
+                    var band = new Rectangle(0, y - Theme.S(30), Width, Theme.S(30));
+                    using (var lb = new LinearGradientBrush(new Rectangle(0, band.Y - 1, Width, band.Height + 2), Color.FromArgb(0, Theme.Accent), Color.FromArgb(90, Theme.Accent), 90f))
+                        g.FillRectangle(lb, band);
+                    using (var pen = new Pen(Theme.Mix(Theme.Accent, Color.White, 0.4f), Math.Max(2, Theme.S(2)))) g.DrawLine(pen, 0, y, Width, y);
+                    using (var b = new SolidBrush(Theme.Orange)) g.FillRectangle(b, Width - Theme.S(80), y - Theme.S(4), Theme.S(60), Theme.S(8));
+                }
+                return;
+            }
             var cm = new ColorMatrix { Matrix33 = p };
             using (var ia = new ImageAttributes())
             {
@@ -833,6 +1146,18 @@ namespace GlucoPC
                 using (var b = new SolidBrush(card)) g.FillPath(b, cp);
                 using (var b = new SolidBrush(fg)) g.FillRectangle(b, r.X + r.Width * 0.4f, r.Y + Theme.S(18), r.Width * 0.3f, Theme.S(6));
                 using (var b = new SolidBrush(accent)) g.FillEllipse(b, r.X + r.Width * 0.4f, r.Y + Theme.S(34), Theme.S(18), Theme.S(10));
+                if (name == Theme.MechaName)
+                {
+                    // warning stripes and a hexagon in the preview
+                    float sy = r.Bottom - Theme.S(9), sw = Theme.S(5);
+                    using (var b = new SolidBrush(Theme.Orange))
+                        for (float x = r.X; x < r.Right; x += sw * 2)
+                            g.FillPolygon(b, new[] { new PointF(x, sy + Theme.S(5)), new PointF(x + sw, sy + Theme.S(5)), new PointF(x + sw + Theme.S(5), sy), new PointF(x + Theme.S(5), sy) });
+                    var hx = new PointF[6];
+                    float hcx = r.Right - Theme.S(20), hcy = r.Y + Theme.S(42), hr = Theme.S(9);
+                    for (int k = 0; k < 6; k++) { double a = Math.PI / 3 * k; hx[k] = new PointF(hcx + hr * (float)Math.Cos(a), hcy + hr * (float)Math.Sin(a)); }
+                    using (var pen = new Pen(accent, Theme.S(1.5f))) g.DrawPolygon(pen, hx);
+                }
                 g.ResetClip();
                 using (var pen = new Pen(current ? Theme.Accent : Theme.Mix(Theme.Border, Theme.Fg, hv * 0.6f), current ? Theme.S(2) : 1)) g.DrawPath(pen, p);
             }

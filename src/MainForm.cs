@@ -75,6 +75,18 @@ namespace GlucoPC
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 e.Graphics.DrawImage(Draw.Logo, new Rectangle(Theme.S(18), Theme.S(19), Theme.S(40), Theme.S(40)));
+                if (Theme.Mecha)
+                {
+                    using (var f = Theme.Named("Bahnschrift SemiBold Condensed", 17f) ?? Theme.Semi(15f))
+                        TextRenderer.DrawText(e.Graphics, "GLUCOPC", f, new Point(Theme.S(62), Theme.S(14)), Theme.Fg);
+                    using (var f = new Font("Consolas", 7.5f))
+                        TextRenderer.DrawText(e.Graphics, "MONITOR SYSTEM // ONLINE", f, new Point(Theme.S(64), Theme.S(44)), Theme.Accent);
+                    float y = Theme.S(60), x0 = Theme.S(64), sw = Theme.S(6);
+                    using (var b = new SolidBrush(Theme.Orange))
+                        for (float x = x0; x < x0 + Theme.S(130); x += sw * 2)
+                            e.Graphics.FillPolygon(b, new[] { new PointF(x, y + Theme.S(5)), new PointF(x + sw, y + Theme.S(5)), new PointF(x + sw + Theme.S(5), y), new PointF(x + Theme.S(5), y) });
+                }
+                else
                 using (var f = Theme.Semi(15f))
                     TextRenderer.DrawText(e.Graphics, "GlucoPC", f, new Point(Theme.S(62), Theme.S(22)), Theme.Fg);
             };
@@ -154,6 +166,7 @@ namespace GlucoPC
             started = true;
             if (S.OvEnabled) { overlay.Show(); overlay.Render(); }
             tick.Start();
+            UpdateMechaTimer();
             Engine.Start();
             UpdateAll();
             var pa = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("/pagina:"));
@@ -243,7 +256,7 @@ namespace GlucoPC
                     content.Controls.Add(tr);
                     tr.BringToFront();
                     tr.Progress = 0;
-                    Anim.Run("page", 280, x => tr.Progress = (float)x, () =>
+                    Anim.Run("page", Theme.Mecha ? 460 : 280, x => tr.Progress = (float)x, () =>
                     {
                         if (curTr == tr) curTr = null;
                         content.Controls.Remove(tr);
@@ -307,6 +320,27 @@ namespace GlucoPC
             Theme.DarkTitle(this);
             side.Invalidate(true);
             RebuildPages(true);
+            UpdateMechaTimer();
+            overlay.Render();
+            if (Theme.Mecha && !wasMecha) PlayBoot();
+            wasMecha = Theme.Mecha;
+        }
+
+        bool wasMecha = Theme.Mecha;
+
+        /// <summary>Mecha start-up sequence over the whole window.</summary>
+        void PlayBoot()
+        {
+            if (!Theme.Mecha || !Anim.Enabled || !Visible) return;
+            var boot = new MechaBoot();
+            Controls.Add(boot);
+            boot.BringToFront();
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            PlayBoot();
         }
 
         /// <summary>Repaint only (e.g. card transparency or background dim while dragging).</summary>
@@ -380,6 +414,7 @@ namespace GlucoPC
 
         public void ResetOverlayPosition() { overlay.ResetPosition(); }
         public void TestOverlayFx(string which) { if (!S.OvEnabled) { S.OvEnabled = true; SettingsChanged(false); } overlay.TestFx(which); }
+        public void TestOverlayAlarm(string style) { if (!S.OvEnabled) { S.OvEnabled = true; SettingsChanged(false); } overlay.TestAlarmStyle(string.IsNullOrEmpty(style) ? "flash" : style); }
 
         /// <summary>Called whenever a setting changed (live preview); always saved immediately.</summary>
         public void SettingsChanged(bool sourceChanged)
@@ -486,7 +521,7 @@ namespace GlucoPC
         Control Dashboard()
         {
             var p = new Page(I18n.T("Panel"), null);
-            hero = new DBPanel { Height = Theme.S(196), BackColor = Color.Transparent, Margin = new Padding(0, Theme.S(8), 0, Theme.S(20)) };
+            hero = new DBPanel { Height = Theme.S(Theme.Mecha ? 236 : 196), BackColor = Color.Transparent, Margin = new Padding(0, Theme.S(8), 0, Theme.S(20)) };
             hero.Paint += PaintHero;
             p.Controls.Add(hero);
 
@@ -518,6 +553,53 @@ namespace GlucoPC
                 using (var b = new SolidBrush(Theme.CardFill)) g.FillPath(b, p);
                 using (var pen = new Pen(Theme.Border)) g.DrawPath(pen, p);
             }
+            if (Theme.Mecha) Theme.MechaCorners(g, new RectangleF(0, 0, c.Width - 1, c.Height - 1), Theme.S(12));
+        }
+
+        /// <summary>Mecha: moving warning stripes with a message at the bottom of the big value card.</summary>
+        void MechaAlert(Graphics g, string msg, Color col)
+        {
+            float bh = Theme.S(26), by = hero.Height - bh - Theme.S(14), bx = Theme.S(14), bw = hero.Width - Theme.S(28);
+            double t = (DateTime.Now - mechaStart).TotalSeconds;
+            using (var clip = Theme.Chamfer(new RectangleF(bx, by, bw, bh), Theme.S(8)))
+            {
+                g.SetClip(clip);
+                using (var b = new SolidBrush(Color.FromArgb(200, 15, 10, 4))) g.FillPath(b, clip);
+                float sw = Theme.S(16), off = (float)(t * Theme.S(40) % (sw * 2));
+                using (var yb = new SolidBrush(Color.FromArgb(230, col)))
+                    for (float x = bx - bh - sw * 2 + off; x < bx + bw + bh; x += sw * 2)
+                        g.FillPolygon(yb, new[] { new PointF(x, by + bh), new PointF(x + sw, by + bh), new PointF(x + sw + bh, by), new PointF(x + bh, by) });
+                g.ResetClip();
+            }
+            bool on = ((int)(t * 2.5)) % 2 == 0;
+            using (var f = Theme.Named("Bahnschrift SemiBold Condensed", 12.5f) ?? new Font("Segoe UI", 10f, FontStyle.Bold))
+            {
+                var sz = g.MeasureString(msg, f);
+                float tx = bx + (bw - sz.Width) / 2;
+                using (var b = new SolidBrush(Color.FromArgb(235, 12, 8, 2))) g.FillRectangle(b, tx - Theme.S(12), by + Theme.S(2), sz.Width + Theme.S(24), bh - Theme.S(4));
+                using (var b = new SolidBrush(on ? col : Color.FromArgb(150, col))) g.DrawString(msg, f, b, tx, by + (bh - sz.Height) / 2);
+            }
+        }
+
+        readonly DateTime mechaStart = DateTime.Now;
+        System.Windows.Forms.Timer mechaTimer;
+        bool heroAlert;
+
+        /// <summary>Fast repaint for the mecha animations (side signal, warning band); off in other themes.</summary>
+        void UpdateMechaTimer()
+        {
+            bool need = Theme.Mecha && Anim.Enabled;
+            if (need && mechaTimer == null)
+            {
+                mechaTimer = new System.Windows.Forms.Timer { Interval = 50 };
+                mechaTimer.Tick += delegate
+                {
+                    if (!Visible || WindowState == FormWindowState.Minimized) return;
+                    sideStatus.Invalidate(new Rectangle(0, Theme.S(60), sideStatus.Width, Theme.S(30)));
+                    if (heroAlert && hero != null && !hero.IsDisposed && current == 0) hero.Invalidate(new Rectangle(0, hero.Height - Theme.S(46), hero.Width, Theme.S(46)));
+                };
+            }
+            if (mechaTimer != null) mechaTimer.Enabled = need;
         }
 
         static void Txt(Graphics g, string s, Font f, Color c, float x, float y)
@@ -579,6 +661,13 @@ namespace GlucoPC
             if (Engine.LastError != "") L(I18n.T("Estado"), Engine.LastError, Theme.Danger);
             else L(I18n.T("Estado"), Engine.LastPoll > 0 ? I18n.T("Conectado · última consulta {0}", Gl.T(Gl.Local(Engine.LastPoll), true)) : I18n.T("Conectando..."), Theme.Ok);
             if (Alarms.SnoozeUntil > now) L(I18n.T("Alarmas"), I18n.T("Pospuestas hasta las {0}", Gl.T(Alarms.SnoozeUntil)), Theme.Warn);
+
+            heroAlert = false;
+            if (Theme.Mecha && r != null && !old)
+            {
+                if (r.Mgdl <= S.Alarm(AlarmTypes.Low).Threshold) { heroAlert = true; MechaAlert(g, I18n.T("ALERTA: GLUCOSA BAJA"), Color.FromArgb(255, 70, 60)); }
+                else if (r.Mgdl >= S.Alarm(AlarmTypes.High).Threshold) { heroAlert = true; MechaAlert(g, I18n.T("ALERTA: GLUCOSA ALTA"), Theme.Orange); }
+            }
         }
 
         void PaintChartCard(object sender, PaintEventArgs e)
@@ -678,6 +767,24 @@ namespace GlucoPC
                 Txt(g, r == null ? "---" : Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.ArrowChar(r.Rate), f, vc, x + Theme.S(14), Theme.S(12));
             string sub = r == null ? (Engine.LastError != "" ? I18n.T("Sin conexión") : I18n.T("Esperando datos")) : Gl.FmtDelta(r.Delta, S.UseMmol) + "  ·  " + I18n.T("hace {0}", Gl.Ago(r.Time, now));
             Txt(g, sub, Theme.Small, Engine.LastError != "" ? Theme.Danger : Theme.Dim, x + Theme.S(16), Theme.S(56));
+            if (Theme.Mecha)
+            {
+                // live signal trace along the bottom of the status card
+                double t = (DateTime.Now - mechaStart).TotalSeconds;
+                float x0 = x + Theme.S(120), x1 = sideStatus.Width - Theme.S(30), cy = Theme.S(66), amp = Theme.S(7);
+                var pts = new List<PointF>();
+                for (float px = x0; px <= x1; px += 2)
+                {
+                    double u = ((px - x0) / Theme.S(60) - t * 1.4) % 1.0;
+                    if (u < 0) u += 1;
+                    double v = u > 0.42 && u < 0.47 ? -1 : u > 0.47 && u < 0.53 ? 1.4 : u > 0.53 && u < 0.57 ? -0.5 : Math.Sin(u * 12) * 0.08;
+                    pts.Add(new PointF(px, cy - (float)(v * amp)));
+                }
+                if (pts.Count > 1)
+                    using (var pen = new Pen(Engine.LastError != "" ? Theme.Danger : Theme.Accent, Math.Max(1.2f, Theme.S(1.4f)))) g.DrawLines(pen, pts.ToArray());
+                bool blink = ((int)(t * 2)) % 2 == 0;
+                using (var b = new SolidBrush(Color.FromArgb(blink ? 255 : 70, Theme.Orange))) g.FillRectangle(b, x1 + Theme.S(4), cy - Theme.S(3), Theme.S(6), Theme.S(6));
+            }
         }
 
         // ------------------------------------------------------------------ alarms

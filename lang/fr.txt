@@ -350,7 +350,7 @@
 376|Dossier des données et journaux
 377|Ouvrir le dossier
 378|Supprimer tout l'historique de glycémie enregistré sur ce PC ?
-379|GlucoPC 2.2 — version Windows inspirée de GlucoDataHandler (pachi81).
+379|GlucoPC 2.3 — version Windows inspirée de GlucoDataHandler (pachi81).
 380|Ce n'est pas un dispositif médical : ne prenez pas de décisions de traitement uniquement avec ces données.
 381|Paramètres GlucoPC
 382|Paramètres importés. GlucoPC va redémarrer.
@@ -389,3 +389,21 @@
 415|Animation seulement (sans son)
 416|Type d'alerte
 417|Actuellement : animation seule (mode notification général).
+418|Néon Mecha
+419|Sirène (rouge et bleu)
+420|Bandes de danger
+421|Scanner
+422|Battement rouge
+423|Séisme
+424|Arc-en-ciel
+425|Bordure néon
+426|Interférence
+427|Clignotement
+428|Animation d'alarme
+429|Comment l'overlay s'anime pendant qu'une alarme sonne ou s'affiche.
+430|Tester l'animation d'alarme
+431|Style du cadre
+432|Arrondi
+433|Mecha (coins coupés et néon)
+434|ALERTE : GLYCÉMIE BASSE
+435|ALERTE : GLYCÉMIE HAUTE

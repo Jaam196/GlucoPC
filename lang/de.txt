@@ -350,7 +350,7 @@
 376|Daten- und Protokollordner
 377|Ordner öffnen
 378|Den gesamten auf diesem PC gespeicherten Glukoseverlauf löschen?
-379|GlucoPC 2.2 — Windows-Version, inspiriert von GlucoDataHandler (pachi81).
+379|GlucoPC 2.3 — Windows-Version, inspiriert von GlucoDataHandler (pachi81).
 380|Kein Medizinprodukt: triff keine Behandlungsentscheidungen nur auf Grundlage dieser Daten.
 381|GlucoPC-Einstellungen
 382|Einstellungen importiert. GlucoPC startet neu.
@@ -389,3 +389,21 @@
 415|Nur Animation (ohne Ton)
 416|Alarmart
 417|Jetzt: nur Animation (allgemeiner Benachrichtigungsmodus).
+418|Neon-Mecha
+419|Sirene (rot und blau)
+420|Warnstreifen
+421|Scanner
+422|Roter Herzschlag
+423|Erdbeben
+424|Regenbogen
+425|Neonrand
+426|Störung
+427|Blinken
+428|Alarmanimation
+429|Wie sich das Overlay bewegt, während ein Alarm ertönt oder angezeigt wird.
+430|Alarmanimation testen
+431|Rahmenstil
+432|Abgerundet
+433|Mecha (abgeschnittene Ecken und Neon)
+434|ALARM: GLUKOSE NIEDRIG
+435|ALARM: GLUKOSE HOCH

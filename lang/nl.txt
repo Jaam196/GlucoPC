@@ -350,7 +350,7 @@
 376|Map voor gegevens en logboeken
 377|Map openen
 378|Alle op deze pc opgeslagen glucosegeschiedenis wissen?
-379|GlucoPC 2.2 — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
+379|GlucoPC 2.3 — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
 380|Geen medisch hulpmiddel: neem geen behandelbeslissingen alleen op basis van deze gegevens.
 381|GlucoPC-instellingen
 382|Instellingen geïmporteerd. GlucoPC wordt opnieuw gestart.
@@ -389,3 +389,21 @@
 415|Alleen animatie (zonder geluid)
 416|Meldingstype
 417|Nu: alleen animatie (algemene meldingsmodus).
+418|Neon Mecha
+419|Sirene (rood en blauw)
+420|Gevarenstrepen
+421|Scanner
+422|Rode hartslag
+423|Aardbeving
+424|Regenboog
+425|Neonrand
+426|Storing
+427|Knipperen
+428|Alarmanimatie
+429|Hoe de overlay beweegt terwijl een alarm klinkt of wordt getoond.
+430|Alarmanimatie testen
+431|Kaderstijl
+432|Afgerond
+433|Mecha (afgeschuinde hoeken en neon)
+434|ALARM: GLUCOSE LAAG
+435|ALARM: GLUCOSE HOOG

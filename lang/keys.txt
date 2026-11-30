@@ -364,7 +364,7 @@
 376|Carpeta de datos y registros
 377|Abrir carpeta
 378|¿Borrar todo el historial de glucosa guardado en este PC?
-379|GlucoPC 2.2 — versión para Windows inspirada en GlucoDataHandler (pachi81).
+379|GlucoPC 2.3 — versión para Windows inspirada en GlucoDataHandler (pachi81).
 380|No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos.
 381|Configuración GlucoPC
 382|Configuración importada. GlucoPC se reiniciará.
@@ -403,3 +403,21 @@
 415|Solo animación (sin sonido)
 416|Tipo de aviso
 417|Ahora: solo animación (por el modo notificación general).
+418|Neón Mecha
+419|Sirena (rojo y azul)
+420|Franjas de peligro
+421|Escáner
+422|Latido rojo
+423|Terremoto
+424|Arcoíris
+425|Borde de neón
+426|Interferencia
+427|Parpadeo
+428|Animación de alarma
+429|Cómo se anima el overlay mientras suena o se muestra una alarma.
+430|Probar animación de alarma
+431|Estilo del marco
+432|Redondeado
+433|Mecha (esquinas cortadas y neón)
+434|ALERTA: GLUCOSA BAJA
+435|ALERTA: GLUCOSA ALTA
