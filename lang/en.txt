@@ -352,7 +352,7 @@
 376|Data and log folder
 377|Open folder
 378|Delete all glucose history stored on this PC?
-379|GlucoPC 2.0 — Windows version inspired by GlucoDataHandler (pachi81).
+379|GlucoPC 2.1 — Windows version inspired by GlucoDataHandler (pachi81).
 380|Not a medical device: do not make treatment decisions based only on this data.
 381|GlucoPC settings
 382|Settings imported. GlucoPC will restart.
@@ -379,3 +379,8 @@
 403|High level: equal to or higher than
 404|Test high glucose animation
 405|Intensity
+406|Notification mode (no sound)
+407|Alarms are only visual: the overlay flashes and the number animates. No sound or popups.
+408|What animates
+409|Only the glucose number
+410|The whole overlay

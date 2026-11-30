@@ -350,7 +350,7 @@
 376|Folder danych i dzienników
 377|Otwórz folder
 378|Usunąć całą historię glukozy zapisaną na tym komputerze?
-379|GlucoPC 2.0 — wersja dla Windows inspirowana GlucoDataHandler (pachi81).
+379|GlucoPC 2.1 — wersja dla Windows inspirowana GlucoDataHandler (pachi81).
 380|To nie jest wyrób medyczny: nie podejmuj decyzji o leczeniu wyłącznie na podstawie tych danych.
 381|Ustawienia GlucoPC
 382|Ustawienia zaimportowane. GlucoPC uruchomi się ponownie.
@@ -377,3 +377,8 @@
 403|Wysoki poziom: równy lub wyższy niż
 404|Testuj animację wysokiej glukozy
 405|Intensywność
+406|Tryb powiadomień (bez dźwięku)
+407|Alarmy są tylko wizualne: nakładka miga, a liczba się porusza. Bez dźwięku i okien.
+408|Co się animuje
+409|Tylko wartość glukozy
+410|Cała nakładka

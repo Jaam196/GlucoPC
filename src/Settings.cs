@@ -142,6 +142,10 @@ namespace GlucoPC
         public int OvFxHighColor { get; set; }
         public int OvFxIntensity { get; set; }
         public int OvFxSpeed { get; set; }
+        /// <summary>"number" = only the glucose number moves; "all" = the whole overlay.</summary>
+        public string OvFxTarget { get; set; }
+        /// <summary>Notification mode: alarms are only visual (no sound, no popup, no balloon).</summary>
+        public bool AlarmSilent { get; set; }
 
         // ---- alarms ----
         public bool AlarmsEnabled { get; set; }
@@ -207,7 +211,7 @@ namespace GlucoPC
             UiLanguage = "";
             OvFxLowEnabled = true; OvFxLowLevel = 70; OvFxLow1 = "pulse"; OvFxLow2 = "glow"; OvFxLowColor = unchecked((int)0xFFFF3B30);
             OvFxHighEnabled = true; OvFxHighLevel = 250; OvFxHigh1 = "heart"; OvFxHigh2 = "tint"; OvFxHighColor = unchecked((int)0xFFFF9500);
-            OvFxIntensity = 60; OvFxSpeed = 100;
+            OvFxIntensity = 60; OvFxSpeed = 100; OvFxTarget = "number";
             Theme.LoadPreset(this, 0); UiCardAlpha = 100; UiFont = "Segoe UI"; UiFontScale = 100; UiBgImage = ""; UiBgDim = 55; UiBgMode = "cover";
             UiAnimations = true; UiAnimSpeed = 100; UiValueAnim = true; OvBgImage = "";
             StartWithWindows = true; StartMinimized = false; TrayValueIcon = true; Hotkeys = true;

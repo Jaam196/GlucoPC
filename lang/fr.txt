@@ -350,7 +350,7 @@
 376|Dossier des données et journaux
 377|Ouvrir le dossier
 378|Supprimer tout l'historique de glycémie enregistré sur ce PC ?
-379|GlucoPC 2.0 — version Windows inspirée de GlucoDataHandler (pachi81).
+379|GlucoPC 2.1 — version Windows inspirée de GlucoDataHandler (pachi81).
 380|Ce n'est pas un dispositif médical : ne prenez pas de décisions de traitement uniquement avec ces données.
 381|Paramètres GlucoPC
 382|Paramètres importés. GlucoPC va redémarrer.
@@ -377,3 +377,8 @@
 403|Niveau haut : supérieur ou égal à
 404|Tester l'animation de glycémie haute
 405|Intensité
+406|Mode notification (sans son)
+407|Les alarmes sont seulement visuelles : l'overlay clignote et le nombre s'anime. Sans son ni fenêtres.
+408|Ce qui s'anime
+409|Seulement le chiffre de glycémie
+410|Tout l'overlay

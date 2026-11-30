@@ -350,7 +350,7 @@
 376|Map voor gegevens en logboeken
 377|Map openen
 378|Alle op deze pc opgeslagen glucosegeschiedenis wissen?
-379|GlucoPC 2.0 — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
+379|GlucoPC 2.1 — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
 380|Geen medisch hulpmiddel: neem geen behandelbeslissingen alleen op basis van deze gegevens.
 381|GlucoPC-instellingen
 382|Instellingen geïmporteerd. GlucoPC wordt opnieuw gestart.
@@ -377,3 +377,8 @@
 403|Hoge grens: gelijk aan of hoger dan
 404|Animatie bij hoge glucose testen
 405|Intensiteit
+406|Meldingsmodus (zonder geluid)
+407|Alarmen zijn alleen zichtbaar: de overlay knippert en het getal beweegt. Geen geluid of vensters.
+408|Wat beweegt
+409|Alleen het glucosegetal
+410|De hele overlay

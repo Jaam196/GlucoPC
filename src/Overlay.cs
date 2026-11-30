@@ -105,6 +105,7 @@ namespace GlucoPC
         readonly System.Windows.Forms.Timer fxTimer = new System.Windows.Forms.Timer { Interval = 33 };
         DateTime fxStart;
         int fxMargin;
+        ToolStripMenuItem silentItem;
         bool dragging;
         string testFx;
         DateTime testUntil;
@@ -140,37 +141,56 @@ namespace GlucoPC
             return (a1 ?? "none") != "none" || (a2 ?? "none") != "none";
         }
 
+        /// <summary>Current animation state; offsets are in units of <paramref name="M"/>.</summary>
+        class FxState { public float Scale = 1, Dx, Dy, Rot, Alpha = 1, Glow, Tint; public Color Col; }
+
+        FxState CalcFx(string a1, string a2, Color col, float M, float scaleBoost)
+        {
+            var s = new FxState { Col = col };
+            double t = (DateTime.Now - fxStart).TotalSeconds * Math.Max(0.2, S.OvFxSpeed / 100.0);
+            float k = Math.Max(0.1f, S.OvFxIntensity / 100f);
+            const double TAU = Math.PI * 2;
+            foreach (var fx in new[] { a1, a2 })
+            {
+                switch (fx)
+                {
+                    case "pulse": s.Scale *= 1 + 0.09f * scaleBoost * k * (float)(0.5 + 0.5 * Math.Sin(TAU * t / 0.9)); break;
+                    case "heart":
+                        {
+                            double p = (t % 1.1) / 1.1, v = 0;
+                            if (p < 0.12) v = Math.Sin(p / 0.12 * Math.PI);
+                            else if (p > 0.2 && p < 0.32) v = 0.7 * Math.Sin((p - 0.2) / 0.12 * Math.PI);
+                            s.Scale *= 1 + 0.12f * scaleBoost * k * (float)v;
+                            break;
+                        }
+                    case "shake": s.Dx += M * 0.45f * k * (float)Math.Sin(TAU * t * 9); s.Dy += M * 0.12f * k * (float)Math.Sin(TAU * t * 13); break;
+                    case "bounce": s.Dy -= M * 0.75f * k * (float)Math.Abs(Math.Sin(Math.PI * t / 0.55)); break;
+                    case "swing": s.Rot += 8f * scaleBoost * k * (float)Math.Sin(TAU * t / 1.2); break;
+                    case "flash": s.Alpha *= 1 - 0.7f * k * (float)(0.5 + 0.5 * Math.Sin(TAU * t / 0.7)); break;
+                    case "glow": s.Glow = Math.Max(s.Glow, k * (float)(0.35 + 0.65 * (0.5 + 0.5 * Math.Sin(TAU * t / 1.1)))); break;
+                    case "tint": s.Tint = Math.Max(s.Tint, 0.85f * k * (float)(0.5 + 0.5 * Math.Sin(TAU * t / 0.8))); break;
+                }
+            }
+            return s;
+        }
+
+        /// <summary>Animation applied only to the glucose number (null = none).</summary>
+        FxState numFx;
+
+        static Color Mix(Color a, Color b, float t)
+        {
+            t = Math.Max(0, Math.Min(1, t));
+            return Color.FromArgb(a.A, (int)(a.R + (b.R - a.R) * t), (int)(a.G + (b.G - a.G) * t), (int)(a.B + (b.B - a.B) * t));
+        }
+
         /// <summary>Applies the animation(s) to the already composed overlay image.</summary>
         Bitmap ApplyFx(Bitmap src, string a1, string a2, Color col)
         {
             int W = src.Width, H = src.Height;
             int M = (int)Math.Max(8 * Dpi, Math.Max(W, H) * 0.16f);
             fxMargin = M;
-            double t = (DateTime.Now - fxStart).TotalSeconds * Math.Max(0.2, S.OvFxSpeed / 100.0);
-            float k = Math.Max(0.1f, S.OvFxIntensity / 100f);
-            float scale = 1, dx = 0, dy = 0, rot = 0, alpha = 1, glow = 0, tint = 0;
-            const double TAU = Math.PI * 2;
-            foreach (var fx in new[] { a1, a2 })
-            {
-                switch (fx)
-                {
-                    case "pulse": scale *= 1 + 0.09f * k * (float)(0.5 + 0.5 * Math.Sin(TAU * t / 0.9)); break;
-                    case "heart":
-                        {
-                            double p = (t % 1.1) / 1.1, v = 0;
-                            if (p < 0.12) v = Math.Sin(p / 0.12 * Math.PI);
-                            else if (p > 0.2 && p < 0.32) v = 0.7 * Math.Sin((p - 0.2) / 0.12 * Math.PI);
-                            scale *= 1 + 0.12f * k * (float)v;
-                            break;
-                        }
-                    case "shake": dx += M * 0.45f * k * (float)Math.Sin(TAU * t * 9); dy += M * 0.12f * k * (float)Math.Sin(TAU * t * 13); break;
-                    case "bounce": dy -= M * 0.75f * k * (float)Math.Abs(Math.Sin(Math.PI * t / 0.55)); break;
-                    case "swing": rot += 8f * k * (float)Math.Sin(TAU * t / 1.2); break;
-                    case "flash": alpha *= 1 - 0.7f * k * (float)(0.5 + 0.5 * Math.Sin(TAU * t / 0.7)); break;
-                    case "glow": glow = Math.Max(glow, k * (float)(0.35 + 0.65 * (0.5 + 0.5 * Math.Sin(TAU * t / 1.1)))); break;
-                    case "tint": tint = Math.Max(tint, 0.85f * k * (float)(0.5 + 0.5 * Math.Sin(TAU * t / 0.8))); break;
-                }
-            }
+            var st = CalcFx(a1, a2, col, M, 1);
+            float scale = st.Scale, dx = st.Dx, dy = st.Dy, rot = st.Rot, alpha = st.Alpha, glow = st.Glow, tint = st.Tint;
             var dst = new Bitmap(W + 2 * M, H + 2 * M, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
             using (var g = Graphics.FromImage(dst))
             {
@@ -303,6 +323,8 @@ namespace GlucoPC
                 foreach (int mn in new[] { 30, 60, 90, 120, 240 }) { int mm = mn; sn.DropDownItems.Add(mn + I18n.T(" min"), null, delegate { main.Snooze(mm); }); }
                 sn.DropDownItems.Add(I18n.T("Reanudar alarmas"), null, delegate { main.Alarms.SnoozeUntil = 0; });
                 m.Items.Add(sn);
+                silentItem = new ToolStripMenuItem(I18n.T("Modo notificación (sin sonido)"), null, delegate { S.AlarmSilent = !S.AlarmSilent; S.Save(); });
+                m.Items.Add(silentItem);
                 m.Items.Add(I18n.T("Actualizar ahora"), null, delegate { main.Engine.PollNow(false); });
             }
             var auto = new ToolStripMenuItem(I18n.T("Iniciar al encender el PC"), null, delegate { S.StartWithWindows = !S.StartWithWindows; Autostart.Set(S.StartWithWindows); S.Save(); });
@@ -313,6 +335,7 @@ namespace GlucoPC
             {
                 show.Checked = S.OvEnabled; clock.Checked = S.OvShowClock; chart.Checked = S.OvShowChart; vert.Checked = S.OvVertical;
                 lockp.Checked = S.OvLocked; thru.Checked = S.OvClickThrough; unit.Checked = S.UseMmol; auto.Checked = S.StartWithWindows;
+                if (silentItem != null) silentItem.Checked = S.AlarmSilent;
                 foreach (ToolStripMenuItem i in op.DropDownItems) i.Checked = (int)i.Tag == S.OvOpacity;
                 foreach (ToolStripMenuItem i in bg.DropDownItems) i.Checked = (int)i.Tag == S.OvBgOpacity;
                 foreach (ToolStripMenuItem i in sz.DropDownItems) i.Checked = (int)i.Tag == S.OvScale;
@@ -369,13 +392,18 @@ namespace GlucoPC
             if (!IsHandleCreated || !Visible) return;
             try
             {
+                string a1, a2;
+                Color col;
+                bool active = ActiveFx(out a1, out a2, out col);
+                if (active && !fxTimer.Enabled) { fxStart = DateTime.Now; fxTimer.Start(); }
+                bool numberOnly = active && S.OvFxTarget != "all";
+                numFx = numberOnly ? CalcFx(a1, a2, col, 1, 1.6f) : null;
                 using (var bmp = Compose())
                 {
-                    string a1, a2;
-                    Color col;
-                    if (ActiveFx(out a1, out a2, out col))
+                    if (numberOnly)
+                        SetBitmap(bmp, (byte)(Clamp(S.OvOpacity, 5, 100) * 255 / 100));
+                    else if (active)
                     {
-                        if (!fxTimer.Enabled) { fxStart = DateTime.Now; fxTimer.Start(); }
                         using (var fx = ApplyFx(bmp, a1, a2, col))
                             SetBitmap(fx, (byte)(Clamp(S.OvOpacity, 5, 100) * 255 / 100));
                     }
@@ -463,17 +491,22 @@ namespace GlucoPC
             int W = (int)Math.Ceiling(contentW + pad * 2 + outline * 2);
             int H = (int)Math.Ceiling(contentH + pad * 2 + outline * 2);
 
-            var bmp = new Bitmap(Math.Max(W, 4), Math.Max(H, 4), PixelFormat.Format32bppArgb);
+            // number-only animation: transparent margin so the number can move past the box edge
+            int NM = numFx != null ? (int)Math.Ceiling(val.H * 0.6f) : 0;
+            fxMargin = NM;
+            var bmp = new Bitmap(Math.Max(W, 4) + 2 * NM, Math.Max(H, 4) + 2 * NM, PixelFormat.Format32bppArgb);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
+                g.TranslateTransform(NM, NM);
+                W = Math.Max(W, 4); H = Math.Max(H, 4);
                 // background: alpha never 0, so the overlay can still be grabbed with the mouse
                 int ba = Math.Max(1, S.OvBgOpacity * 255 / 100);
                 Color bgc = Color.FromArgb(ba, Draw.C(S.OvBgColor));
                 if (Flash && flashOn) bgc = Color.FromArgb(Math.Max(170, ba), Draw.C(S.ColorAlarm));
                 using (var b = new SolidBrush(bgc))
-                using (var path = RoundRect(new RectangleF(0, 0, bmp.Width - 1, bmp.Height - 1), S.OvCorner * sc))
+                using (var path = RoundRect(new RectangleF(0, 0, W - 1, H - 1), S.OvCorner * sc))
                 {
                     g.FillPath(b, path);
                     var img = OvImage();
@@ -481,20 +514,20 @@ namespace GlucoPC
                     {
                         // imported background image, cover-scaled and clipped to the rounded box
                         g.SetClip(path);
-                        float isc = Math.Max(bmp.Width / (float)img.Width, bmp.Height / (float)img.Height);
+                        float isc = Math.Max(W / (float)img.Width, H / (float)img.Height);
                         float iw = img.Width * isc, ih = img.Height * isc;
                         var cm = new System.Drawing.Imaging.ColorMatrix { Matrix33 = S.OvBgOpacity / 100f };
                         using (var ia = new System.Drawing.Imaging.ImageAttributes())
                         {
                             ia.SetColorMatrix(cm);
-                            g.DrawImage(img, new Rectangle((int)((bmp.Width - iw) / 2), (int)((bmp.Height - ih) / 2), (int)iw, (int)ih), 0, 0, img.Width, img.Height, GraphicsUnit.Pixel, ia);
+                            g.DrawImage(img, new Rectangle((int)((W - iw) / 2), (int)((H - ih) / 2), (int)iw, (int)ih), 0, 0, img.Width, img.Height, GraphicsUnit.Pixel, ia);
                         }
                         g.ResetClip();
                     }
                 }
                 if (adjust)
                     using (var pen = new Pen(Color.FromArgb(255, 255, 200, 0), Math.Max(2f, 2 * Dpi)) { DashStyle = DashStyle.Dash })
-                    using (var path = RoundRect(new RectangleF(1, 1, bmp.Width - 3, bmp.Height - 3), S.OvCorner * sc))
+                    using (var path = RoundRect(new RectangleF(1, 1, W - 3, H - 3), S.OvCorner * sc))
                         g.DrawPath(pen, path);
 
                 float y = pad + outline;
@@ -507,7 +540,7 @@ namespace GlucoPC
                         if (e.IsArrow)
                             Draw.Arrow(g, new RectangleF(x, cy - e.H / 2, e.W, e.H), e.Rate, e.Color, S.OvOutline);
                         else
-                            DrawEl(g, e, x, cy - e.Ref.Height / 2 - e.Ref.Y, outline);
+                            DrawEl(g, e, x, cy - e.Ref.Height / 2 - e.Ref.Y, outline, e == val ? numFx : null);
                         x += e.W + gap;
                     }
                     y += rowH[i] + rowGap;
@@ -522,17 +555,41 @@ namespace GlucoPC
             return bmp;
         }
 
-        void DrawEl(Graphics g, El e, float x, float y, float outline)
+        void DrawEl(Graphics g, El e, float x, float y, float outline, FxState fx = null)
         {
             using (var m = new Matrix())
             {
                 m.Translate(x, y);
                 e.Path.Transform(m);
             }
+            Color fill = e.Color;
+            int outA = 190;
+            if (fx != null)
+            {
+                // animate only this element: scale/rotate around its centre, then move
+                var bb0 = e.Path.GetBounds();
+                float cx = bb0.X + bb0.Width / 2, cy = bb0.Y + bb0.Height / 2, u = e.H;
+                using (var m = new Matrix())
+                {
+                    m.Translate(cx + fx.Dx * u * 0.55f, cy + fx.Dy * u * 0.55f);
+                    if (Math.Abs(fx.Rot) > 0.01f) m.Rotate(fx.Rot);
+                    m.Scale(fx.Scale, fx.Scale);
+                    m.Translate(-cx, -cy);
+                    e.Path.Transform(m);
+                }
+                if (fx.Tint > 0.01f) fill = Mix(fill, fx.Col, fx.Tint);
+                int a = (int)(255 * Math.Max(0.2f, fx.Alpha));
+                fill = Color.FromArgb(a, fill);
+                outA = outA * a / 255;
+                if (fx.Glow > 0.01f)
+                    for (int i = 5; i >= 1; i--)
+                        using (var pen = new Pen(Color.FromArgb((int)(45 * fx.Glow * (6 - i) / 5f), fx.Col), u * 0.07f * i * (0.5f + fx.Glow)) { LineJoin = LineJoin.Round })
+                            g.DrawPath(pen, e.Path);
+            }
             if (outline > 0)
-                using (var pen = new Pen(Color.FromArgb(190, 0, 0, 0), outline) { LineJoin = LineJoin.Round })
+                using (var pen = new Pen(Color.FromArgb(outA, 0, 0, 0), outline) { LineJoin = LineJoin.Round })
                     g.DrawPath(pen, e.Path);
-            using (var b = new SolidBrush(e.Color)) g.FillPath(b, e.Path);
+            using (var b = new SolidBrush(fill)) g.FillPath(b, e.Path);
             if (e.Strike)
             {
                 var bb = e.Path.GetBounds();

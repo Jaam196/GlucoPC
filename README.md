@@ -27,7 +27,9 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
   - **tipos de letra distintos** para los números, los textos y el reloj;
   - flecha de tendencia, delta, tiempo, IOB/COB, otra unidad, mini gráfico y **reloj 12/24 h**;
   - **imagen de fondo** propia dentro del overlay;
-  - **animaciones por nivel**: cuando la glucosa baja o sube de los niveles que elijas, el overlay late, tiembla, rebota, brilla, parpadea… (se pueden **combinar dos animaciones**, con color, intensidad y velocidad).
+  - **animaciones por nivel**: cuando la glucosa baja o sube de los niveles que elijas, el overlay late, tiembla, rebota, brilla, parpadea… (se pueden **combinar dos animaciones**, con color, intensidad y velocidad);
+  - puedes animar **solo el número de glucosa** o todo el overlay.
+- **Modo notificación (sin sonido)**: las alarmas solo se ven (el overlay parpadea y el número se mueve), sin sonido ni ventanas. Se activa en *Alarmas* o desde el icono de la bandeja.
 - **Fuentes de datos**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (también el servidor web de Juggluco / xDrip+) y modo demostración.
 - **Alarmas**: muy baja, baja, alta, muy alta, sin datos, subida y bajada rápida; sonido propio (wav/mp3), repetición, periodo inactivo y posponer.
 - **Panel** con valor grande, gráfico (3 h – 7 días) y estadísticas (tiempo en rango, media, GMI, CV).

@@ -683,8 +683,18 @@ namespace GlucoPC
         void OnAlarm(string type, Reading r)
         {
             var cfg = S.Alarm(type);
-            AlarmSound.Play(cfg);
+            // notification mode: only visual (very low still sounds if "always very low" is on)
+            bool silent = S.AlarmSilent && !(type == AlarmTypes.VeryLow && S.ForceVeryLow);
             if (S.OvFlash) overlay.Flash = true;
+            if (silent)
+            {
+                if (alarmForm != null && !alarmForm.IsDisposed) alarmForm.Close();
+                alarmForm = new AlarmForm(this, type, r, cfg);
+                alarmForm.StartSilent(AlarmDone);
+                overlay.Render();
+                return;
+            }
+            AlarmSound.Play(cfg);
             tray.ShowBalloonTip(5000, I18n.T("Alarma: {0}", AlarmTypes.Name(type)), Gl.Fmt(r.Mgdl, S.UseMmol) + " " + Gl.Unit(S.UseMmol) + " " + Gl.ArrowChar(r.Rate), ToolTipIcon.Warning);
             if (alarmForm != null && !alarmForm.IsDisposed) alarmForm.Close();
             alarmForm = new AlarmForm(this, type, r, cfg);

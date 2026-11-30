@@ -350,7 +350,7 @@
 376|Daten- und Protokollordner
 377|Ordner öffnen
 378|Den gesamten auf diesem PC gespeicherten Glukoseverlauf löschen?
-379|GlucoPC 2.0 — Windows-Version, inspiriert von GlucoDataHandler (pachi81).
+379|GlucoPC 2.1 — Windows-Version, inspiriert von GlucoDataHandler (pachi81).
 380|Kein Medizinprodukt: triff keine Behandlungsentscheidungen nur auf Grundlage dieser Daten.
 381|GlucoPC-Einstellungen
 382|Einstellungen importiert. GlucoPC startet neu.
@@ -377,3 +377,8 @@
 403|Hohe Grenze: größer oder gleich
 404|Animation für hohe Glukose testen
 405|Intensität
+406|Benachrichtigungsmodus (ohne Ton)
+407|Alarme sind nur sichtbar: Das Overlay blinkt und die Zahl bewegt sich. Kein Ton, keine Fenster.
+408|Was animiert wird
+409|Nur der Glukosewert
+410|Das ganze Overlay

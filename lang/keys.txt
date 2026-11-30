@@ -364,7 +364,7 @@
 376|Carpeta de datos y registros
 377|Abrir carpeta
 378|¿Borrar todo el historial de glucosa guardado en este PC?
-379|GlucoPC 2.0 — versión para Windows inspirada en GlucoDataHandler (pachi81).
+379|GlucoPC 2.1 — versión para Windows inspirada en GlucoDataHandler (pachi81).
 380|No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos.
 381|Configuración GlucoPC
 382|Configuración importada. GlucoPC se reiniciará.
@@ -391,3 +391,8 @@
 403|Nivel alto: igual o mayor que
 404|Probar animación de glucosa alta
 405|Intensidad
+406|Modo notificación (sin sonido)
+407|Las alarmas solo se ven: el overlay parpadea y el número se anima. Sin sonido ni ventanas.
+408|Qué se anima
+409|Solo el número de glucosa
+410|Todo el overlay

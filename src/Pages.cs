@@ -340,6 +340,8 @@ namespace GlucoPC
             var fxItems = OverlayForm.FxKeys.Select(fk => new UiItem(fk, OverlayForm.FxName(fk))).ToArray();
             var fl = p.Section(I18n.T("Animaciones por nivel de glucosa"));
             fl.Note(I18n.T("El overlay se anima cuando la glucosa pasa de los niveles que elijas. Puedes combinar dos animaciones."));
+            fl.Row(I18n.T("Qué se anima"), null, Cmb(new[] { new UiItem("number", I18n.T("Solo el número de glucosa")), new UiItem("all", I18n.T("Todo el overlay")) },
+                S.OvFxTarget, v => { S.OvFxTarget = v; Changed(); m.TestOverlayFx(S.OvFxHighEnabled ? "high" : "low"); }));
             fl.Row(I18n.T("Animar cuando la glucosa baja"), null, T(S.OvFxLowEnabled, v => { S.OvFxLowEnabled = v; Changed(); }));
             fl.Row(I18n.T("Nivel bajo: igual o menor que"), null, GlucoseNum(S.OvFxLowLevel, 40, 180, v => { S.OvFxLowLevel = v; Changed(); }));
             fl.Row(I18n.T("Animación 1"), null, Cmb(fxItems, S.OvFxLow1, v => { S.OvFxLow1 = v; Changed(); m.TestOverlayFx("low"); }));
@@ -503,6 +505,7 @@ namespace GlucoPC
             var p = new Page(I18n.T("Alarmas"), I18n.T("Avisos con sonido, ventana emergente y parpadeo del overlay."));
             var g = p.Section(I18n.T("General"));
             g.Row(I18n.T("Alarmas activadas"), null, T(S.AlarmsEnabled, v => { S.AlarmsEnabled = v; S.Save(); }));
+            g.Row(I18n.T("Modo notificación (sin sonido)"), I18n.T("Las alarmas solo se ven: el overlay parpadea y el número se anima. Sin sonido ni ventanas."), T(S.AlarmSilent, v => { S.AlarmSilent = v; S.Save(); }));
             g.Row(I18n.T("Periodo inactivo"), I18n.T("Sin alarmas durante este horario."), T(S.InactiveEnabled, v => { S.InactiveEnabled = v; S.Save(); }));
             g.Row(I18n.T("Desde"), null, TimePick(S.InactiveStart, v => { S.InactiveStart = v; S.Save(); }));
             g.Row(I18n.T("Hasta"), null, TimePick(S.InactiveEnd, v => { S.InactiveEnd = v; S.Save(); }));
@@ -602,7 +605,7 @@ namespace GlucoPC
             }) { Anchor = AnchorStyles.Right });
 
             var a = p.Section(I18n.T("Acerca de"));
-            a.Note(I18n.T("GlucoPC 2.0 — versión para Windows inspirada en GlucoDataHandler (pachi81).") + "\n" + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
+            a.Note(I18n.T("GlucoPC 2.1 — versión para Windows inspirada en GlucoDataHandler (pachi81).") + "\n" + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
             return p;
         }
 
