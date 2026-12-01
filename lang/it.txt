@@ -350,7 +350,7 @@
 376|Cartella dati e registri
 377|Apri cartella
 378|Cancellare tutta la cronologia della glicemia salvata su questo PC?
-379|GlucoPC 2.4 — versione per Windows ispirata a GlucoDataHandler (pachi81).
+379|GlucoPC 2.5 — versione per Windows ispirata a GlucoDataHandler (pachi81).
 380|Non è un dispositivo medico: non prendere decisioni terapeutiche basandoti solo su questi dati.
 381|Impostazioni di GlucoPC
 382|Impostazioni importate. GlucoPC si riavvierà.
@@ -429,3 +429,7 @@
 455|"Usa l'account della persona principale" serve se segui più persone con lo stesso account: poi premi "Cerca" e scegli il paziente.
 456|Aggiungi persona
 457|Puoi aggiungere tutte le persone che vuoi. Le password sono salvate cifrate con il tuo utente Windows.
+458|Invia al telefono (PhoneBox)
+459|Invia glicemia e allarmi a PhoneBox
+460|Mostra la glicemia su un telefono Android collegato al PC. Serve PhoneBox aperto su questo PC; altrimenti non succede nulla.
+461|Glicemia

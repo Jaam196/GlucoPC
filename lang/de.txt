@@ -350,7 +350,7 @@
 376|Daten- und Protokollordner
 377|Ordner öffnen
 378|Den gesamten auf diesem PC gespeicherten Glukoseverlauf löschen?
-379|GlucoPC 2.4 — Windows-Version, inspiriert von GlucoDataHandler (pachi81).
+379|GlucoPC 2.5 — Windows-Version, inspiriert von GlucoDataHandler (pachi81).
 380|Kein Medizinprodukt: triff keine Behandlungsentscheidungen nur auf Grundlage dieser Daten.
 381|GlucoPC-Einstellungen
 382|Einstellungen importiert. GlucoPC startet neu.
@@ -429,3 +429,7 @@
 455|„Konto der Hauptperson verwenden“ hilft, wenn du mehreren Personen mit demselben Konto folgst: Drücke dann „Suchen“ und wähle den Patienten.
 456|Person hinzufügen
 457|Du kannst beliebig viele Personen hinzufügen. Passwörter werden mit deinem Windows-Benutzer verschlüsselt gespeichert.
+458|An das Handy senden (PhoneBox)
+459|Glukose und Alarme an PhoneBox senden
+460|Zeigt deine Glukose auf einem mit dem PC verbundenen Android-Handy. PhoneBox muss auf diesem PC laufen; sonst passiert nichts.
+461|Glukose

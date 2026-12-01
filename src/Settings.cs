@@ -174,6 +174,9 @@ namespace GlucoPC
         public int ColorObsolete { get; set; }
         public int ChartHours { get; set; }
 
+        // ---- PhoneBox (phone desk panel) ----
+        public bool PhoneBoxEnabled { get; set; }
+
         // ---- overlay ----
         public bool OvEnabled { get; set; }
         public int OvX { get; set; }
@@ -290,6 +293,7 @@ namespace GlucoPC
             ColorOk = unchecked((int)0xFF2ECC71); ColorOut = unchecked((int)0xFFF1C40F);
             ColorAlarm = unchecked((int)0xFFFF4D4D); ColorObsolete = unchecked((int)0xFF9E9E9E);
             ChartHours = 4;
+            PhoneBoxEnabled = false;
 
             OvEnabled = true; OvX = 20; OvY = 20; OvVertical = false; OvScale = 100; OvOpacity = 100; OvBgOpacity = 35;
             OvBgColor = unchecked((int)0xFF000000); OvTextColor = unchecked((int)0xFFFFFFFF); OvColored = true;

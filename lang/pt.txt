@@ -350,7 +350,7 @@
 376|Pasta de dados e registros
 377|Abrir pasta
 378|Apagar todo o histórico de glicose guardado neste PC?
-379|GlucoPC 2.4 — versão para Windows inspirada no GlucoDataHandler (pachi81).
+379|GlucoPC 2.5 — versão para Windows inspirada no GlucoDataHandler (pachi81).
 380|Não é um dispositivo médico: não tome decisões de tratamento só com estes dados.
 381|Configurações do GlucoPC
 382|Configurações importadas. O GlucoPC será reiniciado.
@@ -429,3 +429,7 @@
 455|"Usar a conta da pessoa principal" serve se segues várias pessoas com a mesma conta: depois carrega em "Procurar" e escolhe o paciente.
 456|Adicionar pessoa
 457|Podes adicionar quantas pessoas quiseres. As palavras-passe são guardadas cifradas com o teu utilizador do Windows.
+458|Enviar para o telemóvel (PhoneBox)
+459|Enviar a glicose e os alarmes para o PhoneBox
+460|Mostra a glicose num telemóvel Android ligado ao PC. Precisa do PhoneBox aberto neste PC; se não estiver, nada acontece.
+461|Glicose

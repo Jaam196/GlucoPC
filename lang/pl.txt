@@ -350,7 +350,7 @@
 376|Folder danych i dzienników
 377|Otwórz folder
 378|Usunąć całą historię glukozy zapisaną na tym komputerze?
-379|GlucoPC 2.4 — wersja dla Windows inspirowana GlucoDataHandler (pachi81).
+379|GlucoPC 2.5 — wersja dla Windows inspirowana GlucoDataHandler (pachi81).
 380|To nie jest wyrób medyczny: nie podejmuj decyzji o leczeniu wyłącznie na podstawie tych danych.
 381|Ustawienia GlucoPC
 382|Ustawienia zaimportowane. GlucoPC uruchomi się ponownie.
@@ -429,3 +429,7 @@
 455|„Użyj konta głównej osoby” przydaje się, gdy śledzisz kilka osób tym samym kontem: potem naciśnij „Szukaj” i wybierz pacjenta.
 456|Dodaj osobę
 457|Możesz dodać dowolną liczbę osób. Hasła są zapisywane zaszyfrowane Twoim użytkownikiem Windows.
+458|Wyślij na telefon (PhoneBox)
+459|Wysyłaj glukozę i alarmy do PhoneBox
+460|Pokazuje glukozę na telefonie z Androidem podłączonym do PC. Wymaga uruchomionego PhoneBox na tym PC; jeśli nie działa, nic się nie dzieje.
+461|Glukoza

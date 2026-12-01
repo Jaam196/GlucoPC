@@ -364,7 +364,7 @@
 376|Carpeta de datos y registros
 377|Abrir carpeta
 378|¿Borrar todo el historial de glucosa guardado en este PC?
-379|GlucoPC 2.4 — versión para Windows inspirada en GlucoDataHandler (pachi81).
+379|GlucoPC 2.5 — versión para Windows inspirada en GlucoDataHandler (pachi81).
 380|No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos.
 381|Configuración GlucoPC
 382|Configuración importada. GlucoPC se reiniciará.
@@ -443,3 +443,7 @@
 455|"Usar la cuenta de la persona principal" sirve si sigues a varias personas con la misma cuenta: después pulsa "Buscar" y elige el paciente.
 456|Añadir persona
 457|Puedes añadir tantas personas como quieras. Las contraseñas se guardan cifradas con tu usuario de Windows.
+458|Enviar al móvil (PhoneBox)
+459|Enviar la glucosa y las alarmas a PhoneBox
+460|Muestra la glucosa en un teléfono Android conectado al PC. Necesita PhoneBox abierto en este PC; si no lo está, no pasa nada.
+461|Glucosa

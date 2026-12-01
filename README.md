@@ -48,6 +48,7 @@ This app was created by talking with **Claude** (Anthropic), without writing the
   - animate **only the glucose number** or the whole overlay.
 - **Alert type per alarm**: each alarm (very low, low, high, very high…) can be *Sound and animation*, *Sound only* or *Animation only (no sound)*. The animation lasts as long as the alarm.
 - **Notification mode (no sound)**: one switch that turns **all** alarms into animation only. From the *Alarms* page or the tray icon.
+- **See your glucose on an Android phone** (optional, off by default): sends glucose and alarms to an old phone turned into a display with [PhoneBox](https://github.com/ersinkoc/phonebox). [How to set it up →](docs/PHONEBOX.md)
 - **Several people at once** (optional, off by default): add as many people as you want (family, children, partner…), each with their own account or server, history and alarms. Shown in the dashboard, the overlay (one line per person) and the tray icon.
 - **Data sources**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (also the Juggluco / xDrip+ web server) and a demo mode.
 - **Alarms**: very low, low, high, very high, no data, rising and falling fast; your own sound (wav/mp3), repeat, quiet hours and snooze.

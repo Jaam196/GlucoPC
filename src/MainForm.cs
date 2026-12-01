@@ -128,6 +128,7 @@ namespace GlucoPC
             if (S.StartWithWindows) Autostart.Set(true);
 
             Engine.Updated += () => SafeInvoke(UpdateAll);
+            Engine.NewValue += r => PhoneBox.PushReading(S, r, "glucosa", S.MultiEnabled && S.MainName != "" ? S.MainName : null);
             Engine.NewValue += r => SafeInvoke(() => { Alarms.Check(r); CheckVisualEnd(); UpdateAll(); });
             Alarms.Fired += OnAlarm;
 
@@ -458,6 +459,7 @@ namespace GlucoPC
                     var pr = new PersonRunner(S, p);
                     pr.Alarms.SnoozeUntil = Alarms.SnoozeUntil;
                     pr.Engine.Updated += () => SafeInvoke(UpdateAll);
+                    pr.Engine.NewValue += r => PhoneBox.PushReading(S, r, "glucosa-" + (people.IndexOf(pr) + 2), pr.Name);
                     pr.Engine.NewValue += r => SafeInvoke(() => { if (pr.P.UseAlarms && people.Contains(pr)) { pr.Sync(S); pr.Alarms.Check(r); CheckVisualEnd(); } UpdateAll(); });
                     pr.Alarms.Fired += (t, r) => OnAlarm(t, r, pr);
                     people.Add(pr);
@@ -897,6 +899,7 @@ namespace GlucoPC
         /// <summary>who = another followed person, or null for the main person.</summary>
         void OnAlarm(string type, Reading r, PersonRunner who)
         {
+            PhoneBox.Notify(S, type, r, who != null ? who.Name : null);
             var cfg = S.Alarm(type);
             // general notification mode overrides every alarm; otherwise each alarm has its own mode
             string mode = S.AlarmSilent ? "visual" : (string.IsNullOrEmpty(cfg.Mode) ? "both" : cfg.Mode);

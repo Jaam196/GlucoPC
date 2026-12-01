@@ -1,0 +1,15 @@
+{
+  "phonebox": "pages",
+  "version": 1,
+  "pages": [
+    {
+      "title": "Glucosa",
+      "icon": "🩸",
+      "widgets": [
+        { "type": "push", "x": 0, "y": 0, "w": 8, "h": 6, "options": { "key": "glucosa", "title": "Glucosa", "style": "big" } },
+        { "type": "clock", "x": 8, "y": 0, "w": 4, "h": 2, "options": { "status": false, "weather": false } },
+        { "type": "inbox", "x": 8, "y": 2, "w": 4, "h": 4 }
+      ]
+    }
+  ]
+}

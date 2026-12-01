@@ -350,7 +350,7 @@
 376|Veri ve günlük klasörü
 377|Klasörü aç
 378|Bu bilgisayarda kayıtlı tüm glukoz geçmişi silinsin mi?
-379|GlucoPC 2.4 — GlucoDataHandler'dan (pachi81) esinlenen Windows sürümü.
+379|GlucoPC 2.5 — GlucoDataHandler'dan (pachi81) esinlenen Windows sürümü.
 380|Tıbbi cihaz değildir: tedavi kararlarını yalnızca bu verilere dayanarak vermeyin.
 381|GlucoPC ayarları
 382|Ayarlar içe aktarıldı. GlucoPC yeniden başlatılacak.
@@ -429,3 +429,7 @@
 455|"Ana kişinin hesabını kullan", aynı hesapla birden fazla kişiyi takip ediyorsan işe yarar: sonra "Ara"ya bas ve hastayı seç.
 456|Kişi ekle
 457|İstediğin kadar kişi ekleyebilirsin. Parolalar Windows kullanıcınla şifrelenerek saklanır.
+458|Telefona gönder (PhoneBox)
+459|Glikozu ve alarmları PhoneBox'a gönder
+460|Glikozunu PC'ye bağlı bir Android telefonda gösterir. Bu PC'de PhoneBox açık olmalı; değilse hiçbir şey olmaz.
+461|Glikoz

@@ -352,7 +352,7 @@
 376|Data and log folder
 377|Open folder
 378|Delete all glucose history stored on this PC?
-379|GlucoPC 2.4 — Windows version inspired by GlucoDataHandler (pachi81).
+379|GlucoPC 2.5 — Windows version inspired by GlucoDataHandler (pachi81).
 380|Not a medical device: do not make treatment decisions based only on this data.
 381|GlucoPC settings
 382|Settings imported. GlucoPC will restart.
@@ -431,3 +431,7 @@
 455|"Use the main person's account" helps if you follow several people with the same account: then press "Search" and choose the patient.
 456|Add person
 457|You can add as many people as you want. Passwords are stored encrypted with your Windows user.
+458|Send to phone (PhoneBox)
+459|Send glucose and alarms to PhoneBox
+460|Shows your glucose on an Android phone connected to the PC. Needs PhoneBox running on this PC; if it isn't, nothing happens.
+461|Glucose

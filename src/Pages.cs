@@ -719,6 +719,16 @@ namespace GlucoPC
             s.Row(I18n.T("Iniciar al encender el PC"), I18n.T("GlucoPC arranca con Windows y muestra el overlay."), T(S.StartWithWindows, v => { S.StartWithWindows = v; Autostart.Set(v); S.Save(); }));
             s.Row(I18n.T("Abrir solo el overlay al iniciar"), I18n.T("Al abrirlo tú, sin la ventana principal (al encender el PC siempre arranca minimizado)."), T(S.StartMinimized, v => { S.StartMinimized = v; S.Save(); }));
 
+            var pb = p.Section(I18n.T("Enviar al móvil (PhoneBox)"));
+            pb.Row(I18n.T("Enviar la glucosa y las alarmas a PhoneBox"),
+                I18n.T("Muestra la glucosa en un teléfono Android conectado al PC. Necesita PhoneBox abierto en este PC; si no lo está, no pasa nada."),
+                T(S.PhoneBoxEnabled, v =>
+                {
+                    S.PhoneBoxEnabled = v;
+                    S.Save();
+                    if (v) PhoneBox.PushReading(S, m.Engine.Store.Current, "glucosa", S.MultiEnabled && S.MainName != "" ? S.MainName : null);
+                }));
+
             var t = p.Section(I18n.T("Barra de notificaciones"));
             t.Row(I18n.T("El icono muestra el valor de glucosa"), I18n.T("Clic en el icono: modo ajuste. Clic derecho: menú rápido."), T(S.TrayValueIcon, v => { S.TrayValueIcon = v; Changed(); }));
 
@@ -737,7 +747,7 @@ namespace GlucoPC
             }) { Anchor = AnchorStyles.Right });
 
             var a = p.Section(I18n.T("Acerca de"));
-            a.Note(I18n.T("GlucoPC 2.4 — versión para Windows inspirada en GlucoDataHandler (pachi81).") + "\n" + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
+            a.Note(I18n.T("GlucoPC 2.5 — versión para Windows inspirada en GlucoDataHandler (pachi81).") + "\n" + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
             return p;
         }
 

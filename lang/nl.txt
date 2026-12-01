@@ -350,7 +350,7 @@
 376|Map voor gegevens en logboeken
 377|Map openen
 378|Alle op deze pc opgeslagen glucosegeschiedenis wissen?
-379|GlucoPC 2.4 — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
+379|GlucoPC 2.5 — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
 380|Geen medisch hulpmiddel: neem geen behandelbeslissingen alleen op basis van deze gegevens.
 381|GlucoPC-instellingen
 382|Instellingen geïmporteerd. GlucoPC wordt opnieuw gestart.
@@ -429,3 +429,7 @@
 455|"Account van de hoofdpersoon gebruiken" helpt als je meerdere personen met hetzelfde account volgt: druk daarna op "Zoeken" en kies de patiënt.
 456|Persoon toevoegen
 457|Je kunt zoveel personen toevoegen als je wilt. Wachtwoorden worden versleuteld opgeslagen met je Windows-gebruiker.
+458|Naar telefoon sturen (PhoneBox)
+459|Glucose en alarmen naar PhoneBox sturen
+460|Toont je glucose op een Android-telefoon die met de pc is verbonden. PhoneBox moet op deze pc draaien; anders gebeurt er niets.
+461|Glucose
