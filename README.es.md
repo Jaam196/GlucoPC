@@ -1,0 +1,110 @@
+<p align="center"><img src="docs/logo.png" width="128" alt="GlucoPC"></p>
+
+<h1 align="center">GlucoPC</h1>
+<p align="center"><a href="README.md">English</a> · <b>Español</b></p>
+
+<p align="center"><b>Tu glucosa siempre a la vista en el PC con Windows, como un contador de FPS.</b>
+</p>
+
+<p align="center">
+<a href="../../releases/latest"><b>⬇ Descargar GlucoPC.exe (Windows)</b></a>
+</p>
+
+<p align="center"><img src="docs/demo.gif" width="640" alt="El overlay de GlucoPC: el número de glucosa se anima cuando la glucosa está alta"></p>
+
+---
+
+## 👋 Una herramienta nueva: ¡pruébala y cuéntanos!
+
+GlucoPC es una **herramienta nueva** y gratuita, hecha con cariño para quienes pasamos muchas horas delante del ordenador (trabajando, estudiando o jugando) y queremos ver la glucosa **sin coger el móvil**.
+
+Nos encantaría que la probaras. Todas las opiniones son bienvenidas, y no hace falta saber programar para ayudar:
+
+- 💬 **Ideas, dudas o simplemente contarnos qué tal**: en [Discussions](../../discussions).
+- 🐞 **Si algo falla**: abre un [Issue](../../issues/new/choose) diciendo tu versión de Windows, tu fuente de datos (LibreLinkUp, Dexcom, Nightscout…) y qué ha pasado. **Nunca pongas tu contraseña ni datos personales.**
+- 🌍 **Traducciones**: si ves un texto raro en tu idioma, dínoslo o mejóralo tú.
+
+¡Gracias por probarla! 💙
+
+---
+
+## 🙏 Gracias a GlucoDataHandler
+
+GlucoPC existe gracias a **[GlucoDataHandler](https://github.com/pachi81/GlucoDataHandler)**, la app de Android de **Michael Pach ([@pachi81](https://github.com/pachi81))**, que es el **creador original** de la idea y de la forma de leer los datos de LibreLinkUp, Dexcom Share, Medtrum y Nightscout.
+GlucoPC **no es una app oficial** de GlucoDataHandler: es una versión **para PC (Windows)** hecha desde cero e inspirada en ella. Si usas Android, usa y apoya GlucoDataHandler. ¡Muchas gracias, pachi81! 💙
+
+## 🤖 Hecho con Claude
+
+Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir el código a mano. Es una aplicación **terminada y funcional**, pero **se puede mejorar**: cualquiera puede descargarla, estudiarla, modificarla y crear su propia versión. Las mejoras, traducciones y correcciones son bienvenidas (*issues* y *pull requests*).
+
+## ✨ Funciones
+
+- **Overlay flotante** encima de todo (juegos en modo ventana sin bordes, vídeos, trabajo):
+  - se mueve arrastrando, se bloquea o deja pasar los clics;
+  - transparencia general y del fondo, tamaño, esquinas, colores, contorno;
+  - **tipos de letra distintos** para los números, los textos y el reloj;
+  - flecha de tendencia, delta, tiempo, IOB/COB, otra unidad, mini gráfico y **reloj 12/24 h**;
+  - **imagen de fondo** propia dentro del overlay;
+  - **animaciones por nivel**: cuando la glucosa baja o sube de los niveles que elijas, el overlay late, tiembla, rebota, brilla, parpadea… (se pueden **combinar dos animaciones**, con color, intensidad y velocidad);
+  - puedes animar **solo el número de glucosa** o todo el overlay.
+- **Tipo de aviso por alarma**: cada alarma (muy baja, baja, alta, muy alta…) puede ser *Sonido y animación*, *Solo sonido* o *Solo animación (sin sonido)*. La animación dura mientras siga la alarma.
+- **Modo notificación (sin sonido)**: ajuste general que cambia **todas** las alarmas a solo animación. Se activa en *Alarmas* o desde el icono de la bandeja, y cada alarma avisa de que está activo.
+- **Varias personas a la vez** (opcional, desactivado por defecto): añade tantas personas como quieras (familia, hijos, pareja...), cada una con su propia cuenta o servidor, su historial y sus alarmas. Se ven en el panel, en el overlay (una línea por persona) y en el icono de la bandeja.
+- **Fuentes de datos**: LibreLinkUp, Dexcom Share, Medtrum EasyFollow, Nightscout (también el servidor web de Juggluco / xDrip+) y modo demostración.
+- **Alarmas**: muy baja, baja, alta, muy alta, sin datos, subida y bajada rápida; sonido propio (wav/mp3), repetición, periodo inactivo y posponer.
+- **Panel** con valor grande, gráfico (3 h – 7 días) y estadísticas (tiempo en rango, media, GMI, CV).
+- **Icono en la barra de notificaciones** con el valor; clic = *modo ajuste* rápido, clic derecho = menú.
+- **11 temas** (oscuros y claros), colores, tipo de letra y **fondos personalizables**, animaciones en toda la app.
+- **Tema Neón Mecha**: estilo de panel de control futurista (morado y verde neón, esquinas cortadas, hexágonos, franjas de peligro, pantalla de arranque animada, transiciones de escáner y aviso animado cuando la glucosa está alta o baja). También cambia el overlay.
+- **9 animaciones de alarma** para el overlay: parpadeo, sirena, franjas de peligro, escáner, latido rojo, terremoto, arcoíris, borde de neón e interferencia.
+- **12 idiomas** (detecta el idioma de Windows automáticamente): español, English, português, français, Deutsch, italiano, Nederlands, polski, Türkçe, русский, 中文, 日本語.
+- Arranca con Windows, contraseñas cifradas con tu usuario de Windows (DPAPI), sin instalar nada más.
+
+## 📸 Capturas
+
+| Panel | Overlay animado |
+|---|---|
+| ![Panel](docs/panel.png) | ![Overlay](docs/overlay-animado.png) |
+
+| Apariencia | Ajustes del overlay |
+|---|---|
+| ![Apariencia](docs/apariencia.png) | ![Overlay](docs/overlay.png) |
+
+**Varias personas**
+
+![Varias personas](docs/personas.png)
+
+**Tema Neón Mecha**
+
+![Tema Neón Mecha](docs/tema-mecha.png)
+
+## ⬇ Instalación
+
+1. Descarga el `.zip` de la [última versión](../../releases/latest) y descomprímelo.
+2. Ejecuta **`Instalar.bat`** (no necesita permisos de administrador). Crea accesos directos y lo deja arrancando con Windows.
+   *(También puedes abrir `GlucoPC.exe` directamente, sin instalar.)*
+3. En **Fuente de datos** elige tu servicio, escribe tu usuario y contraseña y pulsa **Guardar y conectar**.
+
+Para quitarlo: `Desinstalar.bat`. Requisitos: Windows 10/11 (usa .NET Framework 4.8, ya incluido en Windows).
+
+> Windows SmartScreen puede avisar porque el `.exe` no está firmado digitalmente. Pulsa *Más información → Ejecutar de todas formas*, o compílalo tú mismo.
+
+## 🛠 Compilar
+
+No hace falta Visual Studio: usa el compilador de C# que ya trae Windows.
+
+```bat
+build.bat
+```
+
+- `src/` código (C# / WinForms) · `lang/` traducciones (`keys.txt` + un archivo por idioma) · `tools/make_icon.ps1` genera el logo.
+- Para añadir un idioma: copia `lang/en.txt` a `lang/xx.txt`, traduce las líneas (`número|texto`) y añádelo a la lista de `src/I18n.cs`.
+
+## ⚠ Aviso
+
+**GlucoPC no es un dispositivo médico.** No tomes decisiones de tratamiento solo con estos datos. Usa siempre tu medidor o la app oficial de tu sensor. Las APIs de LibreLinkUp, Dexcom y Medtrum no son oficiales y pueden cambiar.
+
+## 📄 Licencia
+
+[MIT](LICENSE) — libre para usar, copiar, modificar y compartir. Ver también [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (GlucoDataHandler, MIT © 2023 Michael Pach).
+
