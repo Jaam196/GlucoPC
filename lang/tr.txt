@@ -449,3 +449,6 @@
 475|Seç...
 476|kararlı
 477|yüksek
+478|2.5 veya daha eski
+479|GlucoPC'nin yeni bir sürümü var.\n\nYüklü: {0}\nYeni: {1}\n\nŞimdi güncellensin mi? GlucoPC kapanıp yeniden açılacak. Ayarlarınız ve geçmişiniz korunur.
+480|GlucoPC hâlâ açık ve kapatılamadı.\n\nKapatın (saatin yanındaki simgesine sağ tıklayın > Çıkış), ardından güncellemek için bu dosyayı yeniden açın.

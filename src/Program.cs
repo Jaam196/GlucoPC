@@ -24,14 +24,22 @@ namespace GlucoPC
         static void Main(string[] args)
         {
             Func<string, bool> has = a => args.Any(x => x.Equals(a, StringComparison.OrdinalIgnoreCase));
+            try { Native.SetProcessDPIAware(); } catch { }
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
             if (has("/uninstall"))
             {
-                Application.EnableVisualStyles();
                 try { Installer.RunUninstall(); }
                 catch (Exception ex) { Log.E("Uninstall: " + ex); MessageBox.Show(ex.Message, "GlucoPC", MessageBoxButtons.OK, MessageBoxIcon.Error); }
                 return;
             }
             bool minimized = has("/min");
+            // a copy that is not the installed one: update the installed copy, or hand over to it
+            if (!minimized)
+            {
+                try { if (Installer.HandOver()) return; }
+                catch (Exception ex) { Log.E("Update check: " + ex); }
+            }
             bool created;
             using (var mutex = new Mutex(true, "GlucoPC-single-instance", out created))
             {
@@ -46,9 +54,6 @@ namespace GlucoPC
                 try
                 {
                     Log.I("GlucoPC iniciado" + (minimized ? " (inicio con Windows)" : ""));
-                    try { Native.SetProcessDPIAware(); } catch { }
-                    Application.EnableVisualStyles();
-                    Application.SetCompatibleTextRenderingDefault(false);
                     Application.ThreadException += (s, e) => Log.E("UI: " + e.Exception);
                     AppDomain.CurrentDomain.UnhandledException += (s, e) => Log.E("Fatal: " + e.ExceptionObject);
                     using (var g = Graphics.FromHwnd(IntPtr.Zero)) OverlayForm.Dpi = g.DpiX / 96f;
