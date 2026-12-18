@@ -10,12 +10,25 @@ namespace GlucoPC
     static class Program
     {
         public static bool Restart;
+        /// <summary>Program to start after exiting (the installed copy after "Install"); overrides Restart.</summary>
+        public static string RestartPath;
         public static EventWaitHandle ShowSignal;
+        /// <summary>Set by "GlucoPC.exe /uninstall" to make the running copy exit normally.</summary>
+        public static EventWaitHandle ExitSignal;
+        public const string ExitSignalName = "GlucoPC-exit";
 
         [STAThread]
         static void Main(string[] args)
         {
-            bool minimized = args.Any(a => a.Equals("/min", StringComparison.OrdinalIgnoreCase));
+            Func<string, bool> has = a => args.Any(x => x.Equals(a, StringComparison.OrdinalIgnoreCase));
+            if (has("/uninstall"))
+            {
+                Application.EnableVisualStyles();
+                try { Installer.RunUninstall(); }
+                catch (Exception ex) { Log.E("Uninstall: " + ex); MessageBox.Show(ex.Message, "GlucoPC", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+                return;
+            }
+            bool minimized = has("/min");
             bool created;
             using (var mutex = new Mutex(true, "GlucoPC-single-instance", out created))
             {
@@ -26,6 +39,7 @@ namespace GlucoPC
                     if (!minimized) ShowSignal.Set();
                     return;
                 }
+                ExitSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ExitSignalName);
                 try
                 {
                     Log.I("GlucoPC iniciado" + (minimized ? " (inicio con Windows)" : ""));
@@ -38,9 +52,13 @@ namespace GlucoPC
 
                     var settings = AppSettings.Load();
                     I18n.Init(settings.UiLanguage);
-                    Theme.Apply(settings);
-                    MainForm.OpenAdjust = args.Any(a => a.Equals("/ajuste", StringComparison.OrdinalIgnoreCase));
-                    Application.Run(new MainForm(settings, minimized));
+                    // installed now: the installed copy starts below, after the lock is closed
+                    if (minimized || !OfferInstall(settings))
+                    {
+                        Theme.Apply(settings);
+                        MainForm.OpenAdjust = has("/ajuste");
+                        Application.Run(new MainForm(settings, minimized));
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -48,7 +66,27 @@ namespace GlucoPC
                     MessageBox.Show(I18n.T("GlucoPC no pudo iniciarse:") + "\n" + ex.Message, "GlucoPC", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
-            if (Restart) Process.Start(Application.ExecutablePath);
+            // only now, with the single-instance lock closed, can another copy start normally
+            if (RestartPath != null) Process.Start(RestartPath);
+            else if (Restart) Process.Start(Application.ExecutablePath);
+        }
+
+        /// <summary>First run of a copy that is not installed: offer to install it (asked only once).
+        /// Returns true if it was installed and the installed copy should start instead.</summary>
+        static bool OfferInstall(AppSettings s)
+        {
+            if (s.InstallOffered || Installer.RunningInstalled) return false;
+            s.InstallOffered = true;
+            s.Save();
+            if (MessageBox.Show(I18n.T("¿Instalar GlucoPC en este PC?\n\nSe copiará a tu carpeta de programas, con accesos directos en el menú Inicio y en el escritorio, y se iniciará con Windows. No necesita permisos de administrador.\n\nTambién puedes hacerlo más tarde desde la configuración de GlucoPC."),
+                "GlucoPC", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return false;
+            try { RestartPath = Installer.Install(s); return true; }
+            catch (Exception ex)
+            {
+                Log.E("Install: " + ex);
+                MessageBox.Show(I18n.T("No se pudo instalar: ") + ex.Message, "GlucoPC", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
         }
     }
 }

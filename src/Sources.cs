@@ -70,7 +70,7 @@ namespace GlucoPC
                     var o = Json.Parse(j);
                     token = Json.Str(o, "t", "");
                     userId = Json.Str(o, "u", "");
-                    region = Json.Str(o, "r", "");
+                    region = SafeRegion(Json.Str(o, "r", ""));
                     expire = (long)Json.Num(o, "e", 0);
                 }
             }
@@ -182,11 +182,20 @@ namespace GlucoPC
             return null;
         }
 
+        /// <summary>The region goes into the server name, so only short letter/digit codes (e.g. "eu", "us", "ae") are accepted.</summary>
+        static string SafeRegion(string r)
+        {
+            r = (r ?? "").Trim().ToLowerInvariant();
+            return System.Text.RegularExpressions.Regex.IsMatch(r, "^[a-z0-9]{1,10}$") ? r : "";
+        }
+
         bool CheckRedirect(Dictionary<string, object> data)
         {
             if (data != null && Json.Bool(data, "redirect"))
             {
-                region = Json.Str(data, "region", "");
+                string raw = Json.Str(data, "region", "");
+                region = SafeRegion(raw);
+                if (region == "" && raw != "") { Log.E("LibreLinkUp: región no válida ignorada"); return false; }
                 Log.I("LibreLinkUp: redirección a región " + region);
                 return region != "";
             }

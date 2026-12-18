@@ -126,6 +126,7 @@ namespace GlucoPC
 
             // keep autostart in sync (also repairs it after moving/reinstalling the exe)
             if (S.StartWithWindows) Autostart.Set(true);
+            Installer.Repair();
 
             Engine.Updated += () => SafeInvoke(UpdateAll);
             Engine.NewValue += r => PhoneBox.PushReading(S, r, "glucosa", S.MultiEnabled && S.MainName != "" ? S.MainName : null);
@@ -145,6 +146,14 @@ namespace GlucoPC
                 }
             }) { IsBackground = true };
             t.Start();
+
+            // "GlucoPC.exe /uninstall" asks this copy to exit normally (saving first)
+            var tx = new Thread(() =>
+            {
+                try { if (Program.ExitSignal != null) Program.ExitSignal.WaitOne(); else return; } catch { return; }
+                SafeInvoke(ExitApp);
+            }) { IsBackground = true };
+            tx.Start();
 
             Navigate(0);
             if (!allowShow) CreateHandle();

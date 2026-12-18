@@ -433,3 +433,13 @@
 459|Glukose und Alarme an PhoneBox senden
 460|Zeigt deine Glukose auf einem mit dem PC verbundenen Android-Handy. PhoneBox muss auf diesem PC laufen; sonst passiert nichts.
 461|Glukose
+462|Nur für vertrauenswürdige lokale Server: schaltet die Sicherheitsprüfung der Verbindung ab.
+463|Achtung: Mit einer http://-Adresse oder mit aktiviertem „Ungültige Zertifikate akzeptieren“ können andere in deinem Netzwerk dein API-Secret und deinen Token sehen. Verwende wann immer möglich https://.
+464|GlucoPC auf diesem PC installieren?\n\nEs wird in deinen Programmordner kopiert, mit Verknüpfungen im Startmenü und auf dem Desktop, und startet mit Windows. Keine Administratorrechte nötig.\n\nDu kannst das auch später in den Einstellungen von GlucoPC tun.
+465|Auf diesem PC installieren
+466|Kopiert GlucoPC in deinen Programmordner, erstellt Verknüpfungen und fügt es den installierten Apps von Windows hinzu.
+467|Installieren
+468|GlucoPC ist auf diesem PC installiert. Zum Deinstallieren: Windows-Einstellungen > Apps > Installierte Apps > GlucoPC.
+469|Installation fehlgeschlagen: 
+470|GlucoPC deinstallieren?\n\nDeine Einstellungen und dein Verlauf bleiben in {0}.
+471|GlucoPC wurde deinstalliert.

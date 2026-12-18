@@ -172,7 +172,8 @@ namespace GlucoPC
             ng.Row(I18n.T("API secret"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(S.NsSecretEnc), true, v => { S.NsSecretEnc = Crypto.Protect(v); SrcChanged(false); }));
             ng.Row(I18n.T("Token de acceso"), I18n.T("Opcional."), Inp(S.NsToken, true, v => { S.NsToken = v.Trim(); SrcChanged(false); }));
             ng.Row(I18n.T("Leer IOB y COB"), null, T(S.NsIobCob, v => { S.NsIobCob = v; SrcChanged(false); }));
-            ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Necesario para algunos servidores locales."), T(S.NsTrustAll, v => { S.NsTrustAll = v; SrcChanged(false); }));
+            ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Solo para servidores locales de confianza: desactiva la comprobación de seguridad de la conexión."), T(S.NsTrustAll, v => { S.NsTrustAll = v; SrcChanged(false); }));
+            ng.Note(I18n.T("Aviso: con una dirección http:// o con 'Aceptar certificados no válidos' activado, otros en tu red pueden ver tu API secret y tu token. Usa https:// siempre que puedas."));
             groups["nightscout"] = Take(p, before);
 
             before = p.Controls.Count;
@@ -326,7 +327,8 @@ namespace GlucoPC
                 ng.Row(I18n.T("API secret"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(pc.NsSecretEnc), true, v => { pc.NsSecretEnc = Crypto.Protect(v); dirty(); }));
                 ng.Row(I18n.T("Token de acceso"), I18n.T("Opcional."), Inp(pc.NsToken, true, v => { pc.NsToken = v.Trim(); dirty(); }));
                 ng.Row(I18n.T("Leer IOB y COB"), null, T(pc.NsIobCob, v => { pc.NsIobCob = v; dirty(); }));
-                ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Necesario para algunos servidores locales."), T(pc.NsTrustAll, v => { pc.NsTrustAll = v; dirty(); }));
+                ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Solo para servidores locales de confianza: desactiva la comprobación de seguridad de la conexión."), T(pc.NsTrustAll, v => { pc.NsTrustAll = v; dirty(); }));
+                ng.Note(I18n.T("Aviso: con una dirección http:// o con 'Aceptar certificados no válidos' activado, otros en tu red pueden ver tu API secret y tu token. Usa https:// siempre que puedas."));
                 fields["nightscout"] = ng;
 
                 // status and actions
@@ -718,6 +720,15 @@ namespace GlucoPC
             var s = p.Section(I18n.T("Inicio"));
             s.Row(I18n.T("Iniciar al encender el PC"), I18n.T("GlucoPC arranca con Windows y muestra el overlay."), T(S.StartWithWindows, v => { S.StartWithWindows = v; Autostart.Set(v); S.Save(); }));
             s.Row(I18n.T("Abrir solo el overlay al iniciar"), I18n.T("Al abrirlo tú, sin la ventana principal (al encender el PC siempre arranca minimizado)."), T(S.StartMinimized, v => { S.StartMinimized = v; S.Save(); }));
+            if (Installer.RunningInstalled)
+                s.Note(I18n.T("GlucoPC está instalado en este PC. Para desinstalarlo: Configuración de Windows > Aplicaciones > Aplicaciones instaladas > GlucoPC."));
+            else
+                s.Row(I18n.T("Instalar en este PC"), I18n.T("Copia GlucoPC a tu carpeta de programas, crea accesos directos y lo añade a las aplicaciones instaladas de Windows."),
+                    new FlatBtn(I18n.T("Instalar"), true, delegate
+                    {
+                        try { Program.RestartPath = Installer.Install(S); m.BeginInvoke(new Action(m.ExitApp)); }
+                        catch (Exception ex) { Log.E("Install: " + ex); MessageBox.Show(m, I18n.T("No se pudo instalar: ") + ex.Message, "GlucoPC"); }
+                    }) { Anchor = AnchorStyles.Right });
 
             var pb = p.Section(I18n.T("Enviar al móvil (PhoneBox)"));
             pb.Row(I18n.T("Enviar la glucosa y las alarmas a PhoneBox"),

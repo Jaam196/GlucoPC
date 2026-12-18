@@ -82,14 +82,50 @@ This app was created by talking with **Claude** (Anthropic), without writing the
 
 ## ⬇ Installation
 
-1. Download the `.zip` from the [latest release](../../releases/latest) and unzip it.
-2. Run **`Instalar.bat`** (no administrator rights needed). It creates shortcuts and starts GlucoPC with Windows.
-   *(You can also just open `GlucoPC.exe` without installing.)*
-3. In **Data source**, choose your service, enter your user and password and press **Save and connect**.
+**Requirements:** Windows 10 or 11. Nothing else to install: GlucoPC uses .NET Framework 4.8, which is already part of Windows. No administrator rights needed.
 
-To remove it: `Desinstalar.bat`. Requirements: Windows 10/11 (uses .NET Framework 4.8, already included in Windows).
+### Install
 
-> Windows SmartScreen may warn you because the `.exe` is not digitally signed. Click *More info → Run anyway*, or build it yourself.
+1. Download **`GlucoPC.exe`** from the [latest release](../../releases/latest). Always download it from this page, not from other websites.
+2. Open `GlucoPC.exe`.
+3. The first time, GlucoPC asks **"Install GlucoPC on this PC?"** Click **Yes**. GlucoPC then:
+   - copies itself to `%LOCALAPPDATA%\Programs\GlucoPC`;
+   - adds shortcuts to the Start menu and the desktop;
+   - starts with Windows (shown in *Task Manager → Startup apps*);
+   - appears in *Windows Settings → Apps → Installed apps*.
+
+   The installed copy opens by itself. You can delete the `GlucoPC.exe` you downloaded.
+4. In **Data source**, choose your service, enter your user and password and click **Save and connect**.
+
+> Clicked **No**? GlucoPC runs from where it is and doesn't ask again. To install it later: **General → Startup → Install on this PC → Install**.
+
+### If Windows or your antivirus warns you
+
+GlucoPC is free and open source, but the `.exe` is **not digitally signed** yet. Programs that are new and unsigned are often treated as suspicious until enough people have used them.
+
+- **Windows SmartScreen** ("Windows protected your PC"): click **More info → Run anyway**.
+- **Antivirus (e.g. ESET)** blocks the download or the file: this is a false positive. Before allowing the file, check that it came from this repository's [Releases page](../../releases/latest). Your antivirus can then restore it or add an exception for it. Please also report it to your antivirus maker as a false positive (most have a "submit a sample" or "false positive" form on their website). That helps everyone.
+- If you'd rather not trust a downloaded `.exe`, **build it yourself** from this source code: see [Build](#-build). It takes one command.
+
+### Update to a new version
+
+1. Close GlucoPC: right-click its icon next to the Windows clock → **Exit**.
+2. Download the new `GlucoPC.exe` and open it.
+3. Go to **General → Startup → Install on this PC → Install**. It replaces the installed version. Your settings, accounts and history are kept.
+
+### Updating from version 2.5 or earlier (installed with `Instalar.bat`)
+
+Older versions used a script installer. Close GlucoPC (tray icon → **Exit**), then open the new `GlucoPC.exe`. When it asks to install, click **Yes**. It replaces the old installation, removes the old script files and adds GlucoPC to Windows' installed apps. Your settings are kept.
+
+### Uninstall
+
+*Windows Settings → Apps → Installed apps → GlucoPC → Uninstall.* GlucoPC closes by itself and removes its program, shortcuts and startup entry.
+
+Your settings and glucose history stay in `%APPDATA%\GlucoPC`, in case you reinstall. Delete that folder to remove them too.
+
+### Use it without installing
+
+Click **No** when asked and keep `GlucoPC.exe` wherever you like (for example a USB stick). Settings are still saved in `%APPDATA%\GlucoPC`. To start it with Windows anyway, turn on **General → Startup → Start when the PC starts**.
 
 ## 🛠 Build
 

@@ -31,33 +31,41 @@ namespace GlucoPC
         public bool UseAlarms { get; set; }
 
         public string Source { get; set; }
-        public string LibreUser { get; set; }
+        public string LibreUserEnc { get; set; }
+        [System.Web.Script.Serialization.ScriptIgnore]
+        public string LibreUser { get { return Crypto.Unprotect(LibreUserEnc); } set { LibreUserEnc = Crypto.Protect(value); } }
         public string LibrePassEnc { get; set; }
         public string LibreTld { get; set; }
         public string LibrePatientId { get; set; }
         public bool LibreAutoAcceptTou { get; set; }
         public string LibreVersion { get; set; }
         public string LibreStateEnc { get; set; }
-        public string DexUser { get; set; }
+        public string DexUserEnc { get; set; }
+        [System.Web.Script.Serialization.ScriptIgnore]
+        public string DexUser { get { return Crypto.Unprotect(DexUserEnc); } set { DexUserEnc = Crypto.Protect(value); } }
         public string DexPassEnc { get; set; }
         public string DexServer { get; set; }
-        public string MedUser { get; set; }
+        public string MedUserEnc { get; set; }
+        [System.Web.Script.Serialization.ScriptIgnore]
+        public string MedUser { get { return Crypto.Unprotect(MedUserEnc); } set { MedUserEnc = Crypto.Protect(value); } }
         public string MedPassEnc { get; set; }
         public string MedTld { get; set; }
         public string MedPatientId { get; set; }
         public string NsUrl { get; set; }
         public string NsSecretEnc { get; set; }
-        public string NsToken { get; set; }
+        public string NsTokenEnc { get; set; }
+        [System.Web.Script.Serialization.ScriptIgnore]
+        public string NsToken { get { return Crypto.Unprotect(NsTokenEnc); } set { NsTokenEnc = Crypto.Protect(value); } }
         public bool NsIobCob { get; set; }
         public bool NsTrustAll { get; set; }
 
         public PersonConfig()
         {
             Id = NewId(); Name = ""; Enabled = true; UseAlarms = true; Source = "";
-            LibreUser = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreAutoAcceptTou = true; LibreVersion = "4.17.0"; LibreStateEnc = "";
-            DexUser = ""; DexPassEnc = ""; DexServer = "eu";
-            MedUser = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = "";
-            NsUrl = ""; NsSecretEnc = ""; NsToken = ""; NsIobCob = true; NsTrustAll = true;
+            LibreUserEnc = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreAutoAcceptTou = true; LibreVersion = "4.17.0"; LibreStateEnc = "";
+            DexUserEnc = ""; DexPassEnc = ""; DexServer = "eu";
+            MedUserEnc = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = "";
+            NsUrl = ""; NsSecretEnc = ""; NsTokenEnc = ""; NsIobCob = true; NsTrustAll = false;
         }
 
         public static string NewId() { return Guid.NewGuid().ToString("N").Substring(0, 10); }
@@ -140,23 +148,31 @@ namespace GlucoPC
         public string Source { get; set; }
         public int IntervalMin { get; set; }
         public int DelaySec { get; set; }
-        public string LibreUser { get; set; }
+        public string LibreUserEnc { get; set; }
+        [System.Web.Script.Serialization.ScriptIgnore]
+        public string LibreUser { get { return Crypto.Unprotect(LibreUserEnc); } set { LibreUserEnc = Crypto.Protect(value); } }
         public string LibrePassEnc { get; set; }
         public string LibreTld { get; set; }
         public string LibrePatientId { get; set; }
         public bool LibreAutoAcceptTou { get; set; }
         public string LibreVersion { get; set; }
         public string LibreStateEnc { get; set; }
-        public string DexUser { get; set; }
+        public string DexUserEnc { get; set; }
+        [System.Web.Script.Serialization.ScriptIgnore]
+        public string DexUser { get { return Crypto.Unprotect(DexUserEnc); } set { DexUserEnc = Crypto.Protect(value); } }
         public string DexPassEnc { get; set; }
         public string DexServer { get; set; }
-        public string MedUser { get; set; }
+        public string MedUserEnc { get; set; }
+        [System.Web.Script.Serialization.ScriptIgnore]
+        public string MedUser { get { return Crypto.Unprotect(MedUserEnc); } set { MedUserEnc = Crypto.Protect(value); } }
         public string MedPassEnc { get; set; }
         public string MedTld { get; set; }
         public string MedPatientId { get; set; }
         public string NsUrl { get; set; }
         public string NsSecretEnc { get; set; }
-        public string NsToken { get; set; }
+        public string NsTokenEnc { get; set; }
+        [System.Web.Script.Serialization.ScriptIgnore]
+        public string NsToken { get { return Crypto.Unprotect(NsTokenEnc); } set { NsTokenEnc = Crypto.Protect(value); } }
         public bool NsIobCob { get; set; }
         public bool NsTrustAll { get; set; }
 
@@ -276,6 +292,8 @@ namespace GlucoPC
 
         // ---- general ----
         public bool StartWithWindows { get; set; }
+        /// <summary>The "install on this PC?" question was already asked (asked only once).</summary>
+        public bool InstallOffered { get; set; }
         public bool StartMinimized { get; set; }
         public bool TrayValueIcon { get; set; }
         public bool Hotkeys { get; set; }
@@ -283,10 +301,10 @@ namespace GlucoPC
         public AppSettings()
         {
             Source = ""; IntervalMin = 1; DelaySec = 10;
-            LibreUser = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreAutoAcceptTou = true; LibreVersion = "4.17.0"; LibreStateEnc = "";
-            DexUser = ""; DexPassEnc = ""; DexServer = "eu";
-            MedUser = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = "";
-            NsUrl = ""; NsSecretEnc = ""; NsToken = ""; NsIobCob = true; NsTrustAll = true;
+            LibreUserEnc = ""; LibrePassEnc = ""; LibreTld = "io"; LibrePatientId = ""; LibreAutoAcceptTou = true; LibreVersion = "4.17.0"; LibreStateEnc = "";
+            DexUserEnc = ""; DexPassEnc = ""; DexServer = "eu";
+            MedUserEnc = ""; MedPassEnc = ""; MedTld = "eu"; MedPatientId = "";
+            NsUrl = ""; NsSecretEnc = ""; NsTokenEnc = ""; NsIobCob = true; NsTrustAll = false;
 
             UseMmol = false; ShowOtherUnit = false; FiveMinDelta = true; RelativeTime = true;
             TargetMin = 70; TargetMax = 180; ObsoleteMin = 10;
@@ -355,12 +373,56 @@ namespace GlucoPC
             {
                 if (File.Exists(FilePath))
                 {
-                    var s = Json.De<AppSettings>(File.ReadAllText(FilePath));
-                    if (s != null) { s.EnsureDefaults(); return s; }
+                    string text = File.ReadAllText(FilePath);
+                    var s = Json.De<AppSettings>(text);
+                    if (s != null)
+                    {
+                        bool migrated = MigratePlainFields(text, s);
+                        s.EnsureDefaults();
+                        if (migrated) { s.Save(); Log.I("Usuarios y token cifrados en settings.json"); }
+                        return s;
+                    }
                 }
             }
             catch (Exception ex) { Log.E("Load settings: " + ex.Message); }
             return new AppSettings();
+        }
+
+        /// <summary>Fields that older versions saved as plain text; now stored encrypted in "...Enc".</summary>
+        static readonly string[] PlainFields = { "LibreUser", "DexUser", "MedUser", "NsToken" };
+
+        /// <summary>Encrypts plain-text usernames/tokens from older settings files (main person and other people).
+        /// Returns true if any were found, so the file is rewritten without them.</summary>
+        static bool MigratePlainFields(string text, AppSettings s)
+        {
+            bool any = false;
+            try
+            {
+                var raw = Json.Parse(text);
+                any |= MigratePlain(raw, s);
+                var arr = Json.Arr(raw, "People");
+                if (arr != null && s.People != null)
+                    for (int i = 0; i < arr.Length && i < s.People.Count; i++)
+                        if (s.People[i] != null) any |= MigratePlain(arr[i], s.People[i]);
+            }
+            catch (Exception ex) { Log.E("Migrate settings: " + ex.Message); }
+            return any;
+        }
+
+        static bool MigratePlain(object raw, object target)
+        {
+            bool any = false;
+            var t = target.GetType();
+            foreach (var name in PlainFields)
+            {
+                string v = Json.Str(raw, name, "");
+                if (v == "") continue;
+                any = true;
+                var enc = t.GetProperty(name + "Enc");
+                if (enc != null && string.IsNullOrEmpty((string)enc.GetValue(target, null)))
+                    t.GetProperty(name).SetValue(target, v, null);
+            }
+            return any;
         }
 
         /// <summary>Settings copy of another person: Save() stores into the main settings instead of the file.</summary>

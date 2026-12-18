@@ -115,7 +115,7 @@ namespace GlucoPC
                 {
                     Store.Current = r;
                     Store.Save();
-                    Log.I((Tag == "" ? "" : "[" + Tag + "] ") + "Nuevo valor " + r.Mgdl + " mg/dL de " + r.Source);
+                    Log.I((Tag == "" ? "" : "[" + Tag + "] ") + "Nuevo valor de " + r.Source);
                     var h = NewValue;
                     if (h != null) h(r);
                 }
@@ -244,7 +244,7 @@ namespace GlucoPC
             long lt;
             if (last.TryGetValue(fire, out lt) && now - lt < Math.Max(1, cfg.RepeatMin) * 60000L) return;
             last[fire] = now;
-            Log.I("Alarma: " + AlarmTypes.Name(fire) + " (" + r.Mgdl + " mg/dL)");
+            Log.I("Alarma: " + AlarmTypes.Name(fire));
             var h = Fired;
             if (h != null) h(fire, r);
         }
