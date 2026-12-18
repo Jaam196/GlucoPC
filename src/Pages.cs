@@ -563,7 +563,7 @@ namespace GlucoPC
             var bl = new Label { AutoSize = true, ForeColor = Theme.Dim, BackColor = Color.Transparent, Margin = new Padding(0, Theme.S(9), Theme.S(10), 0), MaximumSize = new Size(Theme.S(220), 0),
                 Text = string.IsNullOrEmpty(S.UiBgImage) ? I18n.T("Sin imagen") : Path.GetFileName(S.UiBgImage) };
             b.Row(I18n.T("Imagen de fondo"), I18n.T("JPG, PNG, BMP o GIF. Se copia a la carpeta de GlucoPC."), Flow(bl,
-                new FlatBtn("Importar...", true, "", delegate
+                new FlatBtn(I18n.T("Importar..."), true, "", delegate
                 {
                     string path = ImportImage();
                     if (path == null) return;
@@ -582,7 +582,7 @@ namespace GlucoPC
             var ol = new Label { AutoSize = true, ForeColor = Theme.Dim, BackColor = Color.Transparent, Margin = new Padding(0, Theme.S(9), Theme.S(10), 0), MaximumSize = new Size(Theme.S(220), 0),
                 Text = string.IsNullOrEmpty(S.OvBgImage) ? I18n.T("Sin imagen") : Path.GetFileName(S.OvBgImage) };
             o.Row(I18n.T("Imagen dentro del overlay"), I18n.T("Su transparencia sigue a \"Opacidad del fondo\" del overlay."), Flow(ol,
-                new FlatBtn("Importar...", true, "", delegate
+                new FlatBtn(I18n.T("Importar..."), true, "", delegate
                 {
                     string path = ImportImage();
                     if (path == null) return;
@@ -693,7 +693,7 @@ namespace GlucoPC
             Action upd = () => l.Text = string.IsNullOrEmpty(a.SoundFile) ? I18n.T("Tono predeterminado") : Path.GetFileName(a.SoundFile);
             upd();
             return Flow(l,
-                new FlatBtn("Elegir...", false, delegate
+                new FlatBtn(I18n.T("Elegir..."), false, delegate
                 {
                     using (var dlg = new OpenFileDialog { Filter = I18n.T("Audio (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma|Todos|*.*") })
                         if (dlg.ShowDialog(m) == DialogResult.OK) { a.SoundFile = dlg.FileName; upd(); S.Save(); }
@@ -749,7 +749,7 @@ namespace GlucoPC
 
             var d = p.Section(I18n.T("Datos"));
             d.Row(I18n.T("Copia de la configuración"), I18n.T("Las contraseñas se guardan cifradas con tu usuario de Windows y no sirven en otro PC."),
-                Flow(new FlatBtn("Exportar...", false, delegate { Export(); }), new FlatBtn("Importar...", false, delegate { Import(); })));
+                Flow(new FlatBtn(I18n.T("Exportar..."), false, delegate { Export(); }), new FlatBtn(I18n.T("Importar..."), false, delegate { Import(); })));
             d.Row(I18n.T("Carpeta de datos y registros"), null, new FlatBtn(I18n.T("Abrir carpeta"), false, "", delegate { Process.Start("explorer.exe", "\"" + Paths.Dir + "\""); }) { Anchor = AnchorStyles.Right });
             d.Row(I18n.T("Historial de glucosa"), I18n.T("Se guardan los últimos 8 días en este PC."), new FlatBtn(I18n.T("Borrar historial"), false, delegate
             {
