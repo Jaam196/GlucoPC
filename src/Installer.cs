@@ -21,7 +21,6 @@ namespace GlucoPC
         public static string Exe { get { return Path.Combine(Dir, "GlucoPC.exe"); } }
         static string MenuLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "GlucoPC.lnk"); } }
         static string DesktopLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "GlucoPC.lnk"); } }
-        static string Version { get { return Assembly.GetExecutingAssembly().GetName().Version.ToString(3); } }
 
         /// <summary>This copy is the installed one.</summary>
         public static bool RunningInstalled
@@ -60,7 +59,7 @@ namespace GlucoPC
                 using (var k = Registry.CurrentUser.CreateSubKey(UninstallKey))
                 {
                     k.SetValue("DisplayName", "GlucoPC");
-                    k.SetValue("DisplayVersion", Version);
+                    k.SetValue("DisplayVersion", Program.Version);
                     k.SetValue("Publisher", "GlucoPC contributors");
                     k.SetValue("DisplayIcon", Exe + ",0");
                     k.SetValue("InstallLocation", Dir);
@@ -83,7 +82,7 @@ namespace GlucoPC
             try
             {
                 using (var k = Registry.CurrentUser.OpenSubKey(UninstallKey, false))
-                    if (k != null && (k.GetValue("DisplayVersion") as string) == Version) return;
+                    if (k != null && (k.GetValue("DisplayVersion") as string) == Program.Version) return;
                 Register();
             }
             catch (Exception ex) { Log.E("Install repair: " + ex.Message); }

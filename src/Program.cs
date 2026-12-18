@@ -17,6 +17,9 @@ namespace GlucoPC
         public static EventWaitHandle ExitSignal;
         public const string ExitSignalName = "GlucoPC-exit";
 
+        /// <summary>Version of this program (from src/AssemblyInfo.cs), e.g. "2.5.4".</summary>
+        public static string Version { get { return typeof(Program).Assembly.GetName().Version.ToString(3); } }
+
         [STAThread]
         static void Main(string[] args)
         {

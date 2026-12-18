@@ -364,7 +364,7 @@
 376|Carpeta de datos y registros
 377|Abrir carpeta
 378|¿Borrar todo el historial de glucosa guardado en este PC?
-379|GlucoPC 2.5 — versión para Windows inspirada en GlucoDataHandler (pachi81).
+379|GlucoPC {0} — versión para Windows inspirada en GlucoDataHandler (pachi81).
 380|No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos.
 381|Configuración GlucoPC
 382|Configuración importada. GlucoPC se reiniciará.

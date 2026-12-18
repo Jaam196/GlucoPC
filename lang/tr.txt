@@ -350,7 +350,7 @@
 376|Veri ve günlük klasörü
 377|Klasörü aç
 378|Bu bilgisayarda kayıtlı tüm glukoz geçmişi silinsin mi?
-379|GlucoPC 2.5 — GlucoDataHandler'dan (pachi81) esinlenen Windows sürümü.
+379|GlucoPC {0} — GlucoDataHandler'dan (pachi81) esinlenen Windows sürümü.
 380|Tıbbi cihaz değildir: tedavi kararlarını yalnızca bu verilere dayanarak vermeyin.
 381|GlucoPC ayarları
 382|Ayarlar içe aktarıldı. GlucoPC yeniden başlatılacak.
