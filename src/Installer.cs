@@ -107,7 +107,23 @@ namespace GlucoPC
                 "GlucoPC", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             CloseRunning();
             Uninstall();
+            ForgetInstall();
             MessageBox.Show(I18n.T("GlucoPC se ha desinstalado."), "GlucoPC", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        /// <summary>Settings and history are kept after uninstalling, but not the install choices: a copy opened
+        /// later asks again whether to install, and does not put itself back in Windows start-up.
+        /// Reloaded here because the running copy saved its settings when it closed.</summary>
+        static void ForgetInstall()
+        {
+            try
+            {
+                var s = AppSettings.Load();
+                s.InstallOffered = false;
+                s.StartWithWindows = false;
+                s.Save();
+            }
+            catch (Exception ex) { Log.E("Reset install settings: " + ex.Message); }
         }
 
         /// <summary>Asks the running copy to exit normally (it saves first) and waits for it.</summary>
