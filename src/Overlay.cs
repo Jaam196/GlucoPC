@@ -454,7 +454,7 @@ namespace GlucoPC
             var adj = new ToolStripMenuItem(I18n.T("Modo ajuste (ajuste rápido)..."), null, delegate { main.ShowQuick(); });
             adj.Font = new Font(adj.Font, FontStyle.Bold);
             m.Items.Add(adj);
-            m.Items.Add("Abrir GlucoPC", null, delegate { main.ShowMain(); });
+            m.Items.Add(I18n.T("Abrir GlucoPC"), null, delegate { main.ShowMain(); });
             m.Items.Add(I18n.T("Configuración completa..."), null, delegate { main.ShowSettings(3); });
             m.Items.Add(new ToolStripSeparator());
             var show = new ToolStripMenuItem(I18n.T("Mostrar overlay (Ctrl+Alt+G)"), null, delegate { S.OvEnabled = !S.OvEnabled; main.SettingsChanged(false); });

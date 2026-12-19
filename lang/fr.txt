@@ -121,7 +121,7 @@
 136|Plage cible
 137|Minimum
 138|Maximum
-139|La couleur d'alarme est utilisée sous le seuil de l'alarme \"Basse\" et au-dessus de celui de \"Haute\".
+139|La couleur d'alarme est utilisée quand la glycémie est égale ou inférieure au seuil de l'alarme \"Basse\", ou égale ou supérieure à celui de \"Haute\".
 140|Couleurs
 141|Hors plage
 142|Alarme
@@ -350,7 +350,7 @@
 376|Dossier des données et journaux
 377|Ouvrir le dossier
 378|Supprimer tout l'historique de glycémie enregistré sur ce PC ?
-379|GlucoPC 2.5 — version Windows inspirée de GlucoDataHandler (pachi81).
+379|GlucoPC {0} — version Windows inspirée de GlucoDataHandler (pachi81).
 380|Ce n'est pas un dispositif médical : ne prenez pas de décisions de traitement uniquement avec ces données.
 381|Paramètres GlucoPC
 382|Paramètres importés. GlucoPC va redémarrer.
@@ -433,3 +433,22 @@
 459|Envoyer la glycémie et les alarmes à PhoneBox
 460|Affiche votre glycémie sur un téléphone Android relié au PC. PhoneBox doit être ouvert sur ce PC ; sinon, rien ne se passe.
 461|Glycémie
+462|Uniquement pour des serveurs locaux de confiance : désactive la vérification de sécurité de la connexion.
+463|Attention : avec une adresse http:// ou avec « Accepter les certificats non valides » activé, d'autres personnes sur ton réseau peuvent voir ton API secret et ton token. Utilise https:// dès que possible.
+464|Installer GlucoPC sur ce PC ?\n\nIl sera copié dans ton dossier de programmes, avec des raccourcis dans le menu Démarrer et sur le bureau, et démarrera avec Windows. Aucun droit administrateur requis.\n\nTu peux aussi le faire plus tard depuis les paramètres de GlucoPC.
+465|Installer sur ce PC
+466|Copie GlucoPC dans ton dossier de programmes, crée des raccourcis et l'ajoute aux applications installées de Windows.
+467|Installer
+468|GlucoPC est installé sur ce PC. Pour le désinstaller : Paramètres Windows > Applications > Applications installées > GlucoPC.
+469|Impossible d'installer : 
+470|Désinstaller GlucoPC ?\n\nTes paramètres et ton historique sont conservés dans {0}.
+471|GlucoPC a été désinstallé.
+472|Ouvrir GlucoPC
+473|Importer...
+474|Exporter...
+475|Choisir...
+476|stable
+477|élevée
+478|2.5 ou antérieure
+479|Une nouvelle version de GlucoPC est disponible.\n\nInstallée : {0}\nNouvelle : {1}\n\nMettre à jour maintenant ? GlucoPC va se fermer et se rouvrir. Tes paramètres et ton historique sont conservés.
+480|GlucoPC est encore ouvert et n'a pas pu être fermé.\n\nFerme-le (clic droit sur son icône près de l'horloge > Quitter), puis rouvre ce fichier pour mettre à jour.

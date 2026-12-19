@@ -81,14 +81,58 @@ Esta aplicación se creó conversando con **Claude** (Anthropic), sin escribir e
 
 ## ⬇ Instalación
 
-1. Descarga el `.zip` de la [última versión](../../releases/latest) y descomprímelo.
-2. Ejecuta **`Instalar.bat`** (no necesita permisos de administrador). Crea accesos directos y lo deja arrancando con Windows.
-   *(También puedes abrir `GlucoPC.exe` directamente, sin instalar.)*
-3. En **Fuente de datos** elige tu servicio, escribe tu usuario y contraseña y pulsa **Guardar y conectar**.
+**Requisitos:** Windows 10 u 11. No hay que instalar nada más: GlucoPC usa .NET Framework 4.8, que ya viene con Windows. No necesita permisos de administrador.
 
-Para quitarlo: `Desinstalar.bat`. Requisitos: Windows 10/11 (usa .NET Framework 4.8, ya incluido en Windows).
+### Instalar
 
-> Windows SmartScreen puede avisar porque el `.exe` no está firmado digitalmente. Pulsa *Más información → Ejecutar de todas formas*, o compílalo tú mismo.
+1. Descarga **`GlucoPC.exe`** de la [última versión](../../releases/latest). Descárgalo siempre de esta página, no de otras webs.
+2. Abre `GlucoPC.exe`.
+3. La primera vez, GlucoPC pregunta **«¿Instalar GlucoPC en este PC?»**. Pulsa **Sí**. GlucoPC entonces:
+   - se copia en `%LOCALAPPDATA%\Programs\GlucoPC`;
+   - crea accesos directos en el menú Inicio y en el escritorio;
+   - arranca con Windows (aparece en *Administrador de tareas → Aplicaciones de arranque*);
+   - aparece en *Configuración de Windows → Aplicaciones → Aplicaciones instaladas*.
+
+   La copia instalada se abre sola. Puedes borrar el `GlucoPC.exe` que descargaste.
+4. En **Fuente de datos**, elige tu servicio, escribe tu usuario y contraseña y pulsa **Guardar y conectar**.
+
+> ¿Pulsaste **No**? GlucoPC funciona desde donde está y no vuelve a preguntar. Para instalarlo más tarde: **General → Inicio → Instalar en este PC → Instalar**.
+
+### Si Windows o tu antivirus avisan
+
+GlucoPC es gratuito y de código abierto, pero el `.exe` **todavía no está firmado digitalmente**. Los programas nuevos y sin firma suelen tratarse como sospechosos hasta que los usa suficiente gente.
+
+- **Windows SmartScreen** («Windows protegió su PC»): pulsa **Más información → Ejecutar de todas formas**.
+- **Antivirus (p. ej. ESET)** bloquea la descarga o el archivo: es un falso positivo. Antes de permitir el archivo, comprueba que viene de la [página de versiones](../../releases/latest) de este repositorio. Después tu antivirus puede restaurarlo o añadirle una excepción. Por favor, notifícalo también como falso positivo al fabricante de tu antivirus (la mayoría tiene en su web un formulario para «enviar una muestra» o «falso positivo»). Así ayudas a todos.
+- Si prefieres no fiarte de un `.exe` descargado, **compílalo tú mismo** desde este código: mira [Compilar](#-compilar). Es un solo comando.
+
+### Actualizar a una versión nueva
+
+1. Descarga el nuevo `GlucoPC.exe` y ábrelo. No hace falta cerrar GlucoPC antes.
+2. GlucoPC pregunta **«Hay una versión nueva de GlucoPC… ¿Actualizar ahora?»** y muestra la versión instalada y la nueva. Pulsa **Sí**.
+
+GlucoPC cierra la copia abierta, sustituye la versión instalada y abre la nueva. Tu configuración, tus cuentas, tu historial y tu elección de arranque con Windows se conservan. Puedes comprobar la versión en **General → Acerca de**.
+
+> Si abres un `GlucoPC.exe` de la misma versión que la instalada (o más antigua), no pregunta nada: simplemente abre el GlucoPC instalado. GlucoPC nunca sustituye una versión más nueva por una más antigua.
+
+### Si tenías la versión 2.5 o anterior (instalada con `Instalar.bat`)
+
+Las versiones antiguas usaban un instalador por script y no se pueden cerrar automáticamente:
+
+1. Cierra GlucoPC: clic derecho en su icono junto al reloj de Windows → **Salir**.
+2. Abre el nuevo `GlucoPC.exe`. Cuando pregunte si quieres actualizar, pulsa **Sí**.
+
+Sustituye la instalación antigua, borra los archivos del script y añade GlucoPC a las aplicaciones instaladas de Windows. Tu configuración se conserva.
+
+### Desinstalar
+
+*Configuración de Windows → Aplicaciones → Aplicaciones instaladas → GlucoPC → Desinstalar.* GlucoPC se cierra solo y quita el programa, los accesos directos y el arranque con Windows.
+
+Tu configuración y tu historial de glucosa se quedan en `%APPDATA%\GlucoPC`, por si lo vuelves a instalar. Borra esa carpeta si quieres eliminarlos también.
+
+### Usarlo sin instalar
+
+Pulsa **No** cuando pregunte y guarda `GlucoPC.exe` donde quieras (por ejemplo, en un USB). La configuración se guarda igualmente en `%APPDATA%\GlucoPC`. Para que arranque con Windows de todos modos, activa **General → Inicio → Iniciar al encender el PC**.
 
 ## 🛠 Compilar
 

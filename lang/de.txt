@@ -121,7 +121,7 @@
 136|Zielbereich
 137|Minimum
 138|Maximum
-139|Die Alarmfarbe wird unter der Schwelle des Alarms \"Niedrig\" und über der von \"Hoch\" verwendet.
+139|Die Alarmfarbe wird verwendet, wenn die Glukose gleich oder unter der Schwelle des Alarms \"Niedrig\" oder gleich oder über der von \"Hoch\" liegt.
 140|Farben
 141|Außerhalb des Bereichs
 142|Alarm
@@ -350,7 +350,7 @@
 376|Daten- und Protokollordner
 377|Ordner öffnen
 378|Den gesamten auf diesem PC gespeicherten Glukoseverlauf löschen?
-379|GlucoPC 2.5 — Windows-Version, inspiriert von GlucoDataHandler (pachi81).
+379|GlucoPC {0} — Windows-Version, inspiriert von GlucoDataHandler (pachi81).
 380|Kein Medizinprodukt: triff keine Behandlungsentscheidungen nur auf Grundlage dieser Daten.
 381|GlucoPC-Einstellungen
 382|Einstellungen importiert. GlucoPC startet neu.
@@ -433,3 +433,22 @@
 459|Glukose und Alarme an PhoneBox senden
 460|Zeigt deine Glukose auf einem mit dem PC verbundenen Android-Handy. PhoneBox muss auf diesem PC laufen; sonst passiert nichts.
 461|Glukose
+462|Nur für vertrauenswürdige lokale Server: schaltet die Sicherheitsprüfung der Verbindung ab.
+463|Achtung: Mit einer http://-Adresse oder mit aktiviertem „Ungültige Zertifikate akzeptieren“ können andere in deinem Netzwerk dein API-Secret und deinen Token sehen. Verwende wann immer möglich https://.
+464|GlucoPC auf diesem PC installieren?\n\nEs wird in deinen Programmordner kopiert, mit Verknüpfungen im Startmenü und auf dem Desktop, und startet mit Windows. Keine Administratorrechte nötig.\n\nDu kannst das auch später in den Einstellungen von GlucoPC tun.
+465|Auf diesem PC installieren
+466|Kopiert GlucoPC in deinen Programmordner, erstellt Verknüpfungen und fügt es den installierten Apps von Windows hinzu.
+467|Installieren
+468|GlucoPC ist auf diesem PC installiert. Zum Deinstallieren: Windows-Einstellungen > Apps > Installierte Apps > GlucoPC.
+469|Installation fehlgeschlagen: 
+470|GlucoPC deinstallieren?\n\nDeine Einstellungen und dein Verlauf bleiben in {0}.
+471|GlucoPC wurde deinstalliert.
+472|GlucoPC öffnen
+473|Importieren...
+474|Exportieren...
+475|Auswählen...
+476|stabil
+477|hoch
+478|2.5 oder älter
+479|Eine neue Version von GlucoPC ist verfügbar.\n\nInstalliert: {0}\nNeu: {1}\n\nJetzt aktualisieren? GlucoPC wird geschlossen und wieder geöffnet. Deine Einstellungen und dein Verlauf bleiben erhalten.
+480|GlucoPC ist noch geöffnet und konnte nicht geschlossen werden.\n\nSchließe es (Rechtsklick auf das Symbol neben der Uhr > Beenden) und öffne diese Datei dann erneut, um zu aktualisieren.

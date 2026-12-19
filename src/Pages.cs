@@ -172,7 +172,8 @@ namespace GlucoPC
             ng.Row(I18n.T("API secret"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(S.NsSecretEnc), true, v => { S.NsSecretEnc = Crypto.Protect(v); SrcChanged(false); }));
             ng.Row(I18n.T("Token de acceso"), I18n.T("Opcional."), Inp(S.NsToken, true, v => { S.NsToken = v.Trim(); SrcChanged(false); }));
             ng.Row(I18n.T("Leer IOB y COB"), null, T(S.NsIobCob, v => { S.NsIobCob = v; SrcChanged(false); }));
-            ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Necesario para algunos servidores locales."), T(S.NsTrustAll, v => { S.NsTrustAll = v; SrcChanged(false); }));
+            ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Solo para servidores locales de confianza: desactiva la comprobación de seguridad de la conexión."), T(S.NsTrustAll, v => { S.NsTrustAll = v; SrcChanged(false); }));
+            ng.Note(I18n.T("Aviso: con una dirección http:// o con 'Aceptar certificados no válidos' activado, otros en tu red pueden ver tu API secret y tu token. Usa https:// siempre que puedas."));
             groups["nightscout"] = Take(p, before);
 
             before = p.Controls.Count;
@@ -326,7 +327,8 @@ namespace GlucoPC
                 ng.Row(I18n.T("API secret"), I18n.T("Pulsa el ojo para ver lo que escribes."), Inp(Crypto.Unprotect(pc.NsSecretEnc), true, v => { pc.NsSecretEnc = Crypto.Protect(v); dirty(); }));
                 ng.Row(I18n.T("Token de acceso"), I18n.T("Opcional."), Inp(pc.NsToken, true, v => { pc.NsToken = v.Trim(); dirty(); }));
                 ng.Row(I18n.T("Leer IOB y COB"), null, T(pc.NsIobCob, v => { pc.NsIobCob = v; dirty(); }));
-                ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Necesario para algunos servidores locales."), T(pc.NsTrustAll, v => { pc.NsTrustAll = v; dirty(); }));
+                ng.Row(I18n.T("Aceptar certificados no válidos"), I18n.T("Solo para servidores locales de confianza: desactiva la comprobación de seguridad de la conexión."), T(pc.NsTrustAll, v => { pc.NsTrustAll = v; dirty(); }));
+                ng.Note(I18n.T("Aviso: con una dirección http:// o con 'Aceptar certificados no válidos' activado, otros en tu red pueden ver tu API secret y tu token. Usa https:// siempre que puedas."));
                 fields["nightscout"] = ng;
 
                 // status and actions
@@ -381,7 +383,7 @@ namespace GlucoPC
             var r = p.Section(I18n.T("Rango objetivo"));
             r.Row(I18n.T("Mínimo"), null, GlucoseNum(S.TargetMin, 40, 200, v => { S.TargetMin = v; Changed(); }));
             r.Row(I18n.T("Máximo"), null, GlucoseNum(S.TargetMax, 100, 400, v => { S.TargetMax = v; Changed(); }));
-            r.Note(I18n.T("El color de alarma se usa por debajo del umbral de la alarma \"Baja\" y por encima del de \"Alta\"."));
+            r.Note(I18n.T("El color de alarma se usa cuando la glucosa es igual o menor que el umbral de la alarma \"Baja\", o igual o mayor que el de \"Alta\"."));
 
             var k = p.Section(I18n.T("Colores"));
             k.Row(I18n.T("En rango"), null, Sw(S.ColorOk, v => { S.ColorOk = v; Changed(); }));
@@ -561,7 +563,7 @@ namespace GlucoPC
             var bl = new Label { AutoSize = true, ForeColor = Theme.Dim, BackColor = Color.Transparent, Margin = new Padding(0, Theme.S(9), Theme.S(10), 0), MaximumSize = new Size(Theme.S(220), 0),
                 Text = string.IsNullOrEmpty(S.UiBgImage) ? I18n.T("Sin imagen") : Path.GetFileName(S.UiBgImage) };
             b.Row(I18n.T("Imagen de fondo"), I18n.T("JPG, PNG, BMP o GIF. Se copia a la carpeta de GlucoPC."), Flow(bl,
-                new FlatBtn("Importar...", true, "", delegate
+                new FlatBtn(I18n.T("Importar..."), true, "", delegate
                 {
                     string path = ImportImage();
                     if (path == null) return;
@@ -580,7 +582,7 @@ namespace GlucoPC
             var ol = new Label { AutoSize = true, ForeColor = Theme.Dim, BackColor = Color.Transparent, Margin = new Padding(0, Theme.S(9), Theme.S(10), 0), MaximumSize = new Size(Theme.S(220), 0),
                 Text = string.IsNullOrEmpty(S.OvBgImage) ? I18n.T("Sin imagen") : Path.GetFileName(S.OvBgImage) };
             o.Row(I18n.T("Imagen dentro del overlay"), I18n.T("Su transparencia sigue a \"Opacidad del fondo\" del overlay."), Flow(ol,
-                new FlatBtn("Importar...", true, "", delegate
+                new FlatBtn(I18n.T("Importar..."), true, "", delegate
                 {
                     string path = ImportImage();
                     if (path == null) return;
@@ -691,7 +693,7 @@ namespace GlucoPC
             Action upd = () => l.Text = string.IsNullOrEmpty(a.SoundFile) ? I18n.T("Tono predeterminado") : Path.GetFileName(a.SoundFile);
             upd();
             return Flow(l,
-                new FlatBtn("Elegir...", false, delegate
+                new FlatBtn(I18n.T("Elegir..."), false, delegate
                 {
                     using (var dlg = new OpenFileDialog { Filter = I18n.T("Audio (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma|Todos|*.*") })
                         if (dlg.ShowDialog(m) == DialogResult.OK) { a.SoundFile = dlg.FileName; upd(); S.Save(); }
@@ -718,6 +720,15 @@ namespace GlucoPC
             var s = p.Section(I18n.T("Inicio"));
             s.Row(I18n.T("Iniciar al encender el PC"), I18n.T("GlucoPC arranca con Windows y muestra el overlay."), T(S.StartWithWindows, v => { S.StartWithWindows = v; Autostart.Set(v); S.Save(); }));
             s.Row(I18n.T("Abrir solo el overlay al iniciar"), I18n.T("Al abrirlo tú, sin la ventana principal (al encender el PC siempre arranca minimizado)."), T(S.StartMinimized, v => { S.StartMinimized = v; S.Save(); }));
+            if (Installer.RunningInstalled)
+                s.Note(I18n.T("GlucoPC está instalado en este PC. Para desinstalarlo: Configuración de Windows > Aplicaciones > Aplicaciones instaladas > GlucoPC."));
+            else
+                s.Row(I18n.T("Instalar en este PC"), I18n.T("Copia GlucoPC a tu carpeta de programas, crea accesos directos y lo añade a las aplicaciones instaladas de Windows."),
+                    new FlatBtn(I18n.T("Instalar"), true, delegate
+                    {
+                        try { Program.RestartPath = Installer.Install(S); m.BeginInvoke(new Action(m.ExitApp)); }
+                        catch (Exception ex) { Log.E("Install: " + ex); MessageBox.Show(m, I18n.T("No se pudo instalar: ") + ex.Message, "GlucoPC"); }
+                    }) { Anchor = AnchorStyles.Right });
 
             var pb = p.Section(I18n.T("Enviar al móvil (PhoneBox)"));
             pb.Row(I18n.T("Enviar la glucosa y las alarmas a PhoneBox"),
@@ -738,7 +749,7 @@ namespace GlucoPC
 
             var d = p.Section(I18n.T("Datos"));
             d.Row(I18n.T("Copia de la configuración"), I18n.T("Las contraseñas se guardan cifradas con tu usuario de Windows y no sirven en otro PC."),
-                Flow(new FlatBtn("Exportar...", false, delegate { Export(); }), new FlatBtn("Importar...", false, delegate { Import(); })));
+                Flow(new FlatBtn(I18n.T("Exportar..."), false, delegate { Export(); }), new FlatBtn(I18n.T("Importar..."), false, delegate { Import(); })));
             d.Row(I18n.T("Carpeta de datos y registros"), null, new FlatBtn(I18n.T("Abrir carpeta"), false, "", delegate { Process.Start("explorer.exe", "\"" + Paths.Dir + "\""); }) { Anchor = AnchorStyles.Right });
             d.Row(I18n.T("Historial de glucosa"), I18n.T("Se guardan los últimos 8 días en este PC."), new FlatBtn(I18n.T("Borrar historial"), false, delegate
             {
@@ -747,7 +758,7 @@ namespace GlucoPC
             }) { Anchor = AnchorStyles.Right });
 
             var a = p.Section(I18n.T("Acerca de"));
-            a.Note(I18n.T("GlucoPC 2.5 — versión para Windows inspirada en GlucoDataHandler (pachi81).") + "\n" + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
+            a.Note(I18n.T("GlucoPC {0} — versión para Windows inspirada en GlucoDataHandler (pachi81).", Program.Version) + "\n" + I18n.T("No es un dispositivo médico: no tomes decisiones de tratamiento solo con estos datos."));
             return p;
         }
 

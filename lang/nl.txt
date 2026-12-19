@@ -121,7 +121,7 @@
 136|Doelbereik
 137|Minimum
 138|Maximum
-139|De alarmkleur wordt gebruikt onder de drempel van alarm \"Laag\" en boven die van \"Hoog\".
+139|De alarmkleur wordt gebruikt als de glucose gelijk aan of lager is dan de drempel van alarm \"Laag\", of gelijk aan of hoger dan die van \"Hoog\".
 140|Kleuren
 141|Buiten bereik
 142|Alarm
@@ -350,7 +350,7 @@
 376|Map voor gegevens en logboeken
 377|Map openen
 378|Alle op deze pc opgeslagen glucosegeschiedenis wissen?
-379|GlucoPC 2.5 — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
+379|GlucoPC {0} — Windows-versie geïnspireerd op GlucoDataHandler (pachi81).
 380|Geen medisch hulpmiddel: neem geen behandelbeslissingen alleen op basis van deze gegevens.
 381|GlucoPC-instellingen
 382|Instellingen geïmporteerd. GlucoPC wordt opnieuw gestart.
@@ -433,3 +433,22 @@
 459|Glucose en alarmen naar PhoneBox sturen
 460|Toont je glucose op een Android-telefoon die met de pc is verbonden. PhoneBox moet op deze pc draaien; anders gebeurt er niets.
 461|Glucose
+462|Alleen voor vertrouwde lokale servers: schakelt de beveiligingscontrole van de verbinding uit.
+463|Let op: met een http://-adres of met 'Ongeldige certificaten accepteren' aan kunnen anderen op je netwerk je API secret en token zien. Gebruik waar mogelijk https://.
+464|GlucoPC op deze pc installeren?\n\nHet wordt naar je programmamap gekopieerd, met snelkoppelingen in het Startmenu en op het bureaublad, en start mee met Windows. Geen beheerdersrechten nodig.\n\nJe kunt dit ook later doen via de instellingen van GlucoPC.
+465|Installeren op deze pc
+466|Kopieert GlucoPC naar je programmamap, maakt snelkoppelingen en voegt het toe aan de geïnstalleerde apps van Windows.
+467|Installeren
+468|GlucoPC is op deze pc geïnstalleerd. Verwijderen: Windows-instellingen > Apps > Geïnstalleerde apps > GlucoPC.
+469|Installeren mislukt: 
+470|GlucoPC verwijderen?\n\nJe instellingen en geschiedenis blijven bewaard in {0}.
+471|GlucoPC is verwijderd.
+472|GlucoPC openen
+473|Importeren...
+474|Exporteren...
+475|Kiezen...
+476|stabiel
+477|hoog
+478|2.5 of ouder
+479|Er is een nieuwe versie van GlucoPC.\n\nGeïnstalleerd: {0}\nNieuw: {1}\n\nNu bijwerken? GlucoPC wordt gesloten en weer geopend. Je instellingen en geschiedenis blijven bewaard.
+480|GlucoPC is nog geopend en kon niet worden gesloten.\n\nSluit het (rechtsklik op het pictogram naast de klok > Afsluiten) en open dit bestand daarna opnieuw om bij te werken.

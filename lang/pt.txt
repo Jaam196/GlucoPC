@@ -121,7 +121,7 @@
 136|Faixa alvo
 137|Mínimo
 138|Máximo
-139|A cor de alarme é usada abaixo do limite do alarme \"Baixa\" e acima do de \"Alta\".
+139|A cor de alarme é usada quando a glicose é igual ou inferior ao limite do alarme \"Baixa\", ou igual ou superior ao de \"Alta\".
 140|Cores
 141|Fora da faixa
 142|Alarme
@@ -350,7 +350,7 @@
 376|Pasta de dados e registros
 377|Abrir pasta
 378|Apagar todo o histórico de glicose guardado neste PC?
-379|GlucoPC 2.5 — versão para Windows inspirada no GlucoDataHandler (pachi81).
+379|GlucoPC {0} — versão para Windows inspirada no GlucoDataHandler (pachi81).
 380|Não é um dispositivo médico: não tome decisões de tratamento só com estes dados.
 381|Configurações do GlucoPC
 382|Configurações importadas. O GlucoPC será reiniciado.
@@ -433,3 +433,22 @@
 459|Enviar a glicose e os alarmes para o PhoneBox
 460|Mostra a glicose num telemóvel Android ligado ao PC. Precisa do PhoneBox aberto neste PC; se não estiver, nada acontece.
 461|Glicose
+462|Só para servidores locais de confiança: desativa a verificação de segurança da ligação.
+463|Aviso: com um endereço http:// ou com 'Aceitar certificados inválidos' ativado, outras pessoas na sua rede podem ver o seu API secret e o seu token. Use https:// sempre que puder.
+464|Instalar o GlucoPC neste PC?\n\nSerá copiado para a sua pasta de programas, com atalhos no menu Iniciar e no ambiente de trabalho, e iniciará com o Windows. Não precisa de permissões de administrador.\n\nTambém pode fazê-lo mais tarde nas definições do GlucoPC.
+465|Instalar neste PC
+466|Copia o GlucoPC para a sua pasta de programas, cria atalhos e adiciona-o às aplicações instaladas do Windows.
+467|Instalar
+468|O GlucoPC está instalado neste PC. Para o desinstalar: Definições do Windows > Aplicações > Aplicações instaladas > GlucoPC.
+469|Não foi possível instalar: 
+470|Desinstalar o GlucoPC?\n\nAs suas definições e o histórico ficam guardados em {0}.
+471|O GlucoPC foi desinstalado.
+472|Abrir o GlucoPC
+473|Importar...
+474|Exportar...
+475|Escolher...
+476|estável
+477|alta
+478|2.5 ou anterior
+479|Há uma nova versão do GlucoPC.\n\nInstalada: {0}\nNova: {1}\n\nAtualizar agora? O GlucoPC vai fechar e abrir de novo. As suas definições e o histórico são mantidos.
+480|O GlucoPC ainda está aberto e não foi possível fechá-lo.\n\nFeche-o (clique direito no ícone junto ao relógio > Sair) e volte a abrir este ficheiro para atualizar.

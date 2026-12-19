@@ -1,64 +1,92 @@
 using System;
 using System.IO;
-using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+using System.Text;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
 namespace GlucoPC
 {
-    /// <summary>Start with Windows: shortcut in the user's Startup folder (shown in Task Manager > Startup apps)
-    /// plus the classic Run registry entry as a fallback. A second copy exits silently, so both are safe.</summary>
+    /// <summary>Start with Windows: one entry in the user's Run key (shown in Task Manager > Startup apps).
+    /// If the user disables it in Task Manager, that choice is respected.</summary>
     static class Autostart
     {
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        static string LinkPath { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "GlucoPC.lnk"); } }
+
+        /// <summary>Shortcut that older versions put in the Startup folder (removed: the Run entry is enough).</summary>
+        static string LegacyLink { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "GlucoPC.lnk"); } }
 
         public static bool IsEnabled()
         {
             try
             {
-                if (File.Exists(LinkPath)) return true;
                 using (var k = Registry.CurrentUser.OpenSubKey(RunKey, false))
                     return k != null && k.GetValue("GlucoPC") != null;
             }
             catch { return false; }
         }
 
-        public static void Set(bool on)
+        /// <summary>exe = program to start (default: this one).</summary>
+        public static void Set(bool on, string exe = null)
         {
-            string exe = Application.ExecutablePath;
+            if (exe == null) exe = Application.ExecutablePath;
             try
             {
-                using (var k = Registry.CurrentUser.OpenSubKey(RunKey, true))
+                using (var k = Registry.CurrentUser.CreateSubKey(RunKey))
                 {
                     if (on) k.SetValue("GlucoPC", "\"" + exe + "\" /min");
                     else k.DeleteValue("GlucoPC", false);
                 }
-                // make sure Task Manager has not disabled it
-                using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run", true))
-                    if (k != null && on) k.DeleteValue("GlucoPC", false);
             }
             catch (Exception ex) { Log.E("Autostart registry: " + ex.Message); }
-            try
-            {
-                if (on) CreateShortcut(LinkPath, exe, "/min");
-                else if (File.Exists(LinkPath)) File.Delete(LinkPath);
-            }
-            catch (Exception ex) { Log.E("Autostart shortcut: " + ex.Message); }
+            try { if (File.Exists(LegacyLink)) File.Delete(LegacyLink); }
+            catch (Exception ex) { Log.E("Autostart old shortcut: " + ex.Message); }
+        }
+    }
+
+    /// <summary>Creates .lnk shortcuts with the Windows shell link interface.</summary>
+    static class Shortcut
+    {
+        [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+        class ShellLink { }
+
+        [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")]
+        interface IShellLinkW
+        {
+            void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder file, int cch, IntPtr fd, uint flags);
+            void GetIDList(out IntPtr pidl);
+            void SetIDList(IntPtr pidl);
+            void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder name, int cch);
+            void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string name);
+            void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder dir, int cch);
+            void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string dir);
+            void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder args, int cch);
+            void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string args);
+            void GetHotkey(out short hotkey);
+            void SetHotkey(short hotkey);
+            void GetShowCmd(out int showCmd);
+            void SetShowCmd(int showCmd);
+            void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int cch, out int index);
+            void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string path, int index);
+            void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string rel, uint reserved);
+            void Resolve(IntPtr hwnd, uint flags);
+            void SetPath([MarshalAs(UnmanagedType.LPWStr)] string file);
         }
 
-        public static void CreateShortcut(string link, string target, string args)
+        public static void Create(string link, string target, string args, string description)
         {
-            var t = Type.GetTypeFromProgID("WScript.Shell");
-            object shell = Activator.CreateInstance(t);
-            object sc = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { link });
-            var st = sc.GetType();
-            st.InvokeMember("TargetPath", BindingFlags.SetProperty, null, sc, new object[] { target });
-            st.InvokeMember("Arguments", BindingFlags.SetProperty, null, sc, new object[] { args });
-            st.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, sc, new object[] { Path.GetDirectoryName(target) });
-            st.InvokeMember("Description", BindingFlags.SetProperty, null, sc, new object[] { "GlucoPC - glucosa en pantalla" });
-            st.InvokeMember("IconLocation", BindingFlags.SetProperty, null, sc, new object[] { target + ",0" });
-            st.InvokeMember("Save", BindingFlags.InvokeMethod, null, sc, null);
+            var sl = (IShellLinkW)new ShellLink();
+            try
+            {
+                sl.SetPath(target);
+                sl.SetArguments(args ?? "");
+                sl.SetWorkingDirectory(Path.GetDirectoryName(target));
+                sl.SetDescription(description ?? "");
+                sl.SetIconLocation(target, 0);
+                ((IPersistFile)sl).Save(link, true);
+            }
+            finally { Marshal.ReleaseComObject(sl); }
         }
     }
 }

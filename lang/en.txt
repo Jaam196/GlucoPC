@@ -123,7 +123,7 @@
 136|Target range
 137|Minimum
 138|Maximum
-139|The alarm colour is used below the \"Low\" alarm threshold and above the \"High\" one.
+139|The alarm colour is used when glucose is at or below the \"Low\" alarm threshold, or at or above the \"High\" one.
 140|Colours
 141|Out of range
 142|Alarm
@@ -352,7 +352,7 @@
 376|Data and log folder
 377|Open folder
 378|Delete all glucose history stored on this PC?
-379|GlucoPC 2.5 — Windows version inspired by GlucoDataHandler (pachi81).
+379|GlucoPC {0} — Windows version inspired by GlucoDataHandler (pachi81).
 380|Not a medical device: do not make treatment decisions based only on this data.
 381|GlucoPC settings
 382|Settings imported. GlucoPC will restart.
@@ -435,3 +435,22 @@
 459|Send glucose and alarms to PhoneBox
 460|Shows your glucose on an Android phone connected to the PC. Needs PhoneBox running on this PC; if it isn't, nothing happens.
 461|Glucose
+462|Only for trusted local servers: turns off the connection's security check.
+463|Warning: with an http:// address or with 'Accept invalid certificates' on, others on your network can see your API secret and token. Use https:// whenever you can.
+464|Install GlucoPC on this PC?\n\nIt will be copied to your programs folder, with shortcuts in the Start menu and on the desktop, and will start with Windows. No administrator rights needed.\n\nYou can also do this later from GlucoPC's settings.
+465|Install on this PC
+466|Copies GlucoPC to your programs folder, creates shortcuts and adds it to Windows' installed apps.
+467|Install
+468|GlucoPC is installed on this PC. To uninstall it: Windows Settings > Apps > Installed apps > GlucoPC.
+469|Could not install: 
+470|Uninstall GlucoPC?\n\nYour settings and history are kept in {0}.
+471|GlucoPC has been uninstalled.
+472|Open GlucoPC
+473|Import...
+474|Export...
+475|Choose...
+476|stable
+477|high
+478|2.5 or earlier
+479|A new version of GlucoPC is available.\n\nInstalled: {0}\nNew: {1}\n\nUpdate now? GlucoPC will close and reopen. Your settings and history are kept.
+480|GlucoPC is still open and could not be closed.\n\nClose it (right-click its icon next to the clock > Exit), then open this file again to update.

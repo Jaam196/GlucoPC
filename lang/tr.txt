@@ -121,7 +121,7 @@
 136|Hedef aralık
 137|En düşük
 138|En yüksek
-139|Alarm rengi \"Düşük\" alarm eşiğinin altında ve \"Yüksek\" eşiğinin üstünde kullanılır.
+139|Alarm rengi, glikoz \"Düşük\" alarm eşiğine eşit veya altında ya da \"Yüksek\" eşiğine eşit veya üstünde olduğunda kullanılır.
 140|Renkler
 141|Aralık dışı
 142|Alarm
@@ -350,7 +350,7 @@
 376|Veri ve günlük klasörü
 377|Klasörü aç
 378|Bu bilgisayarda kayıtlı tüm glukoz geçmişi silinsin mi?
-379|GlucoPC 2.5 — GlucoDataHandler'dan (pachi81) esinlenen Windows sürümü.
+379|GlucoPC {0} — GlucoDataHandler'dan (pachi81) esinlenen Windows sürümü.
 380|Tıbbi cihaz değildir: tedavi kararlarını yalnızca bu verilere dayanarak vermeyin.
 381|GlucoPC ayarları
 382|Ayarlar içe aktarıldı. GlucoPC yeniden başlatılacak.
@@ -433,3 +433,22 @@
 459|Glikozu ve alarmları PhoneBox'a gönder
 460|Glikozunu PC'ye bağlı bir Android telefonda gösterir. Bu PC'de PhoneBox açık olmalı; değilse hiçbir şey olmaz.
 461|Glikoz
+462|Yalnızca güvenilir yerel sunucular için: bağlantının güvenlik denetimini kapatır.
+463|Uyarı: http:// adresiyle veya 'Geçersiz sertifikaları kabul et' açıkken ağınızdaki başkaları API secret ve token'ınızı görebilir. Mümkün olduğunda https:// kullanın.
+464|GlucoPC bu bilgisayara kurulsun mu?\n\nProgramlar klasörünüze kopyalanır, Başlat menüsünde ve masaüstünde kısayolları oluşturulur ve Windows ile birlikte başlar. Yönetici izni gerekmez.\n\nBunu daha sonra GlucoPC ayarlarından da yapabilirsiniz.
+465|Bu bilgisayara kur
+466|GlucoPC'yi programlar klasörünüze kopyalar, kısayollar oluşturur ve Windows'un yüklü uygulamalarına ekler.
+467|Kur
+468|GlucoPC bu bilgisayarda kurulu. Kaldırmak için: Windows Ayarları > Uygulamalar > Yüklü uygulamalar > GlucoPC.
+469|Kurulamadı: 
+470|GlucoPC kaldırılsın mı?\n\nAyarlarınız ve geçmişiniz {0} konumunda kalır.
+471|GlucoPC kaldırıldı.
+472|GlucoPC'yi aç
+473|İçe aktar...
+474|Dışa aktar...
+475|Seç...
+476|kararlı
+477|yüksek
+478|2.5 veya daha eski
+479|GlucoPC'nin yeni bir sürümü var.\n\nYüklü: {0}\nYeni: {1}\n\nŞimdi güncellensin mi? GlucoPC kapanıp yeniden açılacak. Ayarlarınız ve geçmişiniz korunur.
+480|GlucoPC hâlâ açık ve kapatılamadı.\n\nKapatın (saatin yanındaki simgesine sağ tıklayın > Çıkış), ardından güncellemek için bu dosyayı yeniden açın.
